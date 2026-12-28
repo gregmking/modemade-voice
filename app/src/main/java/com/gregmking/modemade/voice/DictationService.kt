@@ -291,7 +291,7 @@ class DictationService : AccessibilityService() {
 
     /** Whatever else it was showing is gone: this is for a new screen. */
     private fun createPill(context: Context) {
-        pill = Pill(this, context, { if (::keyboard.isInitialized) keyboard.top else null }, ::awake).apply {
+        pill = Pill(this, context, ::awake).apply {
             onFinish = { if (state == State.Listening) finish() }
             onCancel = ::dismiss
         }
@@ -326,10 +326,7 @@ class DictationService : AccessibilityService() {
         override fun beforeLook() { if (!awake()) stopTake() }
         override fun eligible() = delivery.eligible
         override fun onTap() = pressed()
-        override fun onSettled() {
-            pill.avoid()
-            tellNews()
-        }
+        override fun onSettled() = tellNews()
         override fun timing(event: String) = this@DictationService.timing(event)
         override fun onDisplay(context: Context, id: Int) {
             if (pillDisplay == id) return

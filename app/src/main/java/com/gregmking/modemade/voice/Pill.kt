@@ -31,12 +31,10 @@ import androidx.core.view.isVisible
 
 /**
  * The capsule: what is happening, and what can be done about it. It stays in one place, whether a keyboard is open or not, and
- * is gone when there is nothing to tell. How it looks and where it is comes from the skin's [CapsuleStyle].
+ * is gone when there is nothing to tell. How it looks comes from the skin's [CapsuleStyle].
  */
 class Pill(
     private val service: AccessibilityService, private val context: Context = service,
-    /** Where the keyboard begins on the screen, from the top, or null when none is open. */
-    private val keyboardTop: () -> Int? = { null },
     /** Not on a locked phone, or with the screen off. */
     private val allowed: () -> Boolean = { true },
 ) {
@@ -166,7 +164,7 @@ class Pill(
         add(choice, wrap, ACTION.dp())
         (if (style.cancelInside) ACTION else ROUND).dp().let { add(cancel, it, it) }
     }
-    private val window = PillWindow(context, view, style.aboveKeyboard, WIDEST.dp(), HEIGHT.dp())
+    private val window = PillWindow(context, view)
 
     private var face: Face? = null
     /** The buttons there are. */
@@ -281,11 +279,6 @@ class Pill(
         if (window.open) open()
     }
 
-    /** The keyboard has moved. Only one that would be covered makes the capsule go elsewhere. */
-    fun avoid() {
-        if (window.open && face != null) window.avoid(keyboardTop())
-    }
-
     fun release() {
         view.removeCallbacks(frame)
         moving = false
@@ -367,7 +360,7 @@ class Pill(
     }
 
     /** What there is from edge to edge, in pixels. */
-    private fun span() = if (drawnOnly > 0) minOf(drawnOnly, WIDEST.dp()) else window.room()
+    private fun span() = minOf(if (drawnOnly > 0) drawnOnly else window.room(), WIDEST.dp())
 
     private fun TextView.measured() = apply { measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED) }.measuredWidth
 
@@ -395,7 +388,7 @@ class Pill(
         val kept = if (style.cancelInside && face.description == R.string.starting && face.meter && inside) (style.gap + ACTION + INSET).dp() - after else 0
         var items = items()
         fun width() = before + items.sumOf { it.second } + (items.size - 1) * style.gap.dp() + after + kept
-        val room = span() - if (style.cancelInside) 2 * EDGE.dp() else (EDGE + EDGE + if (outside) GAP + ROUND else 0).dp()
+        val room = span() - (2 * EDGE + if (outside) GAP + ROUND else 0).dp()
         // On a small phone with large text, better a little smaller than cut off.
         val over = width() - room
         if (over > 0 && texts.isNotEmpty()) {
@@ -405,7 +398,7 @@ class Pill(
             items = items()
         }
         val width = width()
-        left.target = if (style.aboveKeyboard) ((span() - width) / 2).toFloat() else EDGE.dp().toFloat()
+        left.target = EDGE.dp().toFloat()
         right.target = left.target + width
         var at = left.target.toInt() + before
         for ((part, wide) in items) {
@@ -425,7 +418,7 @@ class Pill(
     }
 
     private fun open() {
-        if (drawnOnly == 0) window.show((HEIGHT + 2 * SHADOW).dp(), keyboardTop)
+        if (drawnOnly == 0) window.show(WIDEST.dp(), (HEIGHT + 2 * SHADOW).dp())
         touch()
     }
 

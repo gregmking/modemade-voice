@@ -15,8 +15,6 @@ internal class CapsuleStyle(
     val clockFont: Int?,
     /** Cancel is on the capsule, at its start. Otherwise it is a button of its own beside it. */
     val cancelInside: Boolean,
-    /** In the middle, just above the message box. Otherwise at the left, higher up. */
-    val aboveKeyboard: Boolean,
     /** Between two things on the capsule. */
     val gap: Int,
     /** Before the first and after the last of them, unless that is a button. */

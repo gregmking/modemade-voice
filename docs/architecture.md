@@ -49,10 +49,9 @@ The button has its own filled background, since Android gives no reliable keyboa
 |---|---|---|
 | Listening | `WaveLine` | `RecordingDot`, `DotGrid` and the time |
 | Cancel | On the capsule, at its start | A button beside it |
-| Place | In the middle, 80 dp above the keyboard | At the left, 40% down the screen |
 | Keyboard button while recording | Less round | Same shape, red |
 
-The capsule looks for the keyboard once, when it appears, and then stays. It only moves if a keyboard would cover it. Without a keyboard, or beside one that floats, it is 40% down the screen in both skins. The 80 dp leave room for a message of one line; a longer one can reach the capsule.
+In both skins the capsule is at the left, 40% down the screen, whether a keyboard is open or not. Just above the message box was tried on Pixel and dropped.
 
 `Shell` (the app's one page) is interim, until the designed setup, home and settings.
 

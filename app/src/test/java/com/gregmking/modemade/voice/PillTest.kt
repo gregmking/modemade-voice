@@ -127,8 +127,7 @@ class PillTest {
             move(1000)
             val area = pill.whole
             assertEquals(name, 56f, area.height() / density, 0.5f)
-            if (pixel) assertEquals("$name is in the middle", 195f, area.centerX() / density, 0.6f)
-            else assertEquals("$name is at the left", 10f, area.left / density, 0.5f)
+            assertEquals("$name is at the left", 10f, area.left / density, 0.5f)
             val wide = when (name) {
                 "starting" -> if (pixel) 216f else 120f
                 "listening" -> if (pixel) 216f else 234f
@@ -223,9 +222,9 @@ class PillTest {
         }
     }
 
-    @Test @Config(qualifiers = "ar-ldrtl-w390dp-h844dp-420dpi") fun `is in the same place everywhere`() {
+    @Test @Config(qualifiers = "ar-ldrtl-w390dp-h844dp-420dpi") fun `is at the left everywhere`() {
         pill.starting()
-        if (pixel) assertEquals(195f, pill.whole.centerX() / density, 0.6f) else assertEquals(10f, pill.whole.left / density, 0.5f)
+        assertEquals(10f, pill.whole.left / density, 0.5f)
     }
 
     /** Everything that can be seen: what it is, where, and how clearly. */

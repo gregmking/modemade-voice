@@ -39,15 +39,8 @@ class LookTest {
     @Test fun `each skin has its own capsule`() = SelectedCapsule.run {
         val pixel = skinName == "material"
         assertEquals(pixel, cancelInside)
-        assertEquals(pixel, aboveKeyboard)
         assertEquals(pixel, clockFont == null)
         assertEquals(if (pixel) "WaveLine" else "DotGrid", meter(context).javaClass.simpleName)
-    }
-
-    @Test fun `the capsule is above the keyboard, and never behind the camera`() {
-        assertEquals("without a keyboard", 1120, PillWindow.middle(2800, null, 100, 160, 200))
-        assertEquals("above the message box", 1520, PillWindow.middle(2800, 1800, 100, 160, 200))
-        assertEquals("on its side", 180, PillWindow.middle(1260, 400, 100, 160, 200))
     }
 
     @Test fun `every license can be read`() {

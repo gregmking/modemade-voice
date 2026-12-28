@@ -9,7 +9,7 @@ import kotlin.math.abs
 internal val SelectedCapsule = CapsuleStyle(
     font = com.gregmking.modemade.design.nothing.R.font.geist_sans, weight = 500, textSize = 15f,
     clockFont = com.gregmking.modemade.design.nothing.R.font.geist_mono,
-    cancelInside = false, aboveKeyboard = false, gap = 12, rim = 18, finishRadius = 22, recordingRadius = 20,
+    cancelInside = false, gap = 12, rim = 18, finishRadius = 22, recordingRadius = 20,
     meterWidth = 84, shortMeterWidth = 49, meter = ::DotGrid, lead = ::RecordingDot,
 )
 

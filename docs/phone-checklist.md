@@ -24,7 +24,6 @@ version and keyboard next to anything that is off.
 
 - [ ] The pill comes and goes without a flicker, stays in one place when the keyboard opens or closes, and is clear of the
       camera and the navigation bar in landscape
-- [ ] Pixel: the capsule is just above the message box, also with a taller keyboard, emoji and a message of several lines
 - [ ] The check finishes, the cross cancels, and neither is hit by accident while typing or scrolling
 - [ ] The wave or dots follow a quiet and a loud voice, and stand still with animations off
 - [ ] The app beside, above and below the pill still takes taps, and the keyboard stays open
