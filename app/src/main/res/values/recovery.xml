@@ -25,4 +25,9 @@
     <string name="clear_confirm">Clear recent dictations?</string>
     <string name="clear_detail">This permanently removes completed transcripts. Unsent audio is kept separately.</string>
     <string name="clear_action">Clear transcripts</string>
+    <string name="latest">Latest, %1$s</string>
+    <string name="dictations">Dictations</string>
+    <string name="recent_empty">Nothing here yet</string>
+    <string name="recent_empty_info">What you dictate shows up here, to copy again.</string>
+    <string name="recent_off">Saving is off, so new dictations aren’t kept. You can change that under Dictation and privacy.</string>
 </resources>

@@ -37,7 +37,7 @@ Turning the phone keeps the overlay and only moves it. A change of density, font
 
 ## Skins
 
-The installed build decides the skin. `app/src/material` (Pixel) and `app/src/nothing` each supply `SelectedSkin`, `SelectedCapsule`, the license list, the mark and icons, and the colors used outside Compose. Compose screens use modemade-ui components only.
+The installed build decides the skin. `app/src/material` (Pixel) and `app/src/nothing` each supply `SelectedSkin`, `SelectedCapsule`, the license list, `SkinScreens.kt`, the mark and icons, and the colors used outside Compose. Compose screens use modemade-ui components only.
 
 modemade-ui can't draw over other apps, so the button, capsule, widget and tile are Android views in this app. They take every color by name from the skin's `colors.xml`, with a dark set in `values-night`. Pixel's follow the wallpaper. Nothing's repeat modemade-ui's values and have to be changed with them. `LookTest` checks contrast.
 
@@ -53,7 +53,7 @@ The button has its own filled background, since Android gives no reliable keyboa
 
 In both skins the capsule is at the left, 40% down the screen, whether a keyboard is open or not. Just above the message box was tried on Pixel and dropped.
 
-`Shell` (the app's one page) is interim, until the designed setup, home and settings.
+`App` in `MainActivity.kt` holds the screens and the way back. During setup it skips what is already there. `Look.kt` has the pieces the screens share, built on modemade-ui and its tokens; the text field and longer rows are there because modemade-ui has none yet. Each skin's `SkinScreens.kt` draws the main panel, the steps of setup and the look of a field. What is typed in a field (key, vocabulary, the try-out) is kept out of the activity's saved state.
 
 ## Recording and delivery
 

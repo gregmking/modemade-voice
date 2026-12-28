@@ -11,9 +11,8 @@
     <string name="check_service">Accessibility service</string>
     <string name="check_ready">Ready</string>
     <string name="check_needed">Needs attention</string>
-    <string name="check_status">%1$s · %2$s</string>
-    <string name="check_key">Readable Gemini key</string>
-    <string name="check_key_help">Verify access to Google under Gemini and privacy. Checking this page makes no network request.</string>
+    <string name="check_key">Gemini key</string>
+    <string name="check_key_help">Saved and readable. Verify it with Google under API key. This page makes no network request.</string>
     <string name="check_network">Internet connection</string>
     <string name="check_stop">Recording notification</string>
     <string name="stop_help">Optional. Allow notifications to finish recording from the notification shade. You can always finish with the button on your keyboard or the check on the capsule.</string>

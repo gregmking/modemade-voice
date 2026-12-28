@@ -7,6 +7,7 @@ Changed in the copied files, apart from the package, log tags, window titles and
 - `Pill` has a new layout with a finish button, and gets its shape and voice graphic from the skin's `CapsuleStyle`. `Meter` with `WaveLine` or `DotGrid` replaces `PenLine`.
 - `PillColors`, `KeyboardBar`, `Motion` (its dots) and the widget take colors, icons and typeface from the skin. `Swap` is gone.
 - `KeyboardController` also makes a new button when the wallpaper colors change.
-- `KeyboardBarTest` checks the skin's colors instead of blue. `LookTest` and `ShellTest` replace `ScreensTest` and `FlowTest`.
+- `KeyboardBarTest` checks the skin's colors instead of blue. `LookTest` is new, and `ScreensTest` and `FlowTest` are rewritten for the new screens.
+- The screens (`MainActivity`, `Home`, `Setup`, `Recent`, `Ways`, `TranscriptionOptions`, `Diagnostics`, `Look`) keep the steps and most texts, with a new design on modemade-ui. Mode, vocabulary, the key and the history settings are together under Dictation and privacy.
 
 modemade-ui carries the licenses of its fonts and icons: Google Sans Flex (OFL 1.1), Material Symbols (Apache 2.0) and MaterialKolor (MIT) in the Pixel build; Geist and Geist Serif (OFL 1.1) and Lucide (ISC/MIT) in the Nothing build. Each is readable in the app under Open-source licenses.

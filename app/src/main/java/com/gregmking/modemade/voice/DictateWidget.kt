@@ -34,8 +34,7 @@ class DictateWidget : AppWidgetProvider() {
 
         fun views(context: Context) = RemoteViews(mapOf(SizeF(40f, 40f) to view(context, 64f), SizeF(140f, 40f) to view(context, 136f)))
 
-        private fun view(context: Context, width: Float) = RemoteViews(context.packageName, R.layout.widget).apply {
-            val busy = DictationService.recording.value
+        internal fun view(context: Context, width: Float, busy: Boolean = DictationService.recording.value) = RemoteViews(context.packageName, R.layout.widget).apply {
             setViewLayoutWidth(R.id.button, width, TypedValue.COMPLEX_UNIT_DIP)
             setInt(R.id.button, "setBackgroundResource", if (busy) R.drawable.widget_busy else R.drawable.widget_ready)
             setViewVisibility(R.id.open, if (busy) View.GONE else View.VISIBLE)

@@ -2,7 +2,7 @@
 
 Dictation for the keyboard you already use, styled to feel at home on your phone. It comes in two builds, Pixel and Nothing, with the same behavior.
 
-**In development.** The dictation engine works as in [Sooner Said](https://github.com/gregmking/SoonerSaid), where it comes from. The button and capsule have a design for each skin. The app itself is one plain page for now. Nothing is signed or released.
+**In development.** The dictation engine works as in [Sooner Said](https://github.com/gregmking/SoonerSaid), where it comes from. The button, capsule and app screens have a design for each skin. Nothing is signed or released.
 
 It needs Android 17 and your own Google AI Studio key. See [privacy](PRIVACY.md) for what is sent and stored.
 

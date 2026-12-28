@@ -8,6 +8,14 @@ version and keyboard next to anything that is off.
 - [ ] Install over the previous release: the key, the settings and the accessibility switch are as they were
 - [ ] The main page is right about what is missing, also after its permission is taken away
 
+## Screens
+
+- [ ] A fresh install: setup goes from step to step, skips what is already allowed, and comes back from Android's settings by itself
+- [ ] Back, by gesture and by button, leads to where a page was opened, at the same place in it
+- [ ] With another dictation button switched on (Sooner Said, or the other build), setup and Setup check say so
+- [ ] A word added under Vocabulary is still there unsaved after turning the phone, and saved after a restart
+- [ ] TalkBack reads every page in order, with the mode, switches and steps as what they are
+
 ## Phones and keyboards
 
 - [ ] Pixel with Gboard

@@ -5,15 +5,15 @@
     <string name="grant_settings">Allow it in Android’s settings</string>
     <string name="grant_audio">Allow microphone</string>
     <string name="audio_title">Allow the microphone</string>
-    <string name="audio_detail">Tap the button on your keyboard and wait for the haptic cue. Tap it again to finish. Recording goes on when the keyboard closes, for as long as the pill shows.</string>
+    <string name="audio_detail">Tap the button on your keyboard and wait for the haptic cue. Tap it again to finish. Recording goes on when the keyboard closes, for as long as the capsule shows.</string>
     <string name="keyboard_title">Add the button to your keyboard</string>
     <string name="keyboard_instructions">Android calls this an accessibility service. Find Modemade Voice in the list and switch it on.</string>
-    <string name="permission_intent">It can</string>
-    <string name="permission_detail">show its button, read the text next to the cursor, check for password fields, type or copy what you say, and listen for a button on your phone if you choose one.</string>
-    <string name="sharing_title">While you dictate,</string>
-    <string name="sharing_detail">Google receives your audio. Nearby text stays on this phone. Free API usage may be reviewed by Google.</string>
-    <string name="private_title">Fields marked as passwords</string>
-    <string name="private_detail">block dictation. Recent dictations stay on this phone. Failed audio can be retried automatically.</string>
+    <string name="permission_intent">What it can do</string>
+    <string name="permission_detail">Show its button, read the text next to the cursor, check for password fields, type or copy what you say, and listen for a button on your phone if you choose one.</string>
+    <string name="sharing_title">What Google gets</string>
+    <string name="sharing_detail">Your audio while you dictate. Nearby text stays on this phone. Free API usage may be reviewed by Google.</string>
+    <string name="private_title">What stays private</string>
+    <string name="private_detail">Password fields block dictation. Recent dictations stay on this phone. Failed audio can be retried automatically.</string>
     <string name="agree">Agree and open settings</string>
     <string name="later">Not now</string>
     <string name="blocked">Android blocked it</string>
@@ -68,7 +68,6 @@
     <string name="try_here">Try it here</string>
     <string name="recent_title">Recent dictations</string>
     <string name="button_title">Keyboard button</string>
-    <string name="gemini_setup">Gemini and privacy</string>
     <string name="auto_copy">Copy when starting without a text field</string>
     <string name="auto_copy_info">If the original field changes, you can always choose Copy.</string>
     <string name="key_storage_error">The key was valid, but Android could not save it securely.</string>
@@ -115,7 +114,9 @@
     <string name="key_nothing_catch">Essential Space then needs a tap before a hold. Two holds within two seconds may still wake its recorder.</string>
     <string name="key_app">Your phone may only let this button open an app. Modemade Voice can be that app: opening it starts dictation, and opening it again finishes.</string>
     <string name="key_app_switch">Show “Dictate” as an app</string>
-    <string name="key_app_info">Adds a second icon. Other apps could open it too, and the pill always shows when it records.</string>
+    <string name="key_app_info">Adds a second icon. Other apps could open it too, and the capsule always shows when it records.</string>
     <string name="key_app_then">Then choose Dictate for the button in your phone’s settings.</string>
     <string name="key_app_samsung">Then open Settings, Advanced features, Side button. Turn on double press, choose Open app, and pick Dictate.</string>
+    <string name="other_button">Another dictation button is on. Sooner Said and the other builds of Voice use the same place on the keyboard, so keep only one switched on.</string>
+    <string name="blocked_protection">With Android’s Advanced Protection on, apps like this one may not be allowed at all.</string>
 </resources>

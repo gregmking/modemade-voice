@@ -19,9 +19,16 @@ internal fun Context.micAllowed() = checkSelfPermission(Manifest.permission.RECO
 
 internal fun Context.buttonOn(): Boolean {
     val name = ComponentName(this, DictationService::class.java)
-    return SystemSettings.Secure.getString(contentResolver, SystemSettings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
-        .orEmpty().split(':').any { ComponentName.unflattenFromString(it) == name }
+    return services().any { it == name }
 }
+
+/** Sooner Said and the other builds of this app put their button in the same place. */
+internal fun Context.otherButtonOn() = services().any {
+    it.packageName != packageName && (it.packageName.startsWith("com.gregmking.soonersaid") || it.packageName.startsWith("com.gregmking.modemade.voice"))
+}
+
+private fun Context.services() = SystemSettings.Secure.getString(contentResolver, SystemSettings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+    .orEmpty().split(':').mapNotNull(ComponentName::unflattenFromString)
 
 internal fun Context.openAppInfo() =
     startActivity(Intent(SystemSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
