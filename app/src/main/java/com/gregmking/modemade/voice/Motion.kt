@@ -6,9 +6,7 @@ import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
-import android.graphics.Rect
 import android.graphics.drawable.Drawable
-import android.os.SystemClock
 import android.view.View
 import kotlin.math.abs
 import kotlin.math.exp
@@ -130,48 +128,6 @@ class Part<out V : View>(val view: V, private val pressable: Boolean = false, pr
     }
 }
 
-/** One icon fades into another. Android's own TransitionDrawable can't do that with icons that are vectors. */
-class Swap(private val before: Drawable, val after: Drawable) : Drawable(), Drawable.Callback {
-    private val since = SystemClock.uptimeMillis()
-    private val both = listOf(before, after)
-
-    init {
-        for (icon in both) icon.callback = this
-    }
-
-    override fun draw(canvas: Canvas) {
-        val part = min(1f, (SystemClock.uptimeMillis() - since) / 120f)
-        if (part == 1f) return after.draw(canvas)
-        for ((icon, strength) in listOf(before to 1 - part, after to part)) {
-            canvas.saveLayerAlpha(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat(), (strength * 255).toInt())
-            icon.draw(canvas)
-            canvas.restore()
-        }
-        invalidateSelf()
-    }
-
-    override fun onBoundsChange(bounds: Rect) {
-        for (icon in both) {
-            val left = bounds.left + (bounds.width() - icon.intrinsicWidth) / 2
-            val top = bounds.top + (bounds.height() - icon.intrinsicHeight) / 2
-            icon.setBounds(left, top, left + icon.intrinsicWidth, top + icon.intrinsicHeight)
-        }
-    }
-
-    override fun getIntrinsicWidth() = both.maxOf { it.intrinsicWidth }
-    override fun getIntrinsicHeight() = both.maxOf { it.intrinsicHeight }
-    override fun setTintList(tint: ColorStateList?) = both.forEach { it.mutate().setTintList(tint) }
-    override fun setAlpha(alpha: Int) = both.forEach { it.alpha = alpha }
-    override fun setColorFilter(filter: ColorFilter?) = both.forEach { it.colorFilter = filter }
-
-    @Deprecated("Deprecated in Java")
-    override fun getOpacity() = PixelFormat.TRANSLUCENT
-
-    override fun invalidateDrawable(who: Drawable) = invalidateSelf()
-    override fun scheduleDrawable(who: Drawable, what: Runnable, `when`: Long) = scheduleSelf(what, `when`)
-    override fun unscheduleDrawable(who: Drawable, what: Runnable) = unscheduleSelf(what)
-}
-
 /** Three dots, for as long as there is something to wait for. They stand still: what moves is on the pill. */
 class Dots(context: Context) : Drawable() {
     private val density = context.resources.displayMetrics.density
@@ -179,8 +135,8 @@ class Dots(context: Context) : Drawable() {
 
     override fun draw(canvas: Canvas) {
         for (i in -1..1) {
-            val x = bounds.exactCenterX() + i * 7 * density
-            canvas.drawCircle(x, bounds.exactCenterY(), 2.2f * density, paint)
+            val x = bounds.exactCenterX() + i * 8 * density
+            canvas.drawCircle(x, bounds.exactCenterY(), 2 * density, paint)
         }
     }
 

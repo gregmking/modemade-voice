@@ -153,7 +153,7 @@ class TakeTest {
     private val clipboard get() = app.getSystemService(android.content.ClipboardManager::class.java)
 
     /** What the pill tells someone who can't see it. */
-    private val said get() = pill.view.getChildAt(pill.view.childCount - 2).contentDescription
+    private val said get() = pill.plate.contentDescription
 
     private fun tap(label: Int) {
         val found = ArrayList<android.view.View>()
@@ -219,7 +219,7 @@ class TakeTest {
         val current = checkNotNull(take)
         deliver(current)
         assertNull(clipboard.primaryClip)
-        assertEquals(service.getString(R.string.copy), said)
+        assertEquals(service.getString(R.string.text_ready), said)
     }
 
     @Test fun `waits for a tap when copying by itself is off`() {
@@ -228,7 +228,7 @@ class TakeTest {
         type()
         deliver(checkNotNull(take))
         assertNull(clipboard.primaryClip)
-        assertEquals(service.getString(R.string.copy), said)
+        assertEquals(service.getString(R.string.text_ready), said)
     }
 
     private val password = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
@@ -319,7 +319,7 @@ class TakeTest {
 
     @Test fun `holding the button talks, and letting go finishes`() {
         hold()
-        assertEquals("while it is held there is nothing else to press", null, pill.sideShown)
+        assertEquals("while it is held there is nothing else to press", emptyList<String>(), pill.buttons)
         key(down = true, held = 500, repeat = 1)
         assertEquals("Listening", state)
         assertEquals(true, key(down = false, held = 2_000))
@@ -401,7 +401,7 @@ class TakeTest {
         type()
         deliver(checkNotNull(take))
         assertNull(clipboard.primaryClip)
-        assertEquals(service.getString(R.string.copy), said)
+        assertEquals(service.getString(R.string.text_ready), said)
     }
 
     @Test fun `capture ends when its controls disappear`() {
@@ -686,7 +686,7 @@ class TakeTest {
         microphone()
         deliver(checkNotNull(take))
         assertNull("only when asked", clipboard.primaryClip)
-        tap(R.string.copy)
+        tap(R.string.copy_short)
         assertEquals(service.getString(R.string.copied), said)
         assertEquals("yes", clipboard.primaryClip?.getItemAt(0)?.text)
         assertTrue(History.of(service).said.value.isEmpty())

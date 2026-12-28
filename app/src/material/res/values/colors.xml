@@ -8,13 +8,13 @@
     <color name="on_key_recording">@android:color/system_on_primary_light</color>
     <color name="capsule">@android:color/system_primary_container_light</color>
     <color name="on_capsule">@android:color/system_on_primary_container_light</color>
-    <color name="capsule_mark">@android:color/system_on_primary_container_light</color>
-    <color name="capsule_action">@android:color/system_primary_container_light</color>
-    <color name="on_capsule_action">@android:color/system_on_primary_container_light</color>
+    <color name="capsule_action">@android:color/system_primary_light</color>
+    <color name="on_capsule_action">@android:color/system_on_primary_light</color>
     <color name="problem">@android:color/system_error_container_light</color>
     <color name="on_problem">@android:color/system_on_error_container_light</color>
     <color name="problem_action">@android:color/system_error_light</color>
     <color name="on_problem_action">@android:color/system_on_error_light</color>
+    <color name="overlay_edge">#00000000</color>
     <color name="capsule_shadow">#FF000000</color>
     <color name="icon_background">@android:color/system_primary_container_light</color>
     <color name="icon_mark">@android:color/system_on_primary_container_light</color>

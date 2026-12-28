@@ -12,7 +12,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.util.TypedValue
@@ -22,6 +21,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AnimationUtils
+import android.widget.Button
 import android.widget.ImageButton
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
@@ -30,112 +30,155 @@ import androidx.core.graphics.withTranslation
 import androidx.core.view.isVisible
 
 /**
- * What is happening, and beside it one round button with the one thing to do about it. It stays in one place, whether a
- * keyboard is open or not, and is gone when there is nothing to tell.
+ * The capsule: what is happening, and what can be done about it. It stays in one place, whether a keyboard is open or not, and
+ * is gone when there is nothing to tell. How it looks and where it is comes from the skin's [CapsuleStyle].
  */
 class Pill(
     private val service: AccessibilityService, private val context: Context = service,
+    /** Where the keyboard begins on the screen, from the top, or null when none is open. */
+    private val keyboardTop: () -> Int? = { null },
     /** Not on a locked phone, or with the screen off. */
     private val allowed: () -> Boolean = { true },
 ) {
     var onFinish: () -> Unit = {}
     var onCancel: () -> Unit = {}
 
-    /** The round button. */
-    private enum class Side(val icon: Int, val description: Int) {
-        Cancel(R.drawable.ic_close, R.string.cancel),
+    /** A button with an icon and a word. */
+    private enum class Choice(val icon: Int, val label: Int) {
+        Copy(R.drawable.ic_copy, R.string.copy_short),
         Undo(R.drawable.ic_undo, R.string.undo),
-        Retry(R.drawable.ic_retry, R.string.retry),
-        Dismiss(R.drawable.ic_close, R.string.discard),
+        Retry(R.drawable.ic_retry, R.string.retry_short),
     }
 
     /** All there is to one state. */
     private class Face(
-        /** What it shows, or null for the level line. */
-        val message: Message?,
         val description: Int,
-        val side: Side? = null,
-        val onSide: () -> Unit = {},
-        /** Null when tapping the pill itself does nothing. */
+        val words: Words? = null,
+        val meter: Boolean = false,
+        /** The microphone is on, or about to be. */
+        val recording: Boolean = false,
+        val clock: Boolean = false,
+        val cancel: (() -> Unit)? = null,
+        /** The cross only puts it away. */
+        val dismiss: Boolean = false,
+        val finish: (() -> Unit)? = null,
+        val choice: Choice? = null,
+        val onChoice: () -> Unit = {},
+        /** Null when tapping the capsule itself does nothing. */
         val onTap: (() -> Unit)? = null,
         val problem: Boolean = false,
     )
 
-    private data class Message(val icon: Int?, val text: Int?) {
-        /** Free at both ends, in dp. An icon has some room of its own. */
-        val rim get() = if (icon == null) 22 else 17
-    }
+    private data class Words(val text: Int, val icon: Int? = null)
 
+    private val style = SelectedCapsule
     private val density = context.resources.displayMetrics.density
     private fun Int.dp() = (this * density).toInt()
     private val shade = context.getColor(R.color.capsule_shadow)
 
-    /** The pill itself, as far as it can be pressed and read out. */
-    private val plate = Command().apply { background = null }
-    private val pen = LevelLine(context)
-    private val messages = List(2) {
-        TextView(context).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            maxLines = 1
-            typeface = context.resources.getFont(OverlayFont)
-            fontVariationSettings = "'wght' 550"
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
+    private val meter = style.meter(context)
+    private val messages = List(2) { TextView(context).styled() }
+    private val clock = TextView(context).styled().apply { if (style.clockFont != null) typeface = context.resources.getFont(style.clockFont) }
+    /** The capsule itself, as far as it can be read out and pressed. */
+    internal val plate = View(context).apply { pressing(HEIGHT / 2) { it.onTap } }
+    private val cancel = ImageButton(context).apply {
+        background = null
+        setImageDrawable(context.getDrawable(R.drawable.ic_close))
+        pressing(ACTION / 2) { it.cancel }
     }
-    private val button = Command()
+    private val finish = ImageButton(context).apply {
+        background = shape(style.finishRadius)
+        setImageDrawable(context.getDrawable(R.drawable.ic_check))
+        contentDescription = context.getString(R.string.stop)
+        pressing(style.finishRadius) { it.finish }
+    }
+    private val choice = Button(context).apply {
+        styled()
+        background = shape(ACTION / 2)
+        stateListAnimator = null
+        minWidth = 0
+        minimumWidth = 0
+        minHeight = 0
+        minimumHeight = 0
+        isAllCaps = false
+        setPadding(16.dp(), 0, 20.dp(), 0)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        pressing(ACTION / 2) { it.onChoice }
+    }
+
+    private fun <T : TextView> T.styled() = apply {
+        gravity = Gravity.CENTER_VERTICAL
+        maxLines = 1
+        includeFontPadding = false
+        typeface = context.resources.getFont(style.font)
+        fontVariationSettings = "'wght' ${style.weight}"
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, style.textSize)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
 
     /** Taps count for what was there when the finger came down. */
-    @SuppressLint("AppCompatCustomView")
-    private inner class Command : ImageButton(context) {
-        private var meant: Face? = null
-
-        init {
-            background = round()
-            foreground = RippleDrawable(ColorStateList.valueOf(PRESSED), null, round())
-            setOnClickListener {
-                val meant = meant
-                this.meant = null
-                val now = face ?: return@setOnClickListener
-                if (meant != null && meant !== now) return@setOnClickListener
-                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                if (this === button) now.onSide() else now.onTap?.invoke()
-            }
-        }
-
-        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+    @SuppressLint("ClickableViewAccessibility")
+    private fun View.pressing(radius: Int, what: (Face) -> (() -> Unit)?) {
+        var meant: Face? = null
+        foreground = RippleDrawable(ColorStateList.valueOf(PRESSED), null, shape(radius))
+        setOnTouchListener { _, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> meant = face
                 MotionEvent.ACTION_CANCEL -> meant = null
             }
-            return super.dispatchTouchEvent(event)
+            false
+        }
+        setOnClickListener {
+            val before = meant
+            meant = null
+            val now = face ?: return@setOnClickListener
+            if (before != null && before !== now) return@setOnClickListener
+            performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            what(now)?.invoke()
         }
     }
 
-    private val writing = Part<View>(pen, spoken = false)
+    private val leading = style.lead?.invoke(context)?.apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+    private val lead = leading?.let { Part(it, spoken = false) }
+    private val graph = Part<View>(meter, spoken = false)
     private val said = messages.map { Part<View>(it, spoken = false) }
-    private val round = Part<View>(button, pressable = true)
-    private val parts = said + writing + round
-    /** The right end of the pill. The left one stays where it is. */
+    private val time = Part<View>(clock, spoken = false)
+    private val cancelling = Part<View>(cancel, pressable = true)
+    private val finishing = Part<View>(finish, pressable = true)
+    private val choosing = Part<View>(choice, pressable = true)
+    private val parts = listOfNotNull(lead, graph, time, cancelling, finishing, choosing) + said
+    /** The two ends of the capsule. */
+    private val left = Spring()
     private val right = Spring()
     private val blend = Spring(near = 0.01f)
-    private val springs = listOf(right, blend)
+    private val springs = listOf(left, right, blend)
     private val cover = Fade(exitSeconds = 0.14f)
 
     internal val view = Drawn().apply {
-        addView(pen, ViewGroup.LayoutParams((LEAST - 2 * PEN_RIM).dp(), HEIGHT.dp()))
-        for (message in messages) addView(message, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, HEIGHT.dp()))
-        addView(plate, ViewGroup.LayoutParams(LEAST.dp(), HEIGHT.dp()))
-        addView(button, ViewGroup.LayoutParams(ROUND.dp(), ROUND.dp()))
+        val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+        fun add(view: View, width: Int, height: Int) = addView(view, ViewGroup.LayoutParams(width, height))
+        add(plate, HEIGHT.dp(), HEIGHT.dp()) // First, so that the buttons on it come before it.
+        add(meter, style.meterWidth.dp(), METER.dp())
+        leading?.let { add(it, LEAD.dp(), LEAD.dp()) }
+        for (message in messages) add(message, wrap, HEIGHT.dp())
+        add(clock, wrap, HEIGHT.dp())
+        add(finish, ACTION.dp(), ACTION.dp())
+        add(choice, wrap, ACTION.dp())
+        (if (style.cancelInside) ACTION else ROUND).dp().let { add(cancel, it, it) }
     }
-    private val window = PillWindow(context, view)
+    private val window = PillWindow(context, view, style.aboveKeyboard, WIDEST.dp(), HEIGHT.dp())
 
     private var face: Face? = null
-    /** What the round button is for, if there is one. */
-    internal val sideShown get() = face?.side?.name
+    /** The buttons there are. */
+    internal val buttons get() = listOfNotNull(
+        "Cancel".takeIf { face?.cancel != null }, "Finish".takeIf { face?.finish != null }, face?.choice?.name,
+    )
     /** The message that is shown, or was last. */
     private var front = 0
-    private val shown = arrayOfNulls<Message>(2)
-    /** Where the pill will be once it stops moving. */
+    private val shown = arrayOfNulls<Words>(2)
+    /** Tenths of a second recorded. */
+    private var ticks = 0
+    /** Where the capsule will be once it stops moving. */
     internal val whole = RectF()
     private var moving = false
     private var steppedAt = 0L
@@ -145,7 +188,7 @@ class Pill(
         steppedAt = now
         step(passed)
     }
-    /** For the tests, which have no windows. */
+    /** For the tests, which have no windows: how wide the screen is. */
     internal var drawnOnly = 0
     private val canMove get() = (window.open || drawnOnly > 0) && ValueAnimator.areAnimatorsEnabled()
     private val still get() = springs.none { it.moving } && parts.none { it.moving } && !cover.moving
@@ -159,53 +202,74 @@ class Pill(
 
     fun idle() = set(null)
 
-    fun startingSlowly() = set(Face(Message(null, R.string.starting), R.string.starting, Side.Cancel, { onCancel() }))
+    /** Not recording yet. While a button is [held], letting go of it is how to stop. */
+    fun starting(held: Boolean = false) {
+        meter.clear()
+        ticks = 0
+        set(Face(R.string.starting, meter = true, recording = true, cancel = onCancel.takeUnless { held }))
+    }
+
+    fun startingSlowly(held: Boolean = false) =
+        set(Face(R.string.starting, Words(R.string.starting), recording = true, cancel = onCancel.takeUnless { held }))
+
+    /** [exact] is word for word. */
+    fun listening(held: Boolean = false, exact: Boolean = false) {
+        meter.listen()
+        set(when {
+            held -> Face(R.string.stop, Words(R.string.let_go), meter = true, recording = true, onTap = onFinish)
+            exact -> Face(R.string.listening, Words(R.string.style_exact), meter = true, recording = true, cancel = onCancel, finish = onFinish)
+            else -> Face(R.string.listening, meter = true, recording = true, clock = style.clockFont != null, cancel = onCancel, finish = onFinish)
+        })
+    }
 
     fun recordingNotice(label: Int, held: Boolean) {
-        val description = context.getString(label) + ". " + context.getString(R.string.stop)
-        set(Face(Message(null, label), R.string.stop, Side.Cancel.takeUnless { held }, { onCancel() }, { onFinish() }))
-        plate.contentDescription = description
-        plate.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_NONE
-    }
-
-    fun processing() = set(Face(Message(null, R.string.finishing), R.string.finishing, Side.Cancel, { onCancel() }))
-
-    fun copied(dismiss: () -> Unit) = set(Face(Message(R.drawable.ic_check, R.string.copied), R.string.copied, onTap = dismiss))
-
-    /** Not recording yet. */
-    fun starting() {
-        pen.clear()
-        set(Face(null, R.string.starting))
-    }
-
-    /** While a button is [held], letting go of it is how to finish. */
-    fun listening(held: Boolean = false) {
-        pen.write()
-        set(Face(null, R.string.stop, Side.Cancel.takeUnless { held }, { onCancel() }, { onFinish() }))
+        set(if (held) Face(label, Words(label), recording = true, onTap = onFinish) else Face(label, Words(label), recording = true, cancel = onCancel, finish = onFinish))
+        if (held) plate.contentDescription = context.getString(label) + ". " + context.getString(R.string.stop)
     }
 
     fun working() {
-        pen.settle()
-        set(Face(null, R.string.finishing, Side.Cancel, { onCancel() }))
+        meter.work()
+        set(Face(R.string.finishing, meter = true, cancel = onCancel))
     }
 
-    fun canceled(undo: () -> Unit, dismiss: () -> Unit) = set(Face(Message(R.drawable.ic_close, null), R.string.canceled, Side.Undo, undo, dismiss))
+    fun processing() = set(Face(R.string.finishing, Words(R.string.finishing), cancel = onCancel))
 
-    fun offerCopy(copy: () -> Unit, dismiss: () -> Unit) = set(Face(Message(R.drawable.ic_copy, R.string.copy_short), R.string.copy, Side.Dismiss, dismiss, copy))
+    fun copied(dismiss: () -> Unit) = set(Face(R.string.copied, Words(R.string.copied, R.drawable.ic_check), onTap = dismiss))
+
+    fun canceled(undo: () -> Unit, dismiss: () -> Unit) =
+        set(Face(R.string.canceled, Words(R.string.canceled), choice = Choice.Undo, onChoice = undo, onTap = dismiss))
+
+    fun offerCopy(copy: () -> Unit, dismiss: () -> Unit) = set(Face(
+        // Beside the cross, the button says enough.
+        R.string.text_ready, Words(R.string.text_ready).takeUnless { style.cancelInside },
+        cancel = dismiss, dismiss = true, choice = Choice.Copy, onChoice = copy,
+    ))
 
     /** It couldn't be sent. */
     fun failed(retry: () -> Unit, dismiss: () -> Unit, saved: Boolean = false) {
         val label = if (saved) R.string.saved_retry else R.string.not_sent
-        set(Face(Message(null, label), label, Side.Retry, retry, dismiss, problem = true))
+        set(Face(
+            label, Words(label), cancel = dismiss.takeUnless { style.cancelInside }, dismiss = true,
+            choice = Choice.Retry, onChoice = retry, onTap = dismiss, problem = true,
+        ))
     }
 
     /** There is nothing to be done about it here. The main screen says more. */
-    fun problem(text: Int, dismiss: () -> Unit) = set(Face(Message(null, text), text, onTap = dismiss, problem = true))
+    fun problem(text: Int, dismiss: () -> Unit) = set(Face(text, Words(text), onTap = dismiss, problem = true))
 
     /** How loud the last tenth of a second was. */
-    fun level(value: Float) = pen.level(value)
+    fun level(value: Float) {
+        meter.level(value)
+        ticks++
+        if (ticks % 10 == 0 && face?.clock == true) tell()
+    }
 
-    /** Whether there was a pill to feel it from. */
+    private fun tell() {
+        val seconds = ticks / 10
+        clock.text = context.getString(R.string.clock, seconds / 60, seconds % 60)
+    }
+
+    /** Whether there was a capsule to feel it from. */
     fun haptic(kind: Int): Boolean = window.open && view.performHapticFeedback(kind)
 
     /** The screen was turned, locked or got other colors. */
@@ -215,6 +279,11 @@ class Pill(
         arrange()
         settle()
         if (window.open) open()
+    }
+
+    /** The keyboard has moved. Only one that would be covered makes the capsule go elsewhere. */
+    fun avoid() {
+        if (window.open && face != null) window.avoid(keyboardTop())
     }
 
     fun release() {
@@ -227,11 +296,11 @@ class Pill(
     private fun set(next: Face?) {
         val face = next?.takeIf { allowed() }
         this.face = face
-        view.keepScreenOn = face?.description == R.string.starting || face?.description == R.string.stop
+        view.keepScreenOn = face?.recording == true
         cover.shown = face != null
         if (face == null) {
             // It leaves as it is. Only it can't be pressed any more.
-            for (command in listOf(plate, button)) {
+            for (command in listOf(plate, cancel, finish, choice)) {
                 command.isClickable = false
                 command.cancelPendingInputEvents()
                 command.isPressed = false
@@ -242,23 +311,35 @@ class Pill(
             return
         }
         val fresh = cover.value == 0f
-        writing.shown = face.message == null
-        show(face.message)
-        round.shown = face.side != null
-        if (face.side != null) {
-            val icon = context.getDrawable(face.side.icon)
-            if (face.side.icon != button.tag) button.change(icon)
-            button.tag = face.side.icon
-            button.contentDescription = context.getString(face.side.description)
+        lead?.shown = face.recording && face.description != R.string.starting
+        graph.shown = face.meter
+        if (face.meter) {
+            val wide = (if (face.words == null) style.meterWidth else style.shortMeterWidth.takeIf { face.finish != null } ?: style.meterWidth).dp()
+            if (meter.layoutParams.width != wide) meter.layoutParams = meter.layoutParams.apply { width = wide }
+        }
+        time.shown = face.clock
+        if (face.clock) tell()
+        show(face.words)
+        cancelling.shown = face.cancel != null
+        if (face.cancel != null) cancel.contentDescription = context.getString(if (face.dismiss) R.string.discard else R.string.cancel)
+        finishing.shown = face.finish != null
+        choosing.shown = face.choice != null
+        if (face.choice != null) {
+            choice.setText(face.choice.label)
+            choice.contentDescription = choice.text
+            choice.setCompoundDrawables(icon(face.choice.icon), null, null, null)
+            choice.compoundDrawablePadding = 8.dp()
         }
         plate.isClickable = face.onTap != null
         // Said aloud only when it is news: any sooner, and the microphone would hear it.
-        plate.accessibilityLiveRegion = if (face.message != null) View.ACCESSIBILITY_LIVE_REGION_POLITE else View.ACCESSIBILITY_LIVE_REGION_NONE
+        plate.accessibilityLiveRegion = if (face.meter) View.ACCESSIBILITY_LIVE_REGION_NONE else
+            if (face.recording && face.description != R.string.starting) View.ACCESSIBILITY_LIVE_REGION_NONE else View.ACCESSIBILITY_LIVE_REGION_POLITE
         plate.contentDescription = context.getString(face.description)
         colors(gently = !fresh)
         arrange()
         if (fresh) {
             // Nothing to come from: it appears as it will be.
+            left.jump()
             right.jump()
             for (part in parts) part.jump()
         }
@@ -266,72 +347,85 @@ class Pill(
         if (canMove && !still) move() else settle()
     }
 
+    private fun icon(id: Int) = context.getDrawable(id)?.mutate()?.apply { setBounds(0, 0, 20.dp(), 20.dp()) }
+
     /** The other of the two takes over, unless it is the same message. */
-    private fun show(message: Message?) {
-        if (message == null || !said[front].shown || shown[front] != message) {
+    private fun show(words: Words?) {
+        if (words == null || !said[front].shown || shown[front] != words) {
             said[front].shown = false
-            if (message != null) {
+            if (words != null) {
                 front = 1 - front
-                shown[front] = message
-                write(messages[front], message)
+                shown[front] = words
+                messages[front].run {
+                    setText(words.text)
+                    setCompoundDrawables(words.icon?.let(::icon), null, null, null)
+                    compoundDrawablePadding = 8.dp()
+                }
             }
         }
-        if (message != null) said[front].shown = true
+        if (words != null) said[front].shown = true
     }
 
-    private fun write(view: TextView, message: Message) = view.run {
-        text = message.text?.let(context::getString).orEmpty()
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT)
-        val icon = message.icon?.let(context::getDrawable)?.mutate()
-        val size = (if (message.text == null) 26 else 22).dp()
-        icon?.setBounds(0, 0, size, size)
-        setCompoundDrawables(icon, null, null, null)
-        compoundDrawablePadding = if (icon != null && message.text != null) 8.dp() else 0
-        val room = room() - 2 * message.rim.dp()
-        fun wide() = apply { measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED) }.measuredWidth
-        // On a small phone with large text, better a little smaller than cut off.
-        val wide = wide()
-        if (wide > room) {
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize * room / wide)
-            wide()
-        }
-        requestLayout()
-    }
+    /** What there is from edge to edge, in pixels. */
+    private fun span() = if (drawnOnly > 0) minOf(drawnOnly, WIDEST.dp()) else window.room()
 
-    /** For the pill alone. */
-    private fun room() = (if (drawnOnly > 0) drawnOnly else window.room()) - LEFT.dp() - (GAP + ROUND + EDGE).dp()
+    private fun TextView.measured() = apply { measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED) }.measuredWidth
 
-    /** To another icon, which fades in if the button can be seen already. */
-    private fun ImageButton.change(icon: Drawable?) {
-        val before = drawable?.let { if (it is Swap) it.after else it }
-        setImageDrawable(if (before == null || icon == null || !round.seen || !canMove) icon else Swap(before, icon))
-    }
-
-    /** Sizes the pill for what is on it, and puts everything in its place. */
+    /** Sizes the capsule for what is on it, and puts everything in its place. */
     private fun arrange() {
         val face = face ?: return
-        val text = messages[front].measuredWidth
-        val width = when {
-            face.message == null -> LEAST.dp()
-            face.message.text == null -> ROUND.dp()
-            else -> maxOf(LEAST.dp(), text + 2 * face.message.rim.dp())
+        val inside = face.cancel != null && style.cancelInside
+        val outside = face.cancel != null && !style.cancelInside
+        val texts = listOfNotNull(messages[front].takeIf { face.words != null }, choice.takeIf { face.choice != null }, clock.takeIf { face.clock })
+        for (text in texts) text.setTextSize(TypedValue.COMPLEX_UNIT_SP, style.textSize)
+
+        /** Everything between the ends in order, with its width. */
+        fun items() = buildList {
+            if (inside) add(cancelling to ACTION.dp())
+            if (lead?.shown == true) add(lead to LEAD.dp())
+            if (face.meter) add(graph to meter.layoutParams.width)
+            if (face.words != null) add(said[front] to messages[front].measured())
+            if (face.clock) add(time to clock.measured())
+            if (face.finish != null) add(finishing to ACTION.dp())
+            if (face.choice != null) add(choosing to choice.measured())
         }
-        right.target = (LEFT.dp() + width).toFloat()
-        val away = right.value - right.target
-        writing.at((LEFT + PEN_RIM).dp())
-        if (face.message != null) said[front].at(LEFT.dp() + (width - text) / 2)
-        if (face.side != null) round.at((right.target + GAP.dp()).toInt(), away) else round.follow(-away)
-        plate.translationX = LEFT.dp().toFloat()
-        val height = minOf(HEIGHT.dp(), width)
-        plate.layoutParams = plate.layoutParams.apply {
-            this.width = width
-            this.height = height
+        val before = (if (inside) INSET else style.rim).dp()
+        val after = (if (face.finish != null || face.choice != null) INSET else style.rim).dp()
+        // The check comes where nothing is yet, so that the capsule needn't grow.
+        val kept = if (style.cancelInside && face.description == R.string.starting && face.meter && inside) (style.gap + ACTION + INSET).dp() - after else 0
+        var items = items()
+        fun width() = before + items.sumOf { it.second } + (items.size - 1) * style.gap.dp() + after + kept
+        val room = span() - if (style.cancelInside) 2 * EDGE.dp() else (EDGE + EDGE + if (outside) GAP + ROUND else 0).dp()
+        // On a small phone with large text, better a little smaller than cut off.
+        val over = width() - room
+        if (over > 0 && texts.isNotEmpty()) {
+            val now = texts.sumOf { if (it === choice) it.paint.measureText(it.text.toString()).toInt() else it.measuredWidth }
+            val less = ((now - over).toFloat() / now * 0.98f).coerceAtLeast(0.3f)
+            for (text in texts) text.setTextSize(TypedValue.COMPLEX_UNIT_PX, text.textSize * less)
+            items = items()
         }
-        whole.set(LEFT.dp().toFloat(), 0f, right.target, height.toFloat())
+        val width = width()
+        left.target = if (style.aboveKeyboard) ((span() - width) / 2).toFloat() else EDGE.dp().toFloat()
+        right.target = left.target + width
+        var at = left.target.toInt() + before
+        for ((part, wide) in items) {
+            // What comes in at the end of a growing capsule comes with that end.
+            val last = part === finishing || part === choosing
+            part.at(at, if (last) right.value - right.target else left.value - left.target)
+            at += wide + style.gap.dp()
+        }
+        if (!style.cancelInside) {
+            val away = right.value - right.target
+            if (outside) cancelling.at((right.target + GAP.dp()).toInt(), away) else cancelling.follow(-away)
+        }
+        plate.translationX = left.target
+        if (plate.layoutParams.width != width) plate.layoutParams = plate.layoutParams.apply { this.width = width }
+        for (text in texts) text.requestLayout()
+        whole.set(left.target, 0f, right.target, HEIGHT.dp().toFloat())
     }
 
     private fun open() {
-        if (drawnOnly == 0) window.show(WIDEST.dp(), (HEIGHT + 2 * SHADOW).dp())
+        if (drawnOnly == 0) window.show((HEIGHT + 2 * SHADOW).dp(), keyboardTop)
         touch()
     }
 
@@ -368,25 +462,21 @@ class Pill(
     }
 
     private fun draw() {
-        // Keep the ends round as the recording pill shrinks into the cancel icon.
-        val left = LEFT.dp().toFloat()
-        view.pill.set(left, 0f, right.value, minOf(HEIGHT.dp().toFloat(), right.value - left))
+        view.pill.set(left.value, 0f, right.value, HEIGHT.dp().toFloat())
         view.alpha = cover.value
+        view.invalidate()
         touch()
         val before = lookBefore ?: return
         val after = lookAfter ?: return
         paint(if (blend.moving) before.mix(after, blend.value) else after)
-        view.invalidate()
     }
 
     private fun touch() {
         val face = face
         val area = Rect()
         if (face != null) {
-            val height = whole.height().toInt()
-            val top = ((HEIGHT + 2 * SHADOW).dp() - height) / 2
-            area.set(LEFT.dp(), top, right.value.toInt(), top + height)
-            if (face.side != null) area.right = (button.translationX + ROUND.dp()).toInt()
+            area.set(left.value.toInt(), SHADOW.dp(), right.value.toInt(), SHADOW.dp() + HEIGHT.dp())
+            if (face.cancel != null && !style.cancelInside) area.right = (cancel.translationX + ROUND.dp()).toInt()
         }
         window.touchable(area)
     }
@@ -404,27 +494,34 @@ class Pill(
         if (look == this.look) return
         this.look = look
         view.color = look.bar
-        pen.lineColor = look.onBar
-        pen.penColor = look.mark
-        for (message in messages) {
-            message.setTextColor(look.onBar)
-            message.compoundDrawableTintList = ColorStateList.valueOf(look.mark)
+        meter.color = look.onBar
+        for (text in messages + clock) {
+            text.setTextColor(look.onBar)
+            text.compoundDrawableTintList = ColorStateList.valueOf(look.onBar)
         }
-        button.background.setTint(look.end)
-        button.imageTintList = ColorStateList.valueOf(look.onEnd)
+        cancel.imageTintList = ColorStateList.valueOf(look.onBar)
+        finish.background.setTint(look.action)
+        finish.imageTintList = ColorStateList.valueOf(look.onAction)
+        choice.background.setTint(look.action)
+        choice.setTextColor(look.onAction)
+        choice.compoundDrawableTintList = ColorStateList.valueOf(look.onAction)
     }
 
-    private fun round() = GradientDrawable().apply {
-        cornerRadius = HEIGHT.dp() / 2f
+    private fun shape(radius: Int) = GradientDrawable().apply {
+        cornerRadius = radius * density
         setColor(Color.WHITE)
     }
 
-    /** Draws the pill and the shadows. What is on the pill never shows beside it. */
+    /** Draws the capsule and the shadows. What is on it never shows beside it. */
     internal inner class Drawn : Strip(context) {
-        /** Its top is that of the pill, not of the view. */
+        /** Its top is that of the capsule, not of the view. */
         val pill = RectF()
         var color = Color.TRANSPARENT
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = density
+        }
         private val shape = Path()
         private val now = RectF()
         private val shadows = listOf(Triple(3, 1, 0.18f), Triple(18, 6, 0.2f)).map { (blur, down, alpha) ->
@@ -435,47 +532,54 @@ class Pill(
             clipChildren = false
         }
 
-        private fun Canvas.capsule(area: RectF, color: Int, strength: Float) {
+        private fun Canvas.capsule(area: RectF, strength: Float) {
             val radius = area.height() / 2
+            fun Int.faded(part: Float) = ColorUtils.setAlphaComponent(this, (Color.alpha(this) * part).toInt())
             // One close by for the edge, and a soft one below, so that it can be seen on its own color.
             for ((blur, down, alpha) in shadows) {
                 paint.maskFilter = blur
-                paint.color = ColorUtils.setAlphaComponent(shade, (255 * alpha * strength).toInt())
+                paint.color = shade.faded(alpha * strength)
                 withTranslation(y = down) { drawRoundRect(area, radius, radius, paint) }
             }
             paint.maskFilter = null
-            paint.color = ColorUtils.setAlphaComponent(color, (Color.alpha(color) * strength).toInt())
+            paint.color = color.faded(strength)
             drawRoundRect(area, radius, radius, paint)
+            rim.color = context.getColor(R.color.overlay_edge).faded(strength)
+            if (rim.color == Color.TRANSPARENT) return
+            val half = rim.strokeWidth / 2
+            drawRoundRect(area.left + half, area.top + half, area.right - half, area.bottom - half, radius - half, radius - half, rim)
         }
 
         override fun dispatchDraw(canvas: Canvas) {
-            val top = (height - pill.height()) / 2
-            if (button.isVisible && button.alpha > 0) {
-                now.set(0f, 0f, button.width.toFloat(), button.height.toFloat())
-                now.offset(button.translationX, button.top.toFloat())
-                canvas.capsule(now, look?.end ?: color, button.alpha)
+            val beside = !this@Pill.style.cancelInside && cancel.isVisible
+            if (beside && cancel.alpha > 0) {
+                now.set(0f, 0f, cancel.width.toFloat(), cancel.height.toFloat())
+                now.offset(cancel.translationX, cancel.top.toFloat())
+                canvas.capsule(now, cancel.alpha)
             }
             now.set(pill)
-            now.offset(0f, top)
-            canvas.capsule(now, color, 1f)
+            now.offset(0f, (height - pill.height()) / 2)
+            canvas.capsule(now, 1f)
             shape.rewind()
             shape.addRoundRect(now, now.height() / 2, now.height() / 2, Path.Direction.CW)
-            canvas.withClip(shape) { for (i in 0 until childCount) getChildAt(i).let { if (it !== button && it.isVisible) drawChild(canvas, it, drawingTime) } }
-            if (button.isVisible) drawChild(canvas, button, drawingTime)
+            canvas.withClip(shape) {
+                for (i in 0 until childCount) getChildAt(i).let { if (it.isVisible && !(beside && it === cancel)) drawChild(canvas, it, drawingTime) }
+            }
+            if (beside) drawChild(canvas, cancel, drawingTime)
         }
     }
 
     internal companion object {
-        const val LEFT = 10 // from the edge of the screen
-        const val HEIGHT = 52
-        const val LEAST = 112 // wide, and while writing
-        const val ROUND = 48 // the button
-        const val GAP = 6
+        const val HEIGHT = 56
         const val SHADOW = 26 // above and below, for the shadow
-        private const val EDGE = 10
-        private const val PEN_RIM = 4
+        const val EDGE = 10 // free beside it, up to the edge of the screen
+        const val ROUND = 48 // the cross, when it is beside the capsule
+        const val GAP = 6 // between the two
+        private const val ACTION = 44
+        private const val INSET = 6 // around the buttons on it
+        private const val METER = 36
+        private const val LEAD = 10
         private const val WIDEST = 400
-        private const val TEXT = 16f
         private const val PACE = 27f
     }
 }

@@ -46,6 +46,8 @@ internal class KeyboardController(private val service: AccessibilityService, pri
             bar.mode = value
         }
     val visible get() = bar.visible
+    /** Where the keyboard begins, from the top of the screen. Null without one, or beside one that floats. */
+    val top get() = lastFound?.second?.takeIf { it.width() > service.resources.displayMetrics.widthPixels * 0.9f }?.top
 
     private var active = false
     private var displayId = -1

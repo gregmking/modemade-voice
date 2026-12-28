@@ -12,9 +12,13 @@
     <string name="retry">Try again</string>
     <string name="finishing">Finishing</string>
     <string name="undo">Undo</string>
-    <string name="copy">Copy the text</string>
+    <string name="listening">Listening</string>
+    <string name="clock" translatable="false">%1$d:%2$02d</string>
+    <string name="let_go">Let go to finish</string>
+    <string name="text_ready">Text is ready</string>
+    <string name="retry_short">Retry</string>
     <string name="starting">Starting microphone</string>
-    <string name="canceled">Dictation canceled</string>
+    <string name="canceled">Canceled</string>
     <string name="copy_short">Copy</string>
     <string name="not_sent">Not sent</string>
     <string name="no_microphone">No microphone</string>

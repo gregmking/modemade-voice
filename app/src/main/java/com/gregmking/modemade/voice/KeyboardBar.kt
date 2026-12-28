@@ -1,12 +1,14 @@
 package com.gregmking.modemade.voice
 
 import android.accessibilityservice.AccessibilityService
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.Region
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -33,6 +35,17 @@ class KeyboardBar(private val service: AccessibilityService, private val context
     private var startedAt = 0L
     private var touchedAt: Long? = null
 
+    private val shape = GradientDrawable()
+    private val mask = GradientDrawable().apply { setColor(Color.WHITE) }
+    /** Of its corners, in pixels. Half its height makes the ends round. */
+    private var radius = 0f
+        set(value) {
+            field = value
+            shape.cornerRadius = value
+            mask.cornerRadius = value
+        }
+    private var turning: ValueAnimator? = null
+
     internal val button = object : ImageButton(context) {
         override fun dispatchTouchEvent(event: MotionEvent): Boolean {
             when (event.actionMasked) {
@@ -42,8 +55,8 @@ class KeyboardBar(private val service: AccessibilityService, private val context
             return super.dispatchTouchEvent(event)
         }
     }.apply {
-        background = round()
-        foreground = RippleDrawable(ColorStateList.valueOf(PRESSED), null, round())
+        background = InsetDrawable(shape, INSET.dp())
+        foreground = RippleDrawable(ColorStateList.valueOf(PRESSED), null, InsetDrawable(mask, INSET.dp()))
         setOnClickListener { if (!tooSoon()) onMain() } // also how TalkBack presses it
     }
     internal val strip = Strip(context).apply { addView(button, ViewGroup.LayoutParams(WIDTH.dp(), HEIGHT.dp())) }
@@ -88,6 +101,7 @@ class KeyboardBar(private val service: AccessibilityService, private val context
 
     fun release() {
         visible = false
+        turning?.cancel()
         surface?.release()
         surface = null
     }
@@ -105,12 +119,14 @@ class KeyboardBar(private val service: AccessibilityService, private val context
 
     private fun draw() {
         val recording = mode == Mode.Starting || mode == Mode.Listening
-        button.setImageDrawable(when {
-            mode == Mode.Working -> Dots(context)
-            recording -> context.getDrawable(R.drawable.ic_check)
-            else -> context.getDrawable(R.drawable.ic_mark)
-        })
-        button.background.setTint(context.getColor(if (recording) R.color.key_recording else R.color.key_ready))
+        button.setImageDrawable(if (mode == Mode.Working) Dots(context) else context.getDrawable(when {
+            recording -> R.drawable.ic_check
+            mode == Mode.Failed -> R.drawable.ic_retry
+            else -> R.drawable.ic_mark
+        }))
+        shape.setColor(context.getColor(if (recording) R.color.key_recording else R.color.key_ready))
+        shape.setStroke(1.dp(), if (recording) Color.TRANSPARENT else context.getColor(R.color.overlay_edge))
+        turn((if (recording) SelectedCapsule.recordingRadius else ROUND) * density)
         button.imageTintList = ColorStateList.valueOf(context.getColor(if (recording) R.color.on_key_recording else R.color.on_key_ready))
         button.contentDescription = context.getString(mode.description)
         button.isEnabled = mode != Mode.Starting && mode != Mode.Working
@@ -132,14 +148,26 @@ class KeyboardBar(private val service: AccessibilityService, private val context
         hit = now
     }
 
-    private fun round() = GradientDrawable().apply {
-        cornerRadius = HEIGHT.dp() / 2f
-        setColor(Color.WHITE)
+    /** Its corners change while it can be seen, as the shapes of buttons do on Pixel. */
+    private fun turn(to: Float) {
+        turning?.cancel()
+        if (!visible || radius == to || !ValueAnimator.areAnimatorsEnabled()) {
+            radius = to
+            return
+        }
+        turning = ValueAnimator.ofFloat(radius, to).apply {
+            duration = 200
+            addUpdateListener { radius = it.animatedValue as Float }
+            start()
+        }
     }
 
     internal companion object {
         const val WIDTH = 56
         private const val HEIGHT = 44
+        /** Of what can be seen, 52 by 40. All 56 by 44 can be tapped. */
+        private const val ROUND = 20
+        private const val INSET = 2
         private const val RIM = 2 // left free above and below it
         private const val LEAST = 28 // to be tapped at all
     }

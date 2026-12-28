@@ -7,7 +7,6 @@ import android.graphics.RectF
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
-import android.widget.ImageButton
 import android.widget.TextView
 import java.io.File
 import java.time.Duration
@@ -45,23 +44,27 @@ class PillTest {
     private fun note(name: String): () -> Unit = { pressed += name }
 
     /** All but the one with nothing on the screen. */
-    private val states = listOf<Pill.() -> Unit>(
-        { starting() },
-        { talk() },
-        { talk(); working(); pass(800) },
-        { offerCopy(note("copy"), note("dismiss")) },
-        { canceled(note("undo"), note("dismiss")) },
-        { failed(note("retry"), note("dismiss")) },
-        { problem(R.string.no_microphone, note("dismiss")) },
-        { problem(R.string.no_sound, note("dismiss")) },
+    private val states = linkedMapOf<String, Pill.() -> Unit>(
+        "starting" to { starting() },
+        "listening" to { talk() },
+        "exact" to { talk(exact = true) },
+        "held" to { talk(held = true) },
+        "minute" to { talk(); recordingNotice(R.string.minute_left, false) },
+        "working" to { talk(); working(); pass(800) },
+        "copy" to { offerCopy(note("copy"), note("dismiss")) },
+        "canceled" to { canceled(note("undo"), note("dismiss")) },
+        "failed" to { failed(note("retry"), note("dismiss")) },
+        "problem" to { problem(R.string.no_microphone, note("dismiss")) },
+        "copied" to { copied(note("dismiss")) },
     )
-    private val moments = listOf<Pill.() -> Unit>({ idle() }, { listening() }, { working() }) + states.filterIndexed { i, _ -> i !in 1..2 }
+    private val moments = listOf<Pill.() -> Unit>({ idle() }, { listening() }, { working() }) + (states - listOf("listening", "exact", "held", "minute", "working")).values
+    private val pixel = skinName == "material"
 
-    private val scrap = Canvas(Bitmap.createBitmap(400.px(), 104.px(), Bitmap.Config.ARGB_8888))
+    private val scrap = Canvas(Bitmap.createBitmap(400.px(), 108.px(), Bitmap.Config.ARGB_8888))
 
     private fun layOut() {
         fun exactly(dp: Int) = View.MeasureSpec.makeMeasureSpec(dp.px(), View.MeasureSpec.EXACTLY)
-        pill.view.measure(exactly(400), exactly(104))
+        pill.view.measure(exactly(400), exactly(108))
         pill.view.layout(0, 0, pill.view.measuredWidth, pill.view.measuredHeight)
     }
 
@@ -77,9 +80,9 @@ class PillTest {
         pill.step(10)
     }
 
-    private fun Pill.talk() {
-        starting()
-        listening()
+    private fun Pill.talk(held: Boolean = false, exact: Boolean = false) {
+        starting(held)
+        listening(held, exact)
         repeat(40) {
             level(if (it < 3 || it in 22..29) 0.001f else 0.05f + 0.04f * (it % 3))
             pass(100)
@@ -88,112 +91,146 @@ class PillTest {
 
     private val children get() = (0 until pill.view.childCount).map(pill.view::getChildAt)
     private val visible get() = children.filter { it.visibility == View.VISIBLE }
-    private val round get() = children.last() as ImageButton
-    private val plate get() = children[children.size - 2]
+    private val plate get() = pill.plate
     private val hit get() = ReflectionHelpers.getField<Rect>(ReflectionHelpers.getField(pill, "window"), "hit")
+    private fun button(label: Int) = children.single { it !== plate && it.contentDescription == service.getString(label) }
+    private val words get() = visible.filter { it.contentDescription == null }.filterIsInstance<TextView>().map { it.text.toString() }
 
     @Test fun drawn() {
         val backgrounds = listOf(0xFF121317, 0xFFFFFFFF)
-        val (wide, high) = 250 to 84
-        val sheet = Bitmap.createBitmap((states.size * wide).px(), (backgrounds.size * high).px(), Bitmap.Config.ARGB_8888)
+        val (wide, high) = 400 to 84
+        val sheet = Bitmap.createBitmap((backgrounds.size * wide).px(), (states.size * high).px(), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(sheet)
-        backgrounds.forEachIndexed { row, background ->
-            states.forEachIndexed { column, state ->
-                pill.state()
-                move(1000)
-                layOut()
+        states.values.forEachIndexed { row, state ->
+            pill.state()
+            move(1000)
+            layOut()
+            backgrounds.forEachIndexed { column, background ->
                 canvas.save()
                 canvas.translate((column * wide).px().toFloat(), (row * high).px().toFloat())
                 canvas.clipRect(0, 0, wide.px(), high.px())
                 canvas.drawColor(background.toInt())
-                canvas.translate(0f, -10 * density)
+                canvas.translate(0f, -12 * density)
                 pill.view.draw(canvas)
                 canvas.restore()
             }
         }
-        File("build/screens").apply { mkdirs() }.resolve("$skinName-pill.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 90, it) }
+        val night = if (service.resources.configuration.isNightModeActive) "-dark" else ""
+        File("build/screens").apply { mkdirs() }.resolve("$skinName-pill$night.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 90, it) }
     }
 
-    @Test fun `is as wide as in the design`() {
-        for ((i, state) in states.withIndex()) {
+    @Test @Config(qualifiers = "+night") fun `drawn in the dark`() = drawn()
+
+    @Test fun `is as large and where it is in the design`() {
+        for ((name, state) in states) {
             pill.state()
             move(1000)
-            val width = pill.whole.width() / density
-            when (i) {
-                4 -> {
-                    layOut()
-                    assertEquals(round.width.toFloat(), pill.view.pill.width())
-                    assertEquals(round.height.toFloat(), pill.view.pill.height())
-                    assertEquals(round.width, plate.width)
-                    assertEquals(round.height, plate.height)
-                }
-                7 -> assertEquals(118f, width, 4f)
-                6 -> assertTrue("$width", width > 112)
-                else -> assertEquals("State $i", 112f, width, 0.5f)
+            val area = pill.whole
+            assertEquals(name, 56f, area.height() / density, 0.5f)
+            if (pixel) assertEquals("$name is in the middle", 195f, area.centerX() / density, 0.6f)
+            else assertEquals("$name is at the left", 10f, area.left / density, 0.5f)
+            val wide = when (name) {
+                "starting" -> if (pixel) 216f else 120f
+                "listening" -> if (pixel) 216f else 234f
+                "working" -> if (pixel) 176f else 120f
+                else -> continue
             }
-            assertEquals(10f, pill.whole.left / density, 0.5f)
+            assertEquals(name, wide, area.width() / density, 3f)
         }
     }
 
-    @Test fun `has words only for results and problems`() {
-        for ((i, state) in states.withIndex()) {
+    @Test fun `says what the design says`() {
+        for ((name, state) in states) {
             pill.state()
             move(1000)
-            val words = visible.filterIsInstance<TextView>().map { it.text.toString() }.filter(String::isNotEmpty)
-            val expected = when (i) {
-                3 -> listOf("Copy")
-                5 -> listOf("Not sent")
-                6 -> listOf("No microphone")
-                7 -> listOf("No sound")
+            assertEquals(name, when (name) {
+                "listening" -> if (pixel) emptyList() else listOf("0:04")
+                "exact" -> listOf("Word for word")
+                "held" -> listOf("Let go to finish")
+                "minute" -> listOf("1 minute left")
+                "copy" -> if (pixel) emptyList() else listOf("Text is ready")
+                "canceled" -> listOf("Canceled")
+                "failed" -> listOf("Not sent")
+                "problem" -> listOf("No microphone")
+                "copied" -> listOf("Copied")
                 else -> emptyList()
-            }
-            assertEquals("State $i", expected, words)
+            }, words)
         }
+    }
+
+    @Test fun `each take has its own time`() {
+        if (pixel) return
+        pill.talk()
+        repeat(570) { pill.level(0.05f) }
+        assertEquals(listOf("1:01"), words)
+        pill.starting()
+        pill.listening()
+        assertEquals("0:00", words.last())
     }
 
     @Test fun `is read out only when the microphone is off`() {
-        for ((i, state) in states.withIndex()) {
+        for ((name, state) in states) {
             pill.state()
-            val expected = if (i < 3) View.ACCESSIBILITY_LIVE_REGION_NONE else View.ACCESSIBILITY_LIVE_REGION_POLITE
-            assertEquals("State $i", expected, plate.accessibilityLiveRegion)
-            assertTrue(!plate.contentDescription.isNullOrEmpty())
+            val quiet = name in listOf("starting", "listening", "exact", "held", "minute", "working")
+            assertEquals(name, if (quiet) View.ACCESSIBILITY_LIVE_REGION_NONE else View.ACCESSIBILITY_LIVE_REGION_POLITE, plate.accessibilityLiveRegion)
+            assertTrue(name, !plate.contentDescription.isNullOrEmpty())
         }
     }
 
     @Test fun `takes only the taps that are on it`() {
-        for (state in states) {
+        for ((name, state) in states) {
             pill.state()
             move(1000)
             layOut()
-            val seen = Rect(10.px(), plate.top, pill.whole.right.toInt(), plate.bottom)
-            if (round.visibility == View.VISIBLE) seen.right = (round.translationX + round.width).toInt()
-            assertEquals(seen, hit)
+            val seen = Rect(pill.whole.left.toInt(), plate.top, pill.whole.right.toInt(), plate.bottom)
+            if (!pixel && "Cancel" in pill.buttons) seen.right += 54.px()
+            assertEquals(name, seen.left, hit.left)
+            assertEquals(name, seen.right.toFloat(), hit.right.toFloat(), 2f)
+            assertEquals(name, seen.top.toFloat(), hit.top.toFloat(), 2f)
+            assertEquals(name, seen.bottom.toFloat(), hit.bottom.toFloat(), 2f)
         }
         pill.idle()
         assertTrue("none once it leaves", hit.isEmpty)
     }
 
-    @Test @Config(qualifiers = "w320dp-h568dp", fontScale = 2f) fun `fits a small phone with large text`() {
-        pill.drawnOnly = 320.px()
-        for ((i, state) in states.withIndex()) {
-            pill.state()
-            move(1000)
-            layOut()
-            assertTrue("$i: $hit", hit.right <= 320.px())
-            for (text in visible.filterIsInstance<TextView>()) {
-                assertTrue("$i: cut off", text.translationX >= pill.whole.left && text.translationX + text.width <= pill.whole.right)
-            }
+    /** Buttons and words, in the order they are in, none on another. */
+    private fun assertInOrder(name: String) {
+        val row = visible.filter { it !== plate }.sortedBy { it.translationX }
+        for ((one, next) in row.zipWithNext()) assertTrue("$name: $one is on $next", one.translationX + one.width <= next.translationX + 1)
+        for (view in row) {
+            val beside = !pixel && view === children.last()
+            assertTrue("$name: cut off", beside || view.translationX >= pill.whole.left - 1 && view.translationX + view.width <= pill.whole.right + 1)
         }
     }
 
-    @Test @Config(qualifiers = "ar-ldrtl-w390dp-h844dp-420dpi") fun `is at the left everywhere`() {
+    @Test fun `nothing is on top of anything else`() {
+        for ((name, state) in states) {
+            pill.state()
+            move(1000)
+            layOut()
+            assertInOrder(name)
+        }
+    }
+
+    @Test @Config(qualifiers = "w320dp-h568dp", fontScale = 2f) fun `fits a small phone with large text`() {
+        pill.drawnOnly = 320.px()
+        for ((name, state) in states) {
+            pill.state()
+            move(1000)
+            layOut()
+            assertTrue("$name: $hit", hit.left >= 0 && hit.right <= 320.px())
+            assertInOrder(name)
+        }
+    }
+
+    @Test @Config(qualifiers = "ar-ldrtl-w390dp-h844dp-420dpi") fun `is in the same place everywhere`() {
         pill.starting()
-        assertEquals(10f, pill.whole.left / density, 0.5f)
+        if (pixel) assertEquals(195f, pill.whole.centerX() / density, 0.6f) else assertEquals(10f, pill.whole.left / density, 0.5f)
     }
 
     /** Everything that can be seen: what it is, where, and how clearly. */
     private fun seen() = if (pill.view.alpha == 0f) emptySet() else visible.map {
-        val name = if (it is TextView) "message ${it.text}" else it.contentDescription ?: "pen"
+        val name = if (it is TextView) "message ${it.text}" else it.contentDescription ?: it.javaClass.simpleName
         "$name at ${it.translationX.toInt()}, ${it.layoutParams.width} wide, alpha ${it.alpha}, pressed ${it.isClickable}"
     }.toSet() + "pill ${pill.view.pill}, ${pill.view.color}"
 
@@ -245,22 +282,51 @@ class PillTest {
         }
     }
 
-    private fun tapBoth(): List<String> {
+    /** The capsule, then its buttons from left to right. */
+    private fun tapAll(): List<String> {
         pressed.clear()
-        for (view in listOf(plate, round)) if (view.isClickable) view.performClick()
+        for (view in listOf(plate) + (visible - plate).filter { it.isClickable }.sortedBy { it.translationX }) if (view.isClickable) view.performClick()
         return pressed.toList()
     }
 
     @Test fun `each tap does what it says`() {
-        val expected = listOf(
-            emptyList(), listOf("finish", "cancel"), listOf("cancel"),
-            listOf("copy", "dismiss"), listOf("dismiss", "undo"), listOf("dismiss", "retry"), listOf("dismiss"), listOf("dismiss"),
-        )
-        for ((i, state) in states.withIndex()) {
+        for ((name, state) in states) {
             pill.state()
             move(1000)
-            assertEquals("State $i", expected[i], tapBoth())
+            val expected = when (name) {
+                "starting", "working" -> listOf("cancel")
+                "listening", "exact", "minute" -> if (pixel) listOf("cancel", "finish") else listOf("finish", "cancel")
+                "held" -> listOf("finish")
+                "copy" -> if (pixel) listOf("dismiss", "copy") else listOf("copy", "dismiss")
+                "canceled" -> listOf("dismiss", "undo")
+                "failed" -> if (pixel) listOf("dismiss", "retry") else listOf("dismiss", "retry", "dismiss")
+                else -> listOf("dismiss")
+            }
+            assertEquals(name, expected, tapAll())
         }
+    }
+
+    /** Nothing but its own color would mean that its icon is missing. */
+    @Test fun `every button shows what it is for`() {
+        for ((name, state) in states) {
+            pill.state()
+            move(1000)
+            layOut()
+            for (view in visible.filter { it !== plate && it.isClickable }) {
+                val image = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+                view.draw(Canvas(image))
+                val middle = (view.width / 4 until view.width * 3 / 4).flatMap { x -> (view.height / 4 until view.height * 3 / 4).map { y -> image.getPixel(x, y) } }
+                assertTrue("$name: ${view.contentDescription}", middle.toSet().size > 1)
+            }
+        }
+    }
+
+    @Test fun `a button that is held leaves only letting go`() {
+        pill.starting(held = true)
+        assertEquals(emptyList<String>(), pill.buttons)
+        pill.recordingNotice(R.string.minute_left, held = true)
+        assertEquals(emptyList<String>(), pill.buttons)
+        assertEquals(listOf("finish"), tapAll())
     }
 
     @Test fun `finishing fades away immediately without an active touch target`() {
@@ -269,7 +335,7 @@ class PillTest {
         pill.working()
         pill.idle()
         assertTrue(hit.isEmpty)
-        assertEquals(emptyList<String>(), tapBoth())
+        assertEquals(emptyList<String>(), tapAll())
         move(70)
         assertEquals(0.5f, pill.view.alpha, 0.01f)
         move(80)
@@ -280,13 +346,13 @@ class PillTest {
     @Test fun `what leaves can't be pressed`() {
         pill.canceled(note("undo"), note("dismiss"))
         move(1000)
-        round.isPressed = true
+        val undo = button(R.string.undo)
+        undo.isPressed = true
         pill.idle()
         move(30)
         assertTrue(pill.view.alpha > 0)
-        assertFalse(round.isPressed)
-        round.performClick()
-        assertEquals(emptyList<String>(), tapBoth())
+        assertFalse(undo.isPressed)
+        undo.performClick()
         assertEquals(emptyList<String>(), pressed)
     }
 
@@ -294,21 +360,14 @@ class PillTest {
         pill.listening()
         move(1000)
         layOut()
+        val cross = button(R.string.cancel)
         val down = SystemClock.uptimeMillis()
-        round.dispatchTouchEvent(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, 40f, 40f, 0))
-        pill.canceled(note("undo"), note("dismiss"))
-        round.performClick() // Without a window, the click has to be made by hand.
+        cross.dispatchTouchEvent(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, 40f, 40f, 0))
+        pill.offerCopy(note("copy"), note("dismiss"))
+        cross.performClick() // Without a window, the click has to be made by hand.
         assertEquals(emptyList<String>(), pressed)
-        round.performClick()
-        assertEquals(listOf("undo"), pressed)
-    }
-
-    @Test fun `one icon fades into another`() {
-        pill.listening()
-        move(1000)
-        assertFalse(round.drawable is Swap)
-        pill.canceled({}, {})
-        assertTrue(round.drawable is Swap)
+        cross.performClick()
+        assertEquals(listOf("dismiss"), pressed)
     }
 
     @Test fun `never shows on a locked phone`() {

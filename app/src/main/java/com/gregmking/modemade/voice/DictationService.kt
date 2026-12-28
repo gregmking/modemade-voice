@@ -291,18 +291,20 @@ class DictationService : AccessibilityService() {
 
     /** Whatever else it was showing is gone: this is for a new screen. */
     private fun createPill(context: Context) {
-        pill = Pill(this, context, ::awake).apply {
+        pill = Pill(this, context, { if (::keyboard.isInitialized) keyboard.top else null }, ::awake).apply {
             onFinish = { if (state == State.Listening) finish() }
             onCancel = ::dismiss
         }
         when (state) {
             State.Idle -> Unit
-            State.Starting -> pill.starting()
-            State.Listening -> { pill.starting(); pill.listening(take?.press?.over == false) }
+            State.Starting -> pill.starting(take?.press?.over == false)
+            State.Listening -> { pill.starting(); showListening(take?.press?.over == false) }
             State.Finishing -> pill.working()
             State.Failed -> pill.failed(::retry, ::dismiss, take?.saved != null)
         }
     }
+
+    private fun showListening(held: Boolean) = pill.listening(held, settings.verbatim)
 
     private fun showState() {
         keyboard.mode = when (state) {
@@ -324,7 +326,10 @@ class DictationService : AccessibilityService() {
         override fun beforeLook() { if (!awake()) stopTake() }
         override fun eligible() = delivery.eligible
         override fun onTap() = pressed()
-        override fun onSettled() = tellNews()
+        override fun onSettled() {
+            pill.avoid()
+            tellNews()
+        }
         override fun timing(event: String) = this@DictationService.timing(event)
         override fun onDisplay(context: Context, id: Int) {
             if (pillDisplay == id) return
@@ -343,7 +348,7 @@ class DictationService : AccessibilityService() {
         override fun timing(event: String) = this@DictationService.timing(event)
         override fun notice(session: RecordingSession, text: Int?) {
             val held = session.press != null
-            if (text == null) pill.listening(held) else pill.recordingNotice(text, held)
+            if (text == null) showListening(held) else pill.recordingNotice(text, held)
         }
     }
 
@@ -384,13 +389,13 @@ class DictationService : AccessibilityService() {
         work?.cancel()
         hold?.cancel()
         state = State.Starting
-        pill.starting() // Before the microphone: Android wants to see that the app is in use.
+        pill.starting(held = press != null) // Before the microphone: Android wants to see that the app is in use.
         val pressed = SystemClock.elapsedRealtime()
         val new = RecordingSession(scope, settings, endpoint, recovery, cleanup, onRecording, delivery.note(), press)
         take = new
         new.jobs.launch {
             delay(800)
-            if (take === new && state == State.Starting) pill.startingSlowly()
+            if (take === new && state == State.Starting) pill.startingSlowly(held = press != null)
             delay(3_200)
             if (take === new && state == State.Starting) {
                 end()
@@ -418,7 +423,7 @@ class DictationService : AccessibilityService() {
                     return@launch
                 }
                 state = State.Listening
-                pill.listening(held = press != null)
+                showListening(held = press != null)
                 new.listening()
                 Log.i(TAG, "Listening after ${SystemClock.elapsedRealtime() - pressed} ms")
                 // A press too short to talk isn't worth a buzz.

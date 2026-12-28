@@ -16,7 +16,7 @@
     <string name="check_key_help">Verify access to Google under Gemini and privacy. Checking this page makes no network request.</string>
     <string name="check_network">Internet connection</string>
     <string name="check_stop">Recording notification</string>
-    <string name="stop_help">Optional. Allow notifications to finish recording from the notification shade. You can always tap the recording pill to finish.</string>
+    <string name="stop_help">Optional. Allow notifications to finish recording from the notification shade. You can always finish with the button on your keyboard or the check on the capsule.</string>
     <string name="allow_notifications">Allow notifications</string>
     <string name="manage_notifications">Notification settings</string>
     <string name="access_samsung">On Samsung, look under Installed apps in Accessibility. Open Modemade Voice and enable the service.</string>

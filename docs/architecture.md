@@ -37,13 +37,24 @@ Turning the phone keeps the overlay and only moves it. A change of density, font
 
 ## Skins
 
-The installed build decides the skin. `app/src/material` (Pixel) and `app/src/nothing` each supply `SelectedSkin`, the license list, the mark, and the colors used outside Compose. Compose screens use modemade-ui components only.
+The installed build decides the skin. `app/src/material` (Pixel) and `app/src/nothing` each supply `SelectedSkin`, `SelectedCapsule`, the license list, the mark and icons, and the colors used outside Compose. Compose screens use modemade-ui components only.
 
 modemade-ui can't draw over other apps, so the button, capsule, widget and tile are Android views in this app. They take every color by name from the skin's `colors.xml`, with a dark set in `values-night`. Pixel's follow the wallpaper. Nothing's repeat modemade-ui's values and have to be changed with them. `LookTest` checks contrast.
 
-The button has its own filled background, since Android gives no reliable keyboard color to match: on Android 17 with Gboard on the Nothing A069P, three opens of a blank editor returned only transparent or missing [background colors](https://developer.android.com/reference/android/view/accessibility/AccessibilityNodeInfo.ExtraRenderingInfo#getBackgroundColor()). In light mode a keyboard with a dark theme of its own can therefore sit close to Nothing's black button.
+The button has its own filled background, since Android gives no reliable keyboard color to match: on Android 17 with Gboard on the Nothing A069P, three opens of a blank editor returned only transparent or missing [background colors](https://developer.android.com/reference/android/view/accessibility/AccessibilityNodeInfo.ExtraRenderingInfo#getBackgroundColor()). In light mode a keyboard with a dark theme of its own can therefore sit close to Nothing's black button, so that and the capsule have a thin gray outline (`overlay_edge`).
 
-`LevelLine`, the shape and place of the capsule, and `Shell` (the app's one page) are interim. The first two get a version per skin, and the page becomes the designed setup, home and settings.
+`Pill` is the capsule: every state, what each tap does, and how things move. It has no skin of its own. `CapsuleStyle` holds what a skin decides, and `Meter` is what follows the voice:
+
+| | Pixel | Nothing |
+|---|---|---|
+| Listening | `WaveLine` | `RecordingDot`, `DotGrid` and the time |
+| Cancel | On the capsule, at its start | A button beside it |
+| Place | In the middle, 80 dp above the keyboard | At the left, 40% down the screen |
+| Keyboard button while recording | Less round | Same shape, red |
+
+The capsule looks for the keyboard once, when it appears, and then stays. It only moves if a keyboard would cover it. Without a keyboard, or beside one that floats, it is 40% down the screen in both skins. The 80 dp leave room for a message of one line; a longer one can reach the capsule.
+
+`Shell` (the app's one page) is interim, until the designed setup, home and settings.
 
 ## Recording and delivery
 

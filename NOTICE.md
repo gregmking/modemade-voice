@@ -4,7 +4,9 @@ The dictation engine and its tests come from Greg King's MIT-licensed [Sooner Sa
 
 Changed in the copied files, apart from the package, log tags, window titles and storage key name:
 
-- `Pill`, `PillColors`, `KeyboardBar`, `Motion` (its dots) and the widget take colors, mark and typeface from the skin. `LevelLine` stands in for `PenLine`.
+- `Pill` has a new layout with a finish button, and gets its shape, place and voice graphic from the skin's `CapsuleStyle`. `Meter` with `WaveLine` or `DotGrid` replaces `PenLine`.
+- `PillWindow` can also place the capsule above the keyboard, and `KeyboardController` tells where that begins.
+- `PillColors`, `KeyboardBar`, `Motion` (its dots) and the widget take colors, icons and typeface from the skin. `Swap` is gone.
 - `KeyboardController` also makes a new button when the wallpaper colors change.
 - `KeyboardBarTest` checks the skin's colors instead of blue. `LookTest` and `ShellTest` replace `ScreensTest` and `FlowTest`.
 
