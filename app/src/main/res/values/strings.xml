@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="product_name">Modemade Voice</string>
+    <string name="app_name">@string/product_name</string>
+    <string name="accessibility_description">Shows its button on your keyboard and types what you say into the field you are using, or copies it when there is none. It checks for password fields and reads nearby text to fit your dictation around the cursor. If you choose a button on your phone to start with, it listens for that button and ignores all others.</string>
+    <string name="mic_channel">Dictation</string>
+    <string name="mic_notification">Listening</string>
+    <string name="dictate">Dictate</string>
+    <string name="stop">Finish dictating</string>
+    <string name="cancel">Cancel dictation</string>
+    <string name="cancel_short">Cancel</string>
+    <string name="retry">Try again</string>
+    <string name="finishing">Finishing</string>
+    <string name="undo">Undo</string>
+    <string name="copy">Copy the text</string>
+    <string name="starting">Starting microphone</string>
+    <string name="canceled">Dictation canceled</string>
+    <string name="copy_short">Copy</string>
+    <string name="not_sent">Not sent</string>
+    <string name="no_microphone">No microphone</string>
+    <string name="not_in_passwords">Not in password fields</string>
+    <string name="no_sound">No sound</string>
+    <string name="discard">Dismiss dictation</string>
+    <string name="setup_heading">Setup</string>
+    <string name="style_title">Style</string>
+    <string name="style_smart">Smart</string>
+    <string name="style_exact">Word for word</string>
+    <string name="style_smart_info">Tidies what you say. It may take spoken instructions as edits.</string>
+    <string name="style_exact_info">Keeps every word, also repeats and fillers.</string>
+    <string name="key_paste">Paste your key</string>
+    <string name="try_hint">Dictate here</string>
+    <string name="licenses">Open-source licenses</string>
+</resources>

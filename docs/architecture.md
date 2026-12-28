@@ -1,0 +1,72 @@
+# Android dictation
+
+Modemade Voice runs on Android 17 or later. The user supplies a Google AI Studio key on their own device. There is no account service or developer-operated backend. See [privacy](../PRIVACY.md) for the data sent and stored.
+
+## Components
+
+| Component | Responsibility |
+|---|---|
+| `DictationService` | Android's callbacks, the state of dictation, and what each tap or key does in it |
+| `KeyboardController` | Finds the open keyboard and keeps the button on it |
+| `KeyboardLayout` | Works out a safe place from Android's own controls |
+| `RecordingSession` | One take: microphone, checkpoint, privacy and cancellation |
+| `LiveConnection` | The Gemini connection of a take, and its replacement when it drops |
+| `TranscriptDelivery` | The focused field, and one confirmed insertion |
+| `RecoveryManager` | History, saved recordings and their retries |
+
+## Keyboard placement
+
+Android [attaches the overlay to the input method window](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService#attachAccessibilityOverlayToWindow(int,%20android.view.SurfaceControl)). The service reads [window-relative bounds](https://developer.android.com/reference/android/view/accessibility/AccessibilityNodeInfo#getBoundsInWindow(android.graphics.Rect)) so the button follows the keyboard during transitions. Android owns the hide and keyboard-switcher actions. Covering the arrow would intercept taps and leave its accessibility action underneath.
+
+The navigation row, back key and switcher IDs are internal Android resources. Android's own [layout](https://github.com/aosp-mirror/platform_frameworks_base/blob/main/core/java/android/inputmethodservice/navigationbar/NavigationBarInflaterView.java) gives the row two ends alike: 70 dp for the arrow and 70 dp for the switcher, with the same distance from the edges, which each phone sets for its own corners. While the switcher is hidden its end stays empty, so the button goes there, as the mirror image of the arrow. That needs no margins of our own and nothing for single phone models.
+
+With several keyboards the switcher can show. Then the button goes between the arrow and the bar for gestures, up to 8 dp from the arrow, and can narrow from 56 to 44 dp. The bar belongs to the system UI, and accessibility doesn't report it. It is always in the middle, and its width comes from the system UI's `navigation_home_handle_width`. The bar drawn can be narrower, as on the Nothing A069P (132 dp there, about 48 on the screen), which only leaves more room. If the width can't be read, the widest one known (132 dp) counts.
+
+If neither place is free there is no overlay, and none without an arrow to measure, as an estimate could cover a key or the app, and there is no setting to move the button. That includes three-button navigation, where the system bar holds the controls, and floating keyboards without a row of their own. The tile, the widget and the action button still work there.
+
+For device checks, compare the navigation views in `adb shell dumpsys input_method` with a screenshot. Measured so far, in dp from the left edge:
+
+| Phone | Arrow | Bar for gestures | Button |
+|---|---|---|---|
+| Nothing A069P | 8–78 | 186–234 seen, 144–276 kept free | 349–405 |
+| Pixel 11 Pro | 35–104 | 152–260 | 314–370 |
+
+`KeyboardLayoutTest` holds both, and fails if the button touches the bar or a control.
+
+Turning the phone keeps the overlay and only moves it. A change of density, font size, language or colors makes a new one. The button is drawn again only when its state changes.
+
+## Skins
+
+The installed build decides the skin. `app/src/material` (Pixel) and `app/src/nothing` each supply `SelectedSkin`, the license list, the mark, and the colors used outside Compose. Compose screens use modemade-ui components only.
+
+modemade-ui can't draw over other apps, so the button, capsule, widget and tile are Android views in this app. They take every color by name from the skin's `colors.xml`, with a dark set in `values-night`. Pixel's follow the wallpaper. Nothing's repeat modemade-ui's values and have to be changed with them. `LookTest` checks contrast.
+
+The button has its own filled background, since Android gives no reliable keyboard color to match: on Android 17 with Gboard on the Nothing A069P, three opens of a blank editor returned only transparent or missing [background colors](https://developer.android.com/reference/android/view/accessibility/AccessibilityNodeInfo.ExtraRenderingInfo#getBackgroundColor()). In light mode a keyboard with a dark theme of its own can therefore sit close to Nothing's black button.
+
+`LevelLine`, the shape and place of the capsule, and `Shell` (the app's one page) are interim. The first two get a version per skin, and the page becomes the designed setup, home and settings.
+
+## Recording and delivery
+
+1. The keyboard mark, optional hardware key, widget and Quick Settings tile all reach DictationService. It checks eligibility and TranscriptDelivery snapshots the active editor. MicService keeps the microphone foreground notification visible.
+2. Each take is a RecordingSession with its own Recorder, Recording, LiveConnection and coroutine lifetime. AudioRecord produces 100 ms chunks of mono 16 kHz signed 16-bit little-endian PCM. Capture begins independently of the network. The recorder writes bounded blocks and signals a single writer. Notifications can coalesce because the writer keeps its own byte offset.
+3. GeminiTranscriber opens a fresh TLS WebSocket for each take. It sends the user credential in the upgrade header. Setup selects `models/gemini-transcribe-live-1`, TEXT, SMART or VERBATIM, the custom vocabulary, manual activity detection and automatic language detection. It never supplies source text. Credential verification stops at setup acknowledgement.
+4. After `setupComplete`, the writer sends `activityStart` and ordered PCM frames. On release, the recorder drains, the buffer freezes, and the writer sends the final bytes before `activityEnd`. In SMART mode each finalized `inputTranscription` replaces the current result. In VERBATIM mode it is added to it. Interim text is ignored. An empty final clears the result. A missing final, timeout or interrupted turn is a failure.
+5. SMART can interpret commands as edits. The editor only receives the finished text for this take. TranscriptDelivery checks focus, editor revision, composition, selection and nearby text locally. A single-line field flattens line breaks. Tidy handles surrounding whitespace. The app avoids repeating unconfirmed inserts. Confirmed insertions and successful copies dismiss the pill immediately. Cancelled recordings of at least two seconds briefly offer Undo.
+6. LiveConnection replaces a connection that drops while the microphone is on, with growing pauses. A new session has none of the earlier audio, so the writer starts over from the first sample. It sends the last ten seconds at once and anything older at four times the speed of speech, at most three times per recording. Google documents no rate for this, so treat it as unproven until the device checklist passes. Refusals (key, quota, invalid request) are not repeated. Once recording stops, a failure goes to History.
+7. A disconnecting service saves the whole eligible recording before it retires the checkpoint. The Outbox sends it when the service is back. After a crash only complete checkpoint intervals remain, and those need a tap.
+8. Eligible failures are encrypted in History. Outbox retries pending recordings serially, with bounded delays on network and transient service failures. None starts during a take, but one that is under way goes on. A new key starts them again. Replay sends PCM at recording speed into a new independent session, with the mode and vocabulary set at that time. A background result goes to history and may be offered for copying. It never types into a newly focused field.
+
+## Constraints
+
+The app limits recordings to 570 seconds to allow time within the ten-minute connection limit. SMART has an 8,192-token output limit. Long results can be truncated, and recognition and formatting are fallible. SMART keeps no word-for-word record beside its result. VERBATIM is the choice for that. Review long or sensitive results.
+
+## Verification
+
+Run the Gradle tasks in [CI](../.github/workflows/ci.yml). GeminiTranscriberTest uses a local WebSocket server and synthetic audio. No API key is needed to build or test. See the [device checklist](phone-checklist.md) for Android keyboard behavior and real-service checks.
+
+## Google references
+
+- [Live transcription protocol](https://aistudio.google.com/docs/live-api/live-transcribe)
+- [Model limits and pricing](https://aistudio.google.com/docs/models/gemini-transcribe-live-1)
+- [Gemini API terms](https://ai.google.dev/gemini-api/terms)
+- [Credential handling](https://ai.google.dev/gemini-api/docs/api-key)

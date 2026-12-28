@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Used outside Compose: button, capsule and widget. The same values as modemade-ui. -->
+<resources>
+    <color name="window">#FF111111</color>
+    <color name="key_ready">#FFF8F8F8</color>
+    <color name="on_key_ready">#FF171717</color>
+    <color name="key_recording">#FFFF777A</color>
+    <color name="on_key_recording">#FF000000</color>
+    <color name="capsule">#FFF8F8F8</color>
+    <color name="on_capsule">#FF171717</color>
+    <color name="capsule_mark">#FF171717</color>
+    <color name="capsule_action">#FFF8F8F8</color>
+    <color name="on_capsule_action">#FF171717</color>
+    <color name="problem">#FFF8F8F8</color>
+    <color name="on_problem">#FF171717</color>
+    <color name="problem_action">#FF171717</color>
+    <color name="on_problem_action">#FFF8F8F8</color>
+    <color name="capsule_shadow">#FF000000</color>
+</resources>

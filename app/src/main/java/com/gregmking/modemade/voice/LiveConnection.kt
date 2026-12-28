@@ -1,0 +1,85 @@
+package com.gregmking.modemade.voice
+
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.selects.select
+import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * Keeps a live connection for as long as the microphone is on, which starts without waiting for the Keystore or the network.
+ * A connection that drops is replaced by one that begins at the start of the recording, as Gemini needs the whole of it for one
+ * result. Once recording has stopped, a failure is final here, and recovery owns the recording.
+ */
+internal class LiveConnection(
+    scope: CoroutineScope,
+    settings: Settings,
+    endpoint: String,
+    recording: Recording,
+    /** Before trying again, in milliseconds. It doubles each time. */
+    firstPause: Long = 500,
+    timing: (String) -> Unit,
+) {
+    @Volatile private var stream: GeminiTranscriber? = null
+    @Volatile private var dropped = false
+    private val stopping = CompletableDeferred<Unit>()
+    private var closed = false
+
+    /** Whether the recording is only on this phone for now. */
+    val offline get() = dropped && stream?.connected != true
+
+    private val connection = scope.async(Dispatchers.IO) {
+        val key = settings.geminiKey
+        val options = settings.speechOptions()
+        var pause = firstPause
+        var resent = 0
+        while (true) {
+            val next = GeminiTranscriber(key, endpoint, timing, options)
+            synchronized(this@LiveConnection) {
+                if (closed) throw CancellationException()
+                stream = next
+                next.start(scope, recording)
+                next.added()
+            }
+            select {
+                stopping.onAwait {}
+                next.failed.onAwait {}
+            }
+            if (stopping.isCompleted) return@async next
+            dropped = true
+            next.close()
+            if (!passing(next.failure) || next.sentAudio && ++resent > MOST_RESENT) return@async next
+            timing("reconnect")
+            if (withTimeoutOrNull(pause) { stopping.await() } != null) return@async next
+            pause = (pause * 2).coerceAtMost(LONGEST_PAUSE)
+        }
+        @Suppress("UNREACHABLE_CODE") error("Connection loop ended")
+    }
+
+    /** A refusal stays one, however often it is asked. */
+    private fun passing(error: IOException?) = error !is GeminiError || error.code >= 500
+
+    fun added() { stream?.added() }
+
+    suspend fun finish(): String {
+        stopping.complete(Unit)
+        return connection.await().finish()
+    }
+
+    @Synchronized
+    fun close() {
+        closed = true
+        stopping.complete(Unit)
+        connection.cancel()
+        stream?.close()
+    }
+
+    private companion object {
+        /** Google charges for audio each time it is sent. */
+        const val MOST_RESENT = 3
+        const val LONGEST_PAUSE = 10_000L
+    }
+}

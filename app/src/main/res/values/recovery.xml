@@ -1,0 +1,28 @@
+<resources>
+    <string name="save_history">Save recent dictations</string>
+    <string name="save_help">Keep the last ten transcripts and recover interrupted recordings. Turning this off stops new saves and automatic retries. Existing items stay until deleted or expired.</string>
+    <string name="show_preview">Show the latest text on Home</string>
+    <string name="storage_used">Saved audio uses %1$s of %2$s. Recordings expire after seven days.</string>
+    <string name="storage_low">Storage is nearly full. Retry or delete pending recordings to make room.</string>
+    <string name="interrupted_audio">Interrupted at %1$d:%2$02d. Retry to transcribe the saved portion.</string>
+    <string name="waiting_audio">A recording of %1$d:%2$02d, waiting to be sent</string>
+    <string name="sending_audio">Sending %1$d:%2$02d. This takes about as long as the recording.</string>
+    <string name="retry_needs_service">Modemade Voice isn’t running. Look under Setup check.</string>
+    <plurals name="interrupted_count">
+        <item quantity="one">Tap to recover %1$d interrupted recording</item>
+        <item quantity="other">Tap to recover %1$d interrupted recordings</item>
+    </plurals>
+    <plurals name="waiting_count">
+        <item quantity="one">%1$d recording is waiting to be sent</item>
+        <item quantity="other">%1$d recordings are waiting to be sent</item>
+    </plurals>
+    <string name="recent_summary">The last %1$d, to copy again</string>
+    <string name="copy_failed">Android couldn’t copy this text.</string>
+    <string name="clip_label">Dictation</string>
+    <string name="delete">Delete</string>
+    <string name="remove_text">Remove</string>
+    <string name="clear_list">Clear the list</string>
+    <string name="clear_confirm">Clear recent dictations?</string>
+    <string name="clear_detail">This permanently removes completed transcripts. Unsent audio is kept separately.</string>
+    <string name="clear_action">Clear transcripts</string>
+</resources>

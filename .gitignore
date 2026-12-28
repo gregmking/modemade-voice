@@ -1,0 +1,18 @@
+# Gradle and Android Studio outputs
+.gradle/
+.kotlin/
+**/build/
+.idea/
+*.iml
+local.properties
+*.apk
+*.aab
+
+# Never commit private signing material or credentials
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+secrets.properties
+.env
+.env.*

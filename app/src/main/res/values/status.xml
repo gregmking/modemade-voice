@@ -1,0 +1,31 @@
+<resources>
+    <string name="recording_local">Recording locally</string>
+    <string name="minute_left">1 minute left</string>
+    <string name="check_mic">Very quiet</string>
+    <string name="saved_retry">Saved for retry</string>
+    <string name="copied">Copied</string>
+    <string name="error_interrupted">Recording was interrupted. Check the last words and your microphone connection.</string>
+    <string name="diagnostics">Setup check</string>
+    <string name="diagnostics_help">Permissions, connection and recording controls</string>
+    <string name="check_audio">Microphone access</string>
+    <string name="check_service">Accessibility service</string>
+    <string name="check_ready">Ready</string>
+    <string name="check_needed">Needs attention</string>
+    <string name="check_status">%1$s · %2$s</string>
+    <string name="check_key">Readable Gemini key</string>
+    <string name="check_key_help">Verify access to Google under Gemini and privacy. Checking this page makes no network request.</string>
+    <string name="check_network">Internet connection</string>
+    <string name="check_stop">Recording notification</string>
+    <string name="stop_help">Optional. Allow notifications to finish recording from the notification shade. You can always tap the recording pill to finish.</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="manage_notifications">Notification settings</string>
+    <string name="access_samsung">On Samsung, look under Installed apps in Accessibility. Open Modemade Voice and enable the service.</string>
+    <string name="access_pixel">On Pixel, look under Downloaded apps in Accessibility. Choose Modemade Voice and turn on Use Modemade Voice.</string>
+    <string name="access_nothing">On Nothing phones, open Accessibility and select Modemade Voice. You can also assign the Essential Key under Ways to start.</string>
+    <string name="access_downloaded">On this phone, look under Downloaded apps in Accessibility. Choose Modemade Voice and turn it on.</string>
+    <string name="access_xiaomi">On Xiaomi phones, Accessibility can be under Additional settings. Look for Modemade Voice among the downloaded apps.</string>
+    <string name="access_oneplus">On this phone, Accessibility can be under Accessibility &amp; convenience. Look for Modemade Voice among the downloaded apps.</string>
+    <string name="keeps_stopping">If Android keeps stopping it, open App info and allow unrestricted battery use.</string>
+    <string name="no_control">Controls unavailable</string>
+    <string name="error_control">Could not display recording controls. Reopen the keyboard or restart the accessibility service in Setup check.</string>
+</resources>

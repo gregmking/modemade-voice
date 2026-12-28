@@ -1,0 +1,3 @@
+[submodule "modemade-ui"]
+	path = modemade-ui
+	url = https://github.com/gregmking/modemade-ui.git

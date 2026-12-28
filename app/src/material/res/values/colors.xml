@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Used outside Compose: button, capsule, widget and icon. They follow the wallpaper. -->
+<resources>
+    <color name="window">@android:color/system_surface_light</color>
+    <color name="key_ready">@android:color/system_primary_container_light</color>
+    <color name="on_key_ready">@android:color/system_on_primary_container_light</color>
+    <color name="key_recording">@android:color/system_primary_light</color>
+    <color name="on_key_recording">@android:color/system_on_primary_light</color>
+    <color name="capsule">@android:color/system_primary_container_light</color>
+    <color name="on_capsule">@android:color/system_on_primary_container_light</color>
+    <color name="capsule_mark">@android:color/system_on_primary_container_light</color>
+    <color name="capsule_action">@android:color/system_primary_container_light</color>
+    <color name="on_capsule_action">@android:color/system_on_primary_container_light</color>
+    <color name="problem">@android:color/system_error_container_light</color>
+    <color name="on_problem">@android:color/system_on_error_container_light</color>
+    <color name="problem_action">@android:color/system_error_light</color>
+    <color name="on_problem_action">@android:color/system_on_error_light</color>
+    <color name="capsule_shadow">#FF000000</color>
+    <color name="icon_background">@android:color/system_primary_container_light</color>
+    <color name="icon_mark">@android:color/system_on_primary_container_light</color>
+</resources>
