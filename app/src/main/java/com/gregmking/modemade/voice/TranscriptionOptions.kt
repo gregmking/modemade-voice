@@ -34,6 +34,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun OptionsPage(settings: Settings, unreadable: Boolean, go: (Screen) -> Unit, back: () -> Unit) = Page(stringResource(R.string.options), back) {
     val exact = settings.watch { verbatim }
+    val words = settings.watch { liveWords }
     val hasKey = settings.watch { hasKey }
     val saving = settings.watch { saveHistory }
     val preview = settings.watch { showPreview }
@@ -42,6 +43,8 @@ internal fun OptionsPage(settings: Settings, unreadable: Boolean, go: (Screen) -
         { Option(it, R.string.style_smart, R.string.style_smart_info, !exact) { settings.verbatim = false } },
         { Option(it, R.string.style_exact, R.string.style_exact_info, exact) { settings.verbatim = true } },
     )
+    Section(R.string.while_talking)
+    Group({ Switch(it, R.string.live_words, R.string.live_words_info, words) { on -> settings.liveWords = on } })
     Section(R.string.terms_title)
     Group({ position -> Cell(position) { Vocabulary(settings, Modifier.weight(1f)) } })
     Section(R.string.gemini)

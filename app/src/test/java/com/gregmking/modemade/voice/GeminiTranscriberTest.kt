@@ -50,13 +50,13 @@ class GeminiTranscriberTest {
 
     private fun frame() = checkNotNull(frames.poll(4, TimeUnit.SECONDS))
     private fun input() = frame().getJSONObject("realtimeInput")
-    private fun acknowledge() {
+    private fun acknowledge(mode: String = "SMART") {
         val setup = frame().getJSONObject("setup")
         assertEquals("models/gemini-transcribe-live-1", setup.getString("model"))
         assertTrue(setup.getJSONObject("realtimeInputConfig").getJSONObject("automaticActivityDetection").getBoolean("disabled"))
         assertEquals("TEXT", setup.getJSONObject("generationConfig").getJSONArray("responseModalities").getString(0))
         val config = setup.getJSONObject("inputAudioTranscription")
-        assertEquals("SMART", config.getString("mode"))
+        assertEquals(mode, config.getString("mode"))
         assertFalse(config.has("sourceText"))
         assertEquals(setOf("mode"), config.keys().asSequence().toSet())
         assertNull(frames.poll(100, TimeUnit.MILLISECONDS))
@@ -107,6 +107,40 @@ class GeminiTranscriberTest {
         peer.send("""{"serverContent":{"inputTranscription":{"text":" yes."},"turnComplete":true}}""")
         assertEquals("Well, um, yes.", result.await())
     }
+
+    /** What is shown while talking: what is certain, then the guess. Only the certain part is ever the result. */
+    private fun preview(verbatim: Boolean): Pair<List<String>, String> = runBlocking {
+        val heard = java.util.concurrent.LinkedBlockingQueue<String>()
+        fun next() = checkNotNull(heard.poll(5, java.util.concurrent.TimeUnit.SECONDS))
+        live = GeminiTranscriber("test-key", server.url("/").toString(), options = SpeechOptions(verbatim), heard = heard::add)
+        accept()
+        live.start(this, Recording(ByteArray(80)))
+        live.added()
+        acknowledge(if (verbatim) "VERBATIM" else "SMART")
+        assertTrue(input().has("activityStart"))
+        assertTrue(input().has("audio"))
+        val seen = ArrayList<String>()
+        fun hear(message: String) {
+            peer.send("""{"serverContent":{$message}}""")
+            seen += next()
+        }
+        hear(""""interimInputTranscription":{"text":"um meet"}""")
+        hear(""""interimInputTranscription":{"text":"um meet Tuesday"}""")
+        hear(""""inputTranscription":{"text":"Meet Tuesday."}""")
+        hear(""""interimInputTranscription":{"text":"at three"}""")
+        val result = async(kotlinx.coroutines.Dispatchers.IO) { live.finish() }
+        assertTrue(input().has("activityEnd"))
+        peer.send("""{"serverContent":{"interimInputTranscription":{"text":"late"}}}""")
+        peer.send("""{"serverContent":{"inputTranscription":{"text":" At 3."},"turnComplete":true}}""")
+        val text = result.await()
+        assertTrue("nothing is shown any more", heard.isEmpty())
+        seen to text
+    }
+
+    private val previews = listOf("um meet", "um meet Tuesday", "Meet Tuesday.", "Meet Tuesday. at three")
+
+    @Test fun showsWhatIsHeardWordForWord() = assertEquals(previews to "Meet Tuesday. At 3.", preview(verbatim = true))
+    @Test fun showsWhatIsHeardInSmartMode() = assertEquals(previews to "At 3.", preview(verbatim = false))
 
     @Test fun interruptedSetupReconnectsOnceBeforeAudio() = runBlocking {
         server.enqueue(MockResponse.Builder().code(503).build())

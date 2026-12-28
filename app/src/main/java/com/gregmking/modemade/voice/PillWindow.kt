@@ -78,6 +78,9 @@ internal class PillWindow(private val context: Context, private val view: View) 
     /** What is left of the width of the screen for the pill, in pixels. */
     fun room() = place(Int.MAX_VALUE, 0).width
 
+    /** Of the screen, in pixels. */
+    fun height() = manager.maximumWindowMetrics.bounds.height()
+
     companion object {
         /** The middle of the pill, as a part of the height of the screen. */
         const val DOWN = 0.4f

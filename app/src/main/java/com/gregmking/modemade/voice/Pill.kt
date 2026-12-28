@@ -75,6 +75,7 @@ class Pill(
     private val shade = context.getColor(R.color.capsule_shadow)
 
     private val meter = style.meter(context)
+    private val live = LiveText(context, style)
     private val messages = List(2) { TextView(context).styled() }
     private val clock = TextView(context).styled().apply { if (style.clockFont != null) typeface = context.resources.getFont(style.clockFont) }
     /** The capsule itself, as far as it can be read out and pressed. */
@@ -139,23 +140,27 @@ class Pill(
     private val leading = style.lead?.invoke(context)?.apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
     private val lead = leading?.let { Part(it, spoken = false) }
     private val graph = Part<View>(meter, spoken = false)
+    private val hearing = Part<View>(live, spoken = false)
     private val said = messages.map { Part<View>(it, spoken = false) }
     private val time = Part<View>(clock, spoken = false)
     private val cancelling = Part<View>(cancel, pressable = true)
     private val finishing = Part<View>(finish, pressable = true)
     private val choosing = Part<View>(choice, pressable = true)
-    private val parts = listOfNotNull(lead, graph, time, cancelling, finishing, choosing) + said
+    private val parts = listOfNotNull(hearing, lead, graph, time, cancelling, finishing, choosing) + said
     /** The two ends of the capsule. */
     private val left = Spring()
     private val right = Spring()
     private val blend = Spring(near = 0.01f)
-    private val springs = listOf(left, right, blend)
+    /** How far it reaches up for the words that are heard. */
+    private val rise = Spring()
+    private val springs = listOf(left, right, rise, blend)
     private val cover = Fade(exitSeconds = 0.14f)
 
     internal val view = Drawn().apply {
         val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
         fun add(view: View, width: Int, height: Int) = addView(view, ViewGroup.LayoutParams(width, height))
         add(plate, HEIGHT.dp(), HEIGHT.dp()) // First, so that the buttons on it come before it.
+        add(live, 0, 0)
         add(meter, style.meterWidth.dp(), METER.dp())
         leading?.let { add(it, LEAD.dp(), LEAD.dp()) }
         for (message in messages) add(message, wrap, HEIGHT.dp())
@@ -174,6 +179,9 @@ class Pill(
     /** The message that is shown, or was last. */
     private var front = 0
     private val shown = arrayOfNulls<Words>(2)
+    /** Set before a take for which [words] may come, so that the window needn't change its size while they do. */
+    var roomy = false
+    private var heard = ""
     /** Tenths of a second recorded. */
     private var ticks = 0
     /** Where the capsule will be once it stops moving. */
@@ -204,6 +212,7 @@ class Pill(
     fun starting(held: Boolean = false) {
         meter.clear()
         ticks = 0
+        heard = ""
         set(Face(R.string.starting, meter = true, recording = true, cancel = onCancel.takeUnless { held }))
     }
 
@@ -267,6 +276,29 @@ class Pill(
         clock.text = context.getString(R.string.clock, seconds / 60, seconds % 60)
     }
 
+    /** What was heard so far. It grows upwards out of the capsule, which stays where it is. */
+    fun words(text: String) {
+        val face = face ?: return
+        if (text == heard || !face.recording) return
+        heard = text
+        val before = rise.target
+        val shown = hearing.shown
+        arrange()
+        if (rise.target == before && hearing.shown == shown) return
+        if (canMove && !still) move() else settle()
+    }
+
+    /** How many lines there is room for between the top of the screen and the capsule. */
+    private fun most(): Int {
+        if (!roomy) return 0
+        val screen = if (drawnOnly > 0) context.resources.displayMetrics.heightPixels else window.height()
+        val above = screen * PillWindow.DOWN - (HEIGHT / 2 + LIVE_PAD + SHADOW + TOP).dp()
+        return (above / live.line).toInt().coerceIn(0, LINES)
+    }
+
+    /** For the words above the capsule, and as much below it, which keeps the capsule in the middle of its window. */
+    private var room = 0
+
     /** Whether there was a capsule to feel it from. */
     fun haptic(kind: Int): Boolean = window.open && view.performHapticFeedback(kind)
 
@@ -306,10 +338,6 @@ class Pill(
         val fresh = cover.value == 0f
         lead?.shown = face.recording && face.description != R.string.starting
         graph.shown = face.meter
-        if (face.meter) {
-            val wide = (if (face.words == null) style.meterWidth else style.shortMeterWidth.takeIf { face.finish != null } ?: style.meterWidth).dp()
-            if (meter.layoutParams.width != wide) meter.layoutParams = meter.layoutParams.apply { width = wide }
-        }
         time.shown = face.clock
         if (face.clock) tell()
         show(face.words)
@@ -334,6 +362,7 @@ class Pill(
             // Nothing to come from: it appears as it will be.
             left.jump()
             right.jump()
+            rise.jump()
             for (part in parts) part.jump()
         }
         open()
@@ -371,12 +400,13 @@ class Pill(
         val outside = face.cancel != null && !style.cancelInside
         val texts = listOfNotNull(messages[front].takeIf { face.words != null }, choice.takeIf { face.choice != null }, clock.takeIf { face.clock })
         for (text in texts) text.setTextSize(TypedValue.COMPLEX_UNIT_SP, style.textSize)
+        var measure = (if (face.words == null) style.meterWidth else style.shortMeterWidth.takeIf { face.finish != null } ?: style.meterWidth).dp()
 
         /** Everything between the ends in order, with its width. */
         fun items() = buildList {
             if (inside) add(cancelling to ACTION.dp())
             if (lead?.shown == true) add(lead to LEAD.dp())
-            if (face.meter) add(graph to meter.layoutParams.width)
+            if (face.meter) add(graph to measure)
             if (face.words != null) add(said[front] to messages[front].measured())
             if (face.clock) add(time to clock.measured())
             if (face.finish != null) add(finishing to ACTION.dp())
@@ -397,13 +427,34 @@ class Pill(
             for (text in texts) text.setTextSize(TypedValue.COMPLEX_UNIT_PX, text.textSize * less)
             items = items()
         }
-        val width = width()
+        val most = most()
+        val talking = most > 0 && heard.isNotBlank() && face.recording && face.description != R.string.starting
+        // The meter takes what is left of a wider capsule, or else it is free before the check.
+        var spare = if (talking) (minOf(LIVE.dp(), room) - width()).coerceAtLeast(0) else 0
+        val width = width() + spare
+        if (spare > 0 && face.meter && style.cancelInside) {
+            measure += spare
+            spare = 0
+            items = items()
+        }
+        if (face.meter && meter.layoutParams.width != measure) meter.layoutParams = meter.layoutParams.apply { this.width = measure }
+        hearing.shown = talking
+        if (talking) {
+            val wide = width - 2 * LIVE_RIM.dp()
+            live.set(heard, wide)
+            val high = most * live.line
+            if (live.layoutParams.width != wide || live.layoutParams.height != high) live.layoutParams = live.layoutParams.apply { this.width = wide; height = high }
+            live.translationY = -(HEIGHT.dp() + high) / 2f - LIVE_GAP.dp()
+            hearing.at(EDGE.dp() + LIVE_RIM.dp())
+        }
+        rise.target = if (talking) minOf(live.lines, most) * live.line.toFloat() + LIVE_PAD.dp() else 0f
         left.target = EDGE.dp().toFloat()
         right.target = left.target + width
         var at = left.target.toInt() + before
         for ((part, wide) in items) {
             // What comes in at the end of a growing capsule comes with that end.
             val last = part === finishing || part === choosing
+            if (last) at += spare
             part.at(at, if (last) right.value - right.target else left.value - left.target)
             at += wide + style.gap.dp()
         }
@@ -414,11 +465,12 @@ class Pill(
         plate.translationX = left.target
         if (plate.layoutParams.width != width) plate.layoutParams = plate.layoutParams.apply { this.width = width }
         for (text in texts) text.requestLayout()
-        whole.set(left.target, 0f, right.target, HEIGHT.dp().toFloat())
+        whole.set(left.target, -rise.target, right.target, HEIGHT.dp().toFloat())
     }
 
     private fun open() {
-        if (drawnOnly == 0) window.show(WIDEST.dp(), (HEIGHT + 2 * SHADOW).dp())
+        room = most().let { if (it == 0) 0 else it * live.line + LIVE_PAD.dp() }
+        if (drawnOnly == 0) window.show(WIDEST.dp(), (HEIGHT + 2 * SHADOW).dp() + 2 * room)
         touch()
     }
 
@@ -451,11 +503,17 @@ class Pill(
         for (part in parts) part.jump()
         cover.jump()
         draw()
-        if (face == null) window.close()
+        if (face == null) {
+            hearing.shown = false
+            hearing.jump()
+            heard = ""
+            window.close()
+        }
+        if (!hearing.shown) live.set("", 0)
     }
 
     private fun draw() {
-        view.pill.set(left.value, 0f, right.value, HEIGHT.dp().toFloat())
+        view.pill.set(left.value, -rise.value, right.value, HEIGHT.dp().toFloat())
         view.alpha = cover.value
         view.invalidate()
         touch()
@@ -468,7 +526,8 @@ class Pill(
         val face = face
         val area = Rect()
         if (face != null) {
-            area.set(left.value.toInt(), SHADOW.dp(), right.value.toInt(), SHADOW.dp() + HEIGHT.dp())
+            val top = SHADOW.dp() + room
+            area.set(left.value.toInt(), top - rise.value.toInt(), right.value.toInt(), top + HEIGHT.dp())
             if (face.cancel != null && !style.cancelInside) area.right = (cancel.translationX + ROUND.dp()).toInt()
         }
         window.touchable(area)
@@ -488,6 +547,7 @@ class Pill(
         this.look = look
         view.color = look.bar
         meter.color = look.onBar
+        live.color = look.onBar
         for (text in messages + clock) {
             text.setTextColor(look.onBar)
             text.compoundDrawableTintList = ColorStateList.valueOf(look.onBar)
@@ -507,7 +567,7 @@ class Pill(
 
     /** Draws the capsule and the shadows. What is on it never shows beside it. */
     internal inner class Drawn : Strip(context) {
-        /** Its top is that of the capsule, not of the view. */
+        /** From the top of the row with the buttons, not of the view. Words that are heard are above that. */
         val pill = RectF()
         var color = Color.TRANSPARENT
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -526,7 +586,7 @@ class Pill(
         }
 
         private fun Canvas.capsule(area: RectF, strength: Float) {
-            val radius = area.height() / 2
+            val radius = minOf(area.height(), pill.bottom) / 2
             fun Int.faded(part: Float) = ColorUtils.setAlphaComponent(this, (Color.alpha(this) * part).toInt())
             // One close by for the edge, and a soft one below, so that it can be seen on its own color.
             for ((blur, down, alpha) in shadows) {
@@ -551,10 +611,10 @@ class Pill(
                 canvas.capsule(now, cancel.alpha)
             }
             now.set(pill)
-            now.offset(0f, (height - pill.height()) / 2)
+            now.offset(0f, (height - pill.bottom) / 2)
             canvas.capsule(now, 1f)
             shape.rewind()
-            shape.addRoundRect(now, now.height() / 2, now.height() / 2, Path.Direction.CW)
+            shape.addRoundRect(now, pill.bottom / 2, pill.bottom / 2, Path.Direction.CW)
             canvas.withClip(shape) {
                 for (i in 0 until childCount) getChildAt(i).let { if (it.isVisible && !(beside && it === cancel)) drawChild(canvas, it, drawingTime) }
             }
@@ -573,6 +633,12 @@ class Pill(
         private const val METER = 36
         private const val LEAD = 10
         private const val WIDEST = 400
+        private const val LIVE = 264 // as wide as it is at least with words above the buttons
+        private const val LIVE_RIM = 18 // beside them
+        private const val LIVE_GAP = 2 // below them
+        private const val LIVE_PAD = 16 // above and below them together
+        private const val LINES = 3
+        private const val TOP = 8 // free above it
         private const val PACE = 27f
     }
 }

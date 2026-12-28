@@ -106,6 +106,20 @@ class KeyboardBarTest {
         assertEquals(service.getString(R.string.retry) to true, said[Mode.Failed])
     }
 
+    @Test fun `holding it is for the mode, but only while there is nothing to finish`() {
+        var held = 0
+        var taps = 0
+        bar.onHold = { held++ }
+        bar.onMain = { taps++ }
+        for (mode in Mode.entries) {
+            bar.mode = mode
+            assertEquals("$mode", mode == Mode.Ready, bar.button.performLongClick())
+            assertEquals("$mode", mode == Mode.Ready, bar.button.isLongClickable)
+        }
+        assertEquals(1, held)
+        assertEquals(0, taps)
+    }
+
     @Test fun `a slow double tap doesn't finish what it started`() {
         var taps = 0
         bar.onMain = { taps++ }

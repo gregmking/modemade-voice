@@ -29,6 +29,7 @@ class LookTest {
         for ((ink, ground) in listOf(
             R.color.on_key_ready to R.color.key_ready, R.color.on_key_recording to R.color.key_recording,
             R.color.on_capsule to R.color.capsule, R.color.on_capsule_action to R.color.capsule_action,
+            R.color.on_menu to R.color.menu, R.color.on_menu_dim to R.color.menu, R.color.menu_check to R.color.menu,
             R.color.on_problem to R.color.problem, R.color.on_problem_action to R.color.problem_action,
         )) {
             val contrast = ColorUtils.calculateContrast(context.getColor(ink), context.getColor(ground))

@@ -8,7 +8,7 @@ import android.os.SystemClock
 
 internal val SelectedCapsule = CapsuleStyle(
     font = com.gregmking.modemade.design.material.R.font.google_sans_flex, weight = 600, textSize = 16f, clockFont = null,
-    cancelInside = true, gap = 10, rim = 20, finishRadius = 16, recordingRadius = 13,
+    cancelInside = true, gap = 10, rim = 20, finishRadius = 16, recordingRadius = 13, menuRadius = 24,
     meterWidth = 96, shortMeterWidth = 72, meter = ::WaveLine, lead = null,
 )
 

@@ -14,11 +14,14 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageButton
 
 /** The button in the row below the keys. It starts and finishes, and keeps its size and place. All else is up to the [Pill]. */
 class KeyboardBar(private val service: AccessibilityService, private val context: Context = service) {
     var onMain: () -> Unit = {}
+    /** Held while there is nothing to finish. */
+    var onHold: () -> Unit = {}
 
     enum class Mode(internal val description: Int) {
         Ready(R.string.dictate),
@@ -54,10 +57,21 @@ class KeyboardBar(private val service: AccessibilityService, private val context
             }
             return super.dispatchTouchEvent(event)
         }
+
+        override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+            super.onInitializeAccessibilityNodeInfo(info)
+            if (isLongClickable) info.addAction(AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, context.getString(R.string.change_mode)))
+        }
     }.apply {
         background = InsetDrawable(shape, INSET.dp())
         foreground = RippleDrawable(ColorStateList.valueOf(PRESSED), null, InsetDrawable(mask, INSET.dp()))
         setOnClickListener { if (!tooSoon()) onMain() } // also how TalkBack presses it
+        setOnLongClickListener {
+            if (mode != Mode.Ready) return@setOnLongClickListener false
+            touchedAt = null
+            onHold()
+            true
+        }
     }
     internal val strip = Strip(context).apply { addView(button, ViewGroup.LayoutParams(WIDTH.dp(), HEIGHT.dp())) }
     private var surface: KeyboardSurface? = null
@@ -129,6 +143,7 @@ class KeyboardBar(private val service: AccessibilityService, private val context
         turn((if (recording) SelectedCapsule.recordingRadius else ROUND) * density)
         button.imageTintList = ColorStateList.valueOf(context.getColor(if (recording) R.color.on_key_recording else R.color.on_key_ready))
         button.contentDescription = context.getString(mode.description)
+        button.isLongClickable = mode == Mode.Ready
         button.isEnabled = mode != Mode.Starting && mode != Mode.Working
     }
 

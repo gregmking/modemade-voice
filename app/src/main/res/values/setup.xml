@@ -42,7 +42,7 @@
     <string name="try_title">Say something</string>
     <string name="try_help">Tap the button on your keyboard, talk, then tap it again.</string>
     <string name="try_position">Look for the button below the keys, across from the arrow that hides the keyboard. If there is none, your keyboard or three-button navigation leaves no safe place for it. Start with the tile, the widget or an action button instead.</string>
-    <string name="button_about">Not shown with three-button navigation and on some floating keyboards. The others work with any keyboard.</string>
+    <string name="button_about">Hold it to switch between Smart and Word for word. Not shown with three-button navigation and on some floating keyboards. The others work with any keyboard.</string>
     <string name="error_restricted">Android blocked microphone access. Check microphone permission and try again with the phone unlocked.</string>
     <string name="error_no_start">The microphone didn’t start the last time. Another app may have been using it.</string>
     <string name="error_silence">The microphone picked up nothing the last time. It may be turned off for all apps, or in use by another one.</string>

@@ -46,6 +46,9 @@ internal class KeyboardLayout(
         return Rect(start, line.top, start + width, line.bottom)
     }
 
+    /** Where something in the window is on the screen. */
+    fun onScreen(area: Rect) = Rect(area).apply { offset(frame.left - window.left, frame.top - window.top) }
+
     /** The part of the navigation row that is level with its controls. */
     private fun line(density: Float): Rect? {
         if (keys.isEmpty || window.isEmpty || frame.isEmpty || keys.width() < LEAST_ROW * density) return null

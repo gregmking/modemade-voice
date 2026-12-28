@@ -9,6 +9,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -39,6 +40,8 @@ internal class RecordingSession(
         /** Whether the user can see that the microphone is on, and stop it. */
         fun controllable(): Boolean
         fun level(value: Float)
+        /** What was heard so far, to be shown and nothing else. Empty to hide it. */
+        fun words(text: String)
         /** Something to know while recording, or null when all is well again. */
         fun notice(session: RecordingSession, text: Int?)
         fun lastMinute()
@@ -50,7 +53,8 @@ internal class RecordingSession(
     val at = System.currentTimeMillis()
     val recording = Recording()
     val jobs = CoroutineScope(parent.coroutineContext + SupervisorJob(parent.coroutineContext[Job]))
-    val live = LiveConnection(jobs, settings, endpoint, recording, timing = host::timing)
+    private val heard = MutableStateFlow("").takeIf { settings.liveWords }
+    val live = LiveConnection(jobs, settings, endpoint, recording, heard = heard?.let { flow -> { text -> flow.value = text } }, timing = host::timing)
 
     /** Null until recording stops. */
     var stop: Deferred<Target>? = null
@@ -123,6 +127,13 @@ internal class RecordingSession(
     fun listening() {
         monitor()
         checkpoint()
+        preview()
+    }
+
+    /** Not before it is certain that this isn't private, and never again once it is. */
+    private fun preview() = jobs.launch {
+        if (heard == null || secret()) return@launch
+        heard.collect { if (!restricted && host.listening(this@RecordingSession)) host.words(it) }
     }
 
     private fun monitor() = jobs.launch {
@@ -177,6 +188,7 @@ internal class RecordingSession(
     /** From here on it is private, whatever field comes next. */
     fun restrict() {
         restricted = true
+        if (heard != null) host.words("")
         discardDraft()
     }
 

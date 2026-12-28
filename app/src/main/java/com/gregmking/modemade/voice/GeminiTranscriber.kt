@@ -31,6 +31,8 @@ internal class GeminiTranscriber(
     private val endpoint: String = ENDPOINT,
     private val timing: (String) -> Unit = {},
     private val options: SpeechOptions = SpeechOptions(),
+    /** What was heard so far, as a preview. It can still change, and is never the result. Not on the main thread. */
+    private val heard: ((String) -> Unit)? = null,
 ) {
     private val ready = CompletableDeferred<Unit>()
     private val result = CompletableDeferred<String>()
@@ -64,6 +66,13 @@ internal class GeminiTranscriber(
     private val listener = object : WebSocketListener() {
         private var finalText: String? = null
 
+        private fun preview(guess: String) {
+            if (heard == null || ending || closed) return
+            val sure = finalText.orEmpty()
+            val space = if (sure.isEmpty() || guess.isEmpty() || sure.last().isWhitespace() || guess.first().isWhitespace()) "" else " "
+            heard((sure + space + guess).trim())
+        }
+
         override fun onOpen(webSocket: WebSocket, response: Response) {
             if (closed) return webSocket.cancel()
             val setup = JSONObject()
@@ -89,7 +98,10 @@ internal class GeminiTranscriber(
                 content.optJSONObject("inputTranscription")?.let {
                     val segment = if (it.isNull("text")) "" else it.getString("text")
                     finalText = if (options.verbatim) finalText.orEmpty() + segment else segment
+                    preview("")
                 }
+                // Only what is being said right now, and only a guess.
+                content.optJSONObject("interimInputTranscription")?.let { if (!it.isNull("text")) preview(it.optString("text")) }
                 if (ending && (content.optBoolean("turnComplete") || content.optBoolean("generationComplete"))) {
                     val final = finalText ?: return fail(GeminiError(502))
                     result.complete(final.trim())

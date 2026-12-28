@@ -157,6 +157,86 @@ class PillTest {
         }
     }
 
+    private val saying = "um, running like ten minutes late, can you order for me, the mushroom toast and, um, a flat white, and tell them I am on my way"
+
+    private fun Pill.say(words: Int, exact: Boolean = false, held: Boolean = false) {
+        roomy = true
+        starting(held)
+        listening(held, exact)
+        repeat(20) { level(0.05f + 0.04f * (it % 3)) }
+        words(saying.split(" ").take(words).joinToString(" "))
+        move(1000)
+    }
+
+    private fun layOutTall() {
+        val high = ReflectionHelpers.getField<Int>(pill, "room") * 2 + 108.px()
+        pill.view.measure(View.MeasureSpec.makeMeasureSpec(400.px(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(high, View.MeasureSpec.EXACTLY))
+        pill.view.layout(0, 0, pill.view.measuredWidth, pill.view.measuredHeight)
+    }
+
+    @Test fun `words that are heard, drawn`() {
+        val faces = listOf<Pill.() -> Unit>({ say(3) }, { say(8) }, { say(40) }, { say(12, exact = true) }, { say(12, held = true) }, { say(12); recordingNotice(R.string.minute_left, false); move(1000) })
+        val (wide, high) = 400 to 210
+        val sheet = Bitmap.createBitmap((2 * wide).px(), (3 * high).px(), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(sheet)
+        faces.forEachIndexed { i, face ->
+            pill.idle()
+            move(1000)
+            pill.face()
+            layOutTall()
+            canvas.save()
+            canvas.translate((i % 2 * wide).px().toFloat(), (i / 2 * high).px().toFloat())
+            canvas.clipRect(0, 0, wide.px(), high.px())
+            canvas.drawColor(if (i / 2 % 2 == 0) 0xFFFFFFFF.toInt() else 0xFF121317.toInt())
+            canvas.translate(0f, 130 * density - pill.view.height / 2)
+            pill.view.draw(canvas)
+            canvas.restore()
+        }
+        val night = if (service.resources.configuration.isNightModeActive) "-dark" else ""
+        File("build/screens").apply { mkdirs() }.resolve("$skinName-live$night.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 90, it) }
+    }
+
+    @Test @Config(qualifiers = "+night") fun `words that are heard, drawn in the dark`() = `words that are heard, drawn`()
+
+    @Test fun `words that are heard grow upwards, at most three lines, and leave the buttons where they are`() {
+        pill.roomy = true
+        pill.listening()
+        move(1000)
+        assertEquals(56f, pill.whole.height() / density, 0.5f)
+        val heights = listOf(3, 8, 20, 26).map {
+            pill.say(it)
+            assertEquals("the row stays", 56f, pill.whole.bottom / density, 0.5f)
+            assertTrue(pill.whole.width() / density >= 263)
+            pill.whole.height() / density
+        }
+        assertEquals(heights.sorted(), heights)
+        assertTrue("$heights", heights.last() < 56 + 16 + 3 * 24 + 2)
+        assertEquals("no more than three lines", heights[2], heights[3])
+        layOutTall()
+        pill.step(20)
+        val middle = pill.view.height / 2
+        assertEquals("all of it takes taps", middle + 28.px() - pill.whole.height(), hit.top.toFloat(), 3f)
+        assertEquals(middle + 28.px().toFloat(), hit.bottom.toFloat(), 3f)
+        pill.working()
+        move(1000)
+        assertEquals(56f, pill.whole.height() / density, 0.5f)
+        pill.idle()
+        move(1000)
+        assertEquals("nothing is left of it", "", ReflectionHelpers.getField<LiveText>(pill, "live").text)
+    }
+
+    @Test fun `without room for words, there are none`() {
+        pill.listening()
+        pill.words(saying)
+        move(1000)
+        assertEquals(56f, pill.whole.height() / density, 0.5f)
+    }
+
+    @Test @Config(qualifiers = "w844dp-h390dp-420dpi", fontScale = 2f) fun `on its side with large text it stays on the screen`() {
+        pill.say(26)
+        assertTrue(pill.whole.height() / density < 390 * 0.4f + 28)
+    }
+
     @Test fun `each take has its own time`() {
         if (pixel) return
         pill.talk()

@@ -163,6 +163,8 @@ class TakeTest {
 
     /** "yes" comes back from Gemini. */
     private fun deliver(current: RecordingSession) {
+        // In the app only the take's own work delivers. Here that would go on beside this, and fail as nobody answers it.
+        ReflectionHelpers.getField<kotlinx.coroutines.Job?>(service, "work")?.cancel()
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main.immediate).launch { service.deliver(current, "yes") }
         until { state == "Idle" }
     }
@@ -185,6 +187,64 @@ class TakeTest {
         press()
         assertEquals("a tap while it finishes does nothing", "Finishing", state)
     }
+
+    /** As if Gemini had sent it. */
+    private fun hear(text: String) {
+        ReflectionHelpers.getField<kotlinx.coroutines.flow.MutableStateFlow<String>?>(take, "heard")?.value = text
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private val shown get() = ReflectionHelpers.getField<LiveText>(pill, "live").text
+
+    private fun live(on: Boolean = true, test: () -> Unit) {
+        Settings(service).liveWords = on
+        try { test() } finally { Settings(service).liveWords = false }
+    }
+
+    @Test fun `shows what is heard, until recording ends`() = live {
+        listen()
+        hear("so I was")
+        assertEquals("so I was", shown)
+        press()
+        pass()
+        assertEquals("", shown)
+    }
+
+    @Test fun `shows nothing of what is heard unless asked to`() {
+        assertEquals(false, Settings(service).liveWords)
+        listen()
+        hear("so I was")
+        assertEquals("", shown)
+    }
+
+    private val private = EditorInfo().apply {
+        packageName = "com.example.browser"
+        inputType = InputType.TYPE_CLASS_TEXT
+        imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+    }
+
+    @Test fun `hides what is heard once the cursor is in a private field, for the rest of the take`() = live {
+        listen()
+        hear("so I was")
+        input.onStartInput(private, false)
+        pass()
+        assertEquals("", shown)
+        type()
+        hear("so I was thinking")
+        assertEquals("", shown)
+    }
+
+    @Test fun `never shows what is heard when it starts in a private field`() = live {
+        input.onStartInput(private, false)
+        service.toggle()
+        until { state == "Starting" }
+        microphone()
+        hear("so I was")
+        assertEquals("", shown)
+    }
+
+    /** Long enough for the capsule to come to rest. */
+    private fun pass() = repeat(60) { pill.step(20) }
 
     @Test fun `what couldn't be sent is tried again by a tap`() {
         google.refusing = true

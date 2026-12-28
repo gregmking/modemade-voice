@@ -67,7 +67,7 @@ internal fun Diagnostics(
                 Detail(R.string.keeps_stopping)
             }
             if (other) AppText(stringResource(R.string.other_button), role = TextRole.Supporting, tone = TextTone.Error)
-            deviceHint()?.let { Detail(it) }
+            if (!enabled || !connected) deviceHint()?.let { Detail(it) }
         }) {
             Do(R.string.open_settings, context::openAccessibility)
             if (enabled && !connected) Do(R.string.app_info, context::openAppInfo)

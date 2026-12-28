@@ -17,6 +17,10 @@
     <color name="capsule_record">#FFFF777A</color>
     <color name="capsule_dim">#FF4A4A4A</color>
     <!-- Keeps the button and capsule apart from a keyboard or app in their own color. -->
+    <color name="menu">#FFFFFFFF</color>
+    <color name="on_menu">#FF171717</color>
+    <color name="on_menu_dim">#FF565656</color>
+    <color name="menu_check">#FFBC1029</color>
     <color name="overlay_edge">#FF6B6B6B</color>
     <color name="capsule_shadow">#FF000000</color>
     <color name="icon_background">#FF111111</color>

@@ -21,6 +21,7 @@ internal class LiveConnection(
     recording: Recording,
     /** Before trying again, in milliseconds. It doubles each time. */
     firstPause: Long = 500,
+    heard: ((String) -> Unit)? = null,
     timing: (String) -> Unit,
 ) {
     @Volatile private var stream: GeminiTranscriber? = null
@@ -37,7 +38,7 @@ internal class LiveConnection(
         var pause = firstPause
         var resent = 0
         while (true) {
-            val next = GeminiTranscriber(key, endpoint, timing, options)
+            val next = GeminiTranscriber(key, endpoint, timing, options, heard)
             synchronized(this@LiveConnection) {
                 if (closed) throw CancellationException()
                 stream = next

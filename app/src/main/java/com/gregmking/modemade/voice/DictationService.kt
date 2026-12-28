@@ -294,6 +294,7 @@ class DictationService : AccessibilityService() {
         pill = Pill(this, context, ::awake).apply {
             onFinish = { if (state == State.Listening) finish() }
             onCancel = ::dismiss
+            roomy = settings.liveWords
         }
         when (state) {
             State.Idle -> Unit
@@ -326,6 +327,9 @@ class DictationService : AccessibilityService() {
         override fun beforeLook() { if (!awake()) stopTake() }
         override fun eligible() = delivery.eligible
         override fun onTap() = pressed()
+        override var exact
+            get() = settings.verbatim
+            set(value) { settings.verbatim = value }
         override fun onSettled() = tellNews()
         override fun timing(event: String) = this@DictationService.timing(event)
         override fun onDisplay(context: Context, id: Int) {
@@ -340,6 +344,7 @@ class DictationService : AccessibilityService() {
         override fun listening(session: RecordingSession) = take === session && state == State.Listening
         override fun controllable() = pill.visible && awake()
         override fun level(value: Float) = pill.level(value)
+        override fun words(text: String) = pill.words(text)
         override fun lastMinute() = buzz()
         override fun finish() = this@DictationService.finish()
         override fun timing(event: String) = this@DictationService.timing(event)
@@ -386,6 +391,7 @@ class DictationService : AccessibilityService() {
         work?.cancel()
         hold?.cancel()
         state = State.Starting
+        pill.roomy = settings.liveWords
         pill.starting(held = press != null) // Before the microphone: Android wants to see that the app is in use.
         val pressed = SystemClock.elapsedRealtime()
         val new = RecordingSession(scope, settings, endpoint, recovery, cleanup, onRecording, delivery.note(), press)

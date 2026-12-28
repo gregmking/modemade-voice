@@ -16,6 +16,14 @@ version and keyboard next to anything that is off.
 - [ ] A word added under Vocabulary is still there unsaved after turning the phone, and saved after a restart
 - [ ] TalkBack reads every page in order, with the mode, switches and steps as what they are
 
+## Mode menu and live words
+
+- [ ] Holding the keyboard button opens the menu above it, letting go leaves it open, and a tap beside it only closes it: nothing is typed
+- [ ] The chosen mode is used for the next dictation, and Home shows it
+- [ ] Closing the keyboard, turning the phone or locking it closes the menu
+- [ ] With live words on, they grow upwards in both modes, and the buttons stay in place
+- [ ] In a private browser tab no live words show, also when a dictation started elsewhere
+
 ## Phones and keyboards
 
 - [ ] Pixel with Gboard

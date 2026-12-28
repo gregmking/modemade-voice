@@ -31,6 +31,8 @@ internal class KeyboardController(private val service: AccessibilityService, pri
         /** Whether the cursor is somewhere the button can type. */
         fun eligible(): Boolean
         fun onTap()
+        /** Whether dictation is word for word. */
+        var exact: Boolean
         /** The button has come to rest. */
         fun onSettled()
         /** The keyboard is on another display. */
@@ -44,8 +46,12 @@ internal class KeyboardController(private val service: AccessibilityService, pri
         set(value) {
             field = value
             bar.mode = value
+            if (value != KeyboardBar.Mode.Ready) menu.close()
         }
     val visible get() = bar.visible
+    private var menu = ModeMenu(service) { host.exact = it }
+    /** Where the button is on the screen. */
+    private var spot: Rect? = null
 
     private var active = false
     private var displayId = -1
@@ -63,7 +69,10 @@ internal class KeyboardController(private val service: AccessibilityService, pri
         update()
     }
 
-    private fun create(context: Context) = KeyboardBar(service, context).apply { onMain = host::onTap }
+    private fun create(context: Context) = KeyboardBar(service, context).apply {
+        onMain = host::onTap
+        onHold = { spot?.let { menu.show(it, host.exact) } }
+    }
 
     fun start() {
         active = true
@@ -101,6 +110,7 @@ internal class KeyboardController(private val service: AccessibilityService, pri
     /** No keyboard to be on, or no safe place on it. */
     fun leave() {
         lastFound = null
+        menu.close()
         if (bar.visible) host.timing("hide")
         bar.hide()
     }
@@ -110,6 +120,7 @@ internal class KeyboardController(private val service: AccessibilityService, pri
         Choreographer.getInstance().removeFrameCallback(frame)
         recheck?.cancel()
         measured?.cancel()
+        menu.close()
         bar.release()
     }
 
@@ -198,6 +209,9 @@ internal class KeyboardController(private val service: AccessibilityService, pri
         }
         try {
             val attaching = !bar.visible
+            val now = found.layout?.onScreen(slot)
+            if (now != spot) menu.close()
+            spot = now
             bar.show(found.window.id, slot)
             host.timing("${if (attaching) "attach" else "layout"} $slot")
             host.onSettled()
@@ -219,6 +233,8 @@ internal class KeyboardController(private val service: AccessibilityService, pri
         }
         bar.release()
         bar = create(context).also { it.mode = mode }
+        menu.close()
+        menu = ModeMenu(context) { host.exact = it }
         host.onDisplay(context, id)
         displayId = id
         lastFound = null

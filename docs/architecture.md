@@ -53,6 +53,8 @@ The button has its own filled background, since Android gives no reliable keyboa
 
 In both skins the capsule is at the left, 40% down the screen, whether a keyboard is open or not. Just above the message box was tried on Pixel and dropped.
 
+`ModeMenu` is a window of its own above the keyboard's button, opened by holding it, and `KeyboardController` closes it when the button moves, goes or starts recording. Live words are Gemini's interim text: `GeminiTranscriber` hands it on only when asked, `RecordingSession` holds it back in private fields, and `LiveText` draws it. It never becomes the result.
+
 `App` in `MainActivity.kt` holds the screens and the way back. During setup it skips what is already there. `Look.kt` has the pieces the screens share, built on modemade-ui and its tokens; the text field and longer rows are there because modemade-ui has none yet. Each skin's `SkinScreens.kt` draws the main panel, the steps of setup and the look of a field. What is typed in a field (key, vocabulary, the try-out) is kept out of the activity's saved state.
 
 ## Recording and delivery

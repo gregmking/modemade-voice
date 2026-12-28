@@ -22,6 +22,8 @@ internal class CapsuleStyle(
     val finishRadius: Int,
     /** Of the keyboard's button while it records. */
     val recordingRadius: Int,
+    /** Of the menu that holding that button opens. */
+    val menuRadius: Int,
     val meterWidth: Int,
     /** With words beside it. */
     val shortMeterWidth: Int,

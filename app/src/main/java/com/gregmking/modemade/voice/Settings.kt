@@ -51,6 +51,11 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("verbatim", false)
         set(value) = prefs.edit { putBoolean("verbatim", value) }
 
+    /** Show what is heard while talking. Never in private fields. */
+    var liveWords: Boolean
+        get() = prefs.getBoolean("live_words", false)
+        set(value) = prefs.edit { putBoolean("live_words", value) }
+
     fun vocabulary(): List<String> {
         val encoded = prefs.getString(VOCABULARY, null) ?: return emptyList()
         val bytes = try {
