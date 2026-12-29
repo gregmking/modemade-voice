@@ -1,5 +1,7 @@
 package com.gregmking.modemade.voice
 
+import com.gregmking.modemade.design.api.Modemade
+import com.gregmking.modemade.design.api.decisions
 import android.content.pm.PackageManager
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -54,12 +56,12 @@ internal fun OptionsPage(settings: Settings, unreadable: Boolean, go: (Screen) -
     val hasKey = settings.watch { hasKey }
     val saving = settings.watch { saveHistory }
     val preview = settings.watch { showPreview }
-    AppAboutCard(
+    val aboutCard = Modemade.decisions.aboutCard
+    if (aboutCard) AppAboutCard(
         name = stringResource(R.string.product_name),
         version = version,
         mark = { AppIconMark(painterResource(R.drawable.ic_launcher_foreground), colorResource(R.color.icon_background)) },
         summary = stringResource(R.string.options_about),
-        tag = stringResource(R.string.about_tag),
     )
     Section(R.string.style_title)
     AppRowGroup(
@@ -80,7 +82,13 @@ internal fun OptionsPage(settings: Settings, unreadable: Boolean, go: (Screen) -
         { Switch(it, R.string.save_history, R.string.save_help, saving, leading = { AppSettingIcon(UiSymbol.History, SettingTone.Cool) }) { on -> settings.saveHistory = on } },
         if (saving) ({ Switch(it, R.string.show_preview, null, preview, leading = { AppSettingIcon(UiSymbol.List, SettingTone.Cool) }) { on -> settings.showPreview = on } }) else null,
     )
-    QuietButton(R.string.licenses) { go(Screen.Licenses) }
+    if (aboutCard) QuietButton(R.string.licenses) { go(Screen.Licenses) } else {
+        Section(R.string.about)
+        AppRowGroup(
+            { AppListRow(stringResource(R.string.product_name), trailingText = version, groupPosition = it) },
+            { AppListRow(stringResource(R.string.licenses), groupPosition = it, onClick = { go(Screen.Licenses) }) },
+        )
+    }
 }
 
 /** What was typed and not saved yet. It outlives a turn of the phone without going into the activity's saved state, which isn't encrypted. */

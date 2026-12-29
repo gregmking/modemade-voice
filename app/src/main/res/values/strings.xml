@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="product_name">Modemade Voice</string>
-    <string name="about_tag" translatable="false">MODEMADE // VOICE</string>
+    <string name="about">About</string>
     <string name="app_name">@string/product_name</string>
     <!-- Under the icon, where the full name would be cut off. -->
     <string name="launcher_name">Voice</string>

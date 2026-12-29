@@ -1,22 +1,24 @@
 package com.gregmking.modemade.voice
 
+import androidx.compose.ui.draw.clip
+import com.gregmking.modemade.design.nothing.NothingSection
+import com.gregmking.modemade.design.api.GroupRow
+import com.gregmking.modemade.design.api.AppSegmented
+import com.gregmking.modemade.design.api.AppListRow
+import com.gregmking.modemade.design.api.AppContentRow
+import com.gregmking.modemade.design.api.AppRowGroup
+import com.gregmking.modemade.design.api.AppSurface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -25,27 +27,22 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.AppButton
 import com.gregmking.modemade.design.api.AppLevelMeter
 import com.gregmking.modemade.design.api.AppStyledText
@@ -61,12 +58,8 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-internal val homeTitle: TextStyle @Composable @ReadOnlyComposable
-    get() = Modemade.tokens.typography.hero.copy(fontSize = 64.sp, lineHeight = 70.sp, letterSpacing = (-1.6).sp)
-
 /** Of the pages that say one thing. */
-internal val largeTitle: TextStyle @Composable @ReadOnlyComposable
-    get() = Modemade.tokens.typography.hero.copy(fontSize = 56.sp, lineHeight = 58.sp, letterSpacing = (-1.6).sp)
+internal val largeTitle: TextStyle @Composable @ReadOnlyComposable get() = Modemade.tokens.typography.hero
 
 /** As much of the screen as there is to spare, in whole rows of dots. */
 private val gridHeight: Dp @Composable get() = ((LocalConfiguration.current.screenHeightDp * 0.32f / 12.6f).toInt().coerceIn(9, 21) * 12.6f).dp
@@ -94,99 +87,75 @@ internal fun SignalPicture() {
 internal fun SignalPanel(level: () -> Float, listening: Boolean, modifier: Modifier = Modifier) =
     AppLevelMeter(level, listening, modifier.padding(top = 24.dp), gridHeight)
 
+/** What the app is up to, at the top of the main page: a card with a line of dots that lies flat until someone talks. */
 @Composable
-private fun Modifier.under(color: Color): Modifier = fillMaxWidth().drawBehind { drawLine(color, Offset(0f, .5.dp.toPx()), Offset(size.width, .5.dp.toPx()), 1.dp.toPx()) }
-
-/** What the app is up to, at the top of the main page: a line of dots that lies flat until someone talks. */
-@Composable
-internal fun Hero(title: String, about: AnnotatedString, live: Boolean, action: LabeledAction) = Column(Modifier.under(Modemade.tokens.colors.onPage).padding(top = 16.dp)) {
+internal fun Hero(title: String, about: AnnotatedString, live: Boolean, action: LabeledAction) = AppSurface(Modifier.fillMaxWidth().clip(Modemade.tokens.shapes.surface)) {
     val type = Modemade.tokens.typography
     val colors = Modemade.tokens.colors
-    AppLevelMeter({ 0f }, false, Modifier.alpha(if (live) 1f else .4f), 63.dp)
-    Row(Modifier.padding(top = 16.dp, bottom = 4.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            BasicText(title, Modifier.semantics { heading() }, type.title.copy(color = colors.onPage, fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight(600)))
-            BasicText(about, style = type.supporting.copy(color = colors.secondaryText), inlineContent = markInText(colors.onPage))
+    Column(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(16.dp)) {
+        AppLevelMeter({ 0f }, false, Modifier.alpha(if (live) 1f else .4f), 63.dp)
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+                BasicText(title, Modifier.semantics { heading() }, type.body.copy(color = colors.onSurface))
+                BasicText(about, style = type.supporting.copy(color = colors.secondaryText), inlineContent = markInText(colors.onSurface))
+            }
+            AppButton(action.label, action.onClick)
         }
-        AppButton(action.label, action.onClick)
     }
 }
 
-/** On one line with its name, the way a dial is labeled. */
 @Composable
-internal fun ModePick(modes: List<String>, chosen: Int, choose: (Int) -> Unit) = FlowRow(
-    Modifier.under(Modemade.tokens.colors.line).padding(top = 4.dp), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically,
-) {
-    val haptic = com.gregmking.modemade.design.api.rememberUiHaptics()
-    AppText(stringResource(R.string.style_title), Modifier.padding(vertical = 12.dp))
-    Row(Modifier.selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
-        modes.forEachIndexed { index, name ->
-            val on = index == chosen
-            AppStyledText(
-                name, Modemade.tokens.typography.body.copy(fontWeight = FontWeight(if (on) 600 else 400)),
-                Modifier.selectable(on, role = Role.RadioButton) { if (!on) { haptic(com.gregmking.modemade.design.api.UiHaptic.Select); choose(index) } }
-                    .heightIn(min = 48.dp).padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
-                if (on) Color.Unspecified else Modemade.tokens.colors.secondaryText,
-            )
-        }
-    }
+internal fun ModePick(modes: List<String>, chosen: Int, choose: (Int) -> Unit) = Column {
+    NothingSection(stringResource(R.string.style_title))
+    AppSegmented(modes, chosen, choose)
 }
 
-/** The latest text stands on the page. Under it only names, and what there is to know at a glance. */
+/** The latest text leads the group. Under it only names, and what there is to know at a glance. */
 @Composable
-internal fun HomeList(latest: Said?, entries: List<Entry>) = Column {
-    val line = Modemade.tokens.colors.line
-    if (latest != null) Row(Modifier.under(line).padding(top = 16.dp, bottom = 24.dp), Arrangement.spacedBy(16.dp)) {
-        Column(Modifier.weight(1f)) {
-            AppText(LocalContext.current.moment(latest.at), role = TextRole.Numeric, tone = TextTone.Secondary)
-            AppStyledText(latest.text, Modemade.tokens.typography.body.copy(fontSize = 20.sp, lineHeight = 27.sp, fontWeight = FontWeight(500)), Modifier.padding(top = 4.dp), maxLines = 3)
+internal fun HomeList(latest: Said?, entries: List<Entry>) = AppRowGroup(
+    latest?.let { said ->
+        { position ->
+            AppContentRow(position) {
+                Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+                    AppText(LocalContext.current.moment(said.at), role = TextRole.Supporting, tone = TextTone.Secondary)
+                    AppStyledText(said.text, Modemade.tokens.typography.body, maxLines = 3)
+                }
+                CopyButton(said.text)
+            }
         }
-        CopyButton(latest.text)
-    }
-    for (one in entries) Row(
-        Modifier.under(line).clickable(role = Role.Button, onClick = one.open).heightIn(min = 62.dp).padding(vertical = 12.dp),
-        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            AppStyledText(one.name, Modemade.tokens.typography.body.copy(fontSize = 17.sp))
-            if (one.note != null) AppText(one.note, role = TextRole.Supporting, tone = TextTone.Secondary)
+    },
+    *entries.map<Entry, GroupRow> { one ->
+        { position ->
+            AppListRow(one.name, subtitle = one.note, trailingText = one.count ?: if (one.works) stringResource(R.string.works) else null,
+                groupPosition = position, onClick = one.open)
         }
-        when {
-            one.count != null -> AppText(one.count, role = TextRole.Numeric)
-            one.works -> AppText(stringResource(R.string.works), role = TextRole.Supporting, tone = TextTone.Secondary)
-            else -> AppSymbol(UiSymbol.ChevronRight, modifier = Modifier, tint = Modemade.tokens.colors.secondaryText)
-        }
-    }
-}
+    }.toTypedArray(),
+)
 
-/** The bottom of a keyboard in thin lines, only the dictation button filled. */
+/** The bottom of a keyboard in flat keys, only the dictation button lit. */
 @Composable
 internal fun SkinKeyboardPicture() {
     val colors = Modemade.tokens.colors
     val keyReady = colorResource(R.color.key_ready)
     val onKeyReady = colorResource(R.color.on_key_ready)
-    @Composable fun RowScope.HairlineKey(width: Float, filled: Boolean = false) = Box(
+    @Composable fun RowScope.Key(width: Float, filled: Boolean = false) = Box(
         Modifier.weight(width).height(26.dp)
-            .background(if (filled) colors.raised else colors.surface, RoundedCornerShape(4.dp))
-            .border(1.dp, colors.line, RoundedCornerShape(4.dp)),
+            .background(if (filled) colors.page else colors.raised, RoundedCornerShape(4.dp)),
     )
     Column(
         Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(16.dp))
-            .border(1.dp, colors.line, RoundedCornerShape(16.dp))
             .padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 10.dp).clearAndSetSemantics {},
         Arrangement.spacedBy(5.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(10) { HairlineKey(1f) } }
-        Row(Modifier.padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(9) { HairlineKey(1f) } }
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(10) { Key(1f) } }
+        Row(Modifier.padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(9) { Key(1f) } }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            HairlineKey(1.5f, filled = true)
-            HairlineKey(5.5f)
-            HairlineKey(1.8f, filled = true)
+            Key(1.5f, filled = true)
+            Key(5.5f)
+            Key(1.8f, filled = true)
         }
         Row(
-            Modifier.fillMaxWidth().padding(top = 6.dp).drawBehind {
-                drawLine(colors.line, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx())
-            }.padding(top = 8.dp, start = 4.dp, end = 4.dp),
+            Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp),
             Arrangement.SpaceBetween,
             Alignment.CenterVertically,
         ) {
