@@ -33,15 +33,16 @@ class BaselineProfileGenerator {
     fun journeys() = rule.collect(packageName = PACKAGE, includeInStartupProfile = false) {
         openHome()
         for (screen in listOf("Recent dictations", "Ways to start", "Dictation and privacy", "Setup check")) {
-            tap(By.text(screen))
+            // A row, or a button beside the page's name, depending on the skin.
+            expect(tap(By.text(screen), timeout = 2_000) || tap(By.desc(screen), timeout = 2_000)) { "$screen isn't there" }
             device.waitForIdle()
             flingList()
             device.pressBack()
-            expect(device.wait(Until.hasObject(By.text("Dictation and privacy")), 5_000)) { "Back didn't return home" }
+            expect(device.wait(Until.hasObject(By.text(HOME)), 5_000)) { "Back didn't return home" }
         }
     }
 
-    /** With the microphone allowed and the service on, setup is the welcome and the key, which can wait. */
+    /** With the microphone allowed and the service on, setup is the welcome, a test of the microphone and the key, which can wait. */
     private fun MacrobenchmarkScope.openHome() {
         device.executeShellCommand("pm grant $PACKAGE android.permission.RECORD_AUDIO")
         device.executeShellCommand("pm grant $PACKAGE android.permission.POST_NOTIFICATIONS")
@@ -49,13 +50,13 @@ class BaselineProfileGenerator {
         device.executeShellCommand("settings put secure accessibility_enabled 1")
         pressHome()
         startActivityAndWait()
-        repeat(4) {
-            device.wait(Until.hasObject(By.text(Pattern.compile("Dictation and privacy|Set up|Not now"))), 10_000)
-            if (device.hasObject(By.text("Dictation and privacy"))) return
-            tap(By.text(Pattern.compile("Set up|Not now")))
+        repeat(6) {
+            device.wait(Until.hasObject(By.text(Pattern.compile("$HOME|$ONWARD"))), 10_000)
+            if (device.hasObject(By.text(HOME))) return
+            tap(By.text(Pattern.compile(ONWARD)))
             device.waitForIdle()
         }
-        expect(device.hasObject(By.text("Dictation and privacy"))) { "Home didn't open" }
+        expect(device.hasObject(By.text(HOME))) { "Home didn't open" }
     }
 
     private fun MacrobenchmarkScope.expect(ok: Boolean, what: () -> String) {
@@ -96,5 +97,9 @@ class BaselineProfileGenerator {
 
     private companion object {
         const val PACKAGE = "com.gregmking.modemade.voice"
+        /** A row that every skin's home has. */
+        const val HOME = "Ways to start"
+        /** What leads through setup, in either skin's words. */
+        const val ONWARD = "Set up|Continue|Next|Not now"
     }
 }

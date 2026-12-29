@@ -38,6 +38,8 @@ import com.gregmking.modemade.design.api.AppButton
 import com.gregmking.modemade.design.api.AppText
 import com.gregmking.modemade.design.api.ButtonKind
 import com.gregmking.modemade.design.api.LabeledAction
+import com.gregmking.modemade.design.api.decisions
+import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.TextTone
 import java.io.IOException
@@ -66,13 +68,15 @@ internal fun AllowMicrophone(settingUp: Boolean, back: () -> Unit, next: () -> U
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         if (it) next() else refused = activity?.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) == false
     }
-    Page(stringResource(R.string.audio_title), back, if (settingUp) 1 else 0, foot = {
+    // A skin whose pages open with a picture shows it here too.
+    val pictured = settingUp && Modemade.decisions.titleInBar
+    Page(stringResource(R.string.audio_title), back, if (settingUp) 1 else 0, above = if (pictured) ({ SignalPicture() }) else null, foot = {
         if (refused) Main(R.string.open_settings, context::openAppInfo)
         else Main(R.string.grant_audio) { ask.launch(Manifest.permission.RECORD_AUDIO) }
     }) {
         Words(stringResource(R.string.audio_detail))
         // Still, as nothing can be heard yet.
-        SignalPanel({ 0f }, listening = false)
+        if (!pictured) SignalPanel({ 0f }, listening = false)
     }
 }
 

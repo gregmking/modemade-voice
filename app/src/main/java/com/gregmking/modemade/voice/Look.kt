@@ -51,9 +51,9 @@ internal fun <T> Settings.watch(read: Settings.() -> T): T {
 @Composable
 internal fun Page(
     title: String, back: (() -> Unit)? = null, step: Int = 0, foot: (@Composable ColumnScope.() -> Unit)? = null,
-    above: (@Composable () -> Unit)? = null, titleStyle: TextStyle = Modemade.tokens.typography.hero, content: @Composable ColumnScope.() -> Unit,
+    above: (@Composable () -> Unit)? = null, aside: (@Composable () -> Unit)? = null, titleStyle: TextStyle = Modemade.tokens.typography.hero, content: @Composable ColumnScope.() -> Unit,
 ) = AppPage(title, stringResource(R.string.back), back, foot = foot, above = above, titleStyle = titleStyle, content = content,
-    aside = if (step == 0) null else ({ AppSteps(step, STEPS, stringResource(R.string.step, step, STEPS)) }))
+    aside = if (step == 0) aside else ({ AppSteps(step, STEPS, stringResource(R.string.step, step, STEPS)) }))
 
 private const val STEPS = 4
 
