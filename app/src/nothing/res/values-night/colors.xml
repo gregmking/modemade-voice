@@ -1,26 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Used outside Compose: button, capsule and widget. The same values as modemade-ui. -->
+<!-- Used outside Compose: button, capsule, widget and icon. What this app adds to modemade-ui's colors. -->
 <resources>
-    <color name="window">#FF111111</color>
-    <color name="key_ready">#FFF8F8F8</color>
-    <color name="on_key_ready">#FF171717</color>
-    <color name="key_recording">#FFFF777A</color>
-    <color name="on_key_recording">#FF000000</color>
-    <color name="capsule">#FFF8F8F8</color>
-    <color name="on_capsule">#FF171717</color>
-    <color name="capsule_action">#FF171717</color>
-    <color name="on_capsule_action">#FFF8F8F8</color>
-    <color name="problem">#FFF8F8F8</color>
-    <color name="on_problem">#FF171717</color>
-    <color name="problem_action">#FF171717</color>
-    <color name="on_problem_action">#FFF8F8F8</color>
     <color name="capsule_record">#FFBC1029</color>
     <color name="capsule_dim">#FFCFCFCF</color>
     <!-- Keeps the button and capsule apart from a keyboard or app in their own color. -->
-    <color name="menu">#FF1D1D1D</color>
-    <color name="on_menu">#FFF8F8F8</color>
-    <color name="on_menu_dim">#FFC5C5C5</color>
-    <color name="menu_check">#FFFF777A</color>
     <color name="overlay_edge">#FF808080</color>
     <color name="capsule_shadow">#FF000000</color>
 </resources>

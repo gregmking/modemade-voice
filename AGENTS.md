@@ -26,6 +26,7 @@ JDK 21 and the Android SDK from `app/build.gradle.kts`; `gradlew.bat` on Windows
 ./gradlew :app:assembleMaterialDebugAndroidTest :app:assembleNothingDebugAndroidTest
 ./gradlew :app:checkSkinIsolation --no-configuration-cache
 python tools/check-apk-identities.py
+python tools/check-permissions.py
 ```
 
 A new checkout needs `git submodule update --init` and an SDK path in `ANDROID_HOME`, since `local.properties` doesn't reach the included build. Tests use synthetic audio and a local server, so no key is needed. For visual changes, look at the renders in `app/build/screens/`. Say which checks were not run, above all those that need a phone.

@@ -1,5 +1,8 @@
 package com.gregmking.modemade.voice
 
+import com.gregmking.modemade.design.api.GroupRow
+import com.gregmking.modemade.design.api.AppContentRow
+import com.gregmking.modemade.design.api.AppRowGroup
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
@@ -60,7 +63,7 @@ internal fun Diagnostics(
         onPauseOrDispose { refresh.cancel() }
     }
 
-    Group(
+    AppRowGroup(
         check(R.string.check_service, enabled && connected, {
             if (enabled && !connected) {
                 Detail(R.string.service_disconnected_info)
@@ -76,7 +79,7 @@ internal fun Diagnostics(
         check(R.string.check_network, internet),
         check(R.string.check_key, readable, { Detail(R.string.check_key_help) }) { Do(R.string.api_key) { go(Screen.Gemini) } },
     )
-    Group(check(R.string.check_stop, notifications.takeIf { it }, { Detail(R.string.stop_help) }) {
+    AppRowGroup(check(R.string.check_stop, notifications.takeIf { it }, { Detail(R.string.stop_help) }) {
         if (!notifications && !asked && !manager.areNotificationsEnabled()) Do(R.string.allow_notifications) { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
         Do(R.string.manage_notifications) {
             context.startActivity(Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName))
@@ -86,7 +89,7 @@ internal fun Diagnostics(
 
 /** [ready] is null for what works without, too. */
 private fun check(name: Int, ready: Boolean?, details: @Composable () -> Unit = {}, actions: (@Composable () -> Unit)? = null): GroupRow = { position ->
-    Cell(position) {
+    AppContentRow(position) {
         Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 AppText(stringResource(name), Modifier.weight(1f))

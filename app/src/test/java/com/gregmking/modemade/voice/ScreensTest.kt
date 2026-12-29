@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.FrameLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
@@ -149,7 +150,7 @@ class ScreensTest {
         var answer: IOException? = GeminiError(401)
         var ready = false
         draw("key") { Page("") { GeminiKey(settings, { answer?.let { throw it } }) { ready = it } } }
-        compose.onNodeWithContentDescription("Gemini API key").performTextInput("sample")
+        compose.onNode(hasSetTextAction()).performTextInput("sample")
         compose.onNodeWithText("Verify key").performScrollTo().performClick()
         waitFor("Gemini denied access. Check your key and project permissions.")
         assertFalse(settings.hasKey)
