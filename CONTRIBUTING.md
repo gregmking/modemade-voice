@@ -13,7 +13,22 @@ Clone with `--recurse-submodules`, or run `git submodule update --init`. You nee
 | nothingDebug | com.gregmking.modemade.voice.nothing.debug | Android debug key |
 | materialRelease, nothingRelease | com.gregmking.modemade.voice | unsigned |
 
-The checks, and what must stay as it is, are in [AGENTS.md](AGENTS.md). CI runs the same ones. Say which phone checks from the [checklist](docs/phone-checklist.md) you did.
+## Trying it on a phone over Wi-Fi
+
+Turn on Wireless debugging in the phone's developer options, choose Pair device with pairing code, and use the addresses it shows. The pairing address and the connection address have different ports. A computer needs pairing once.
+
+```sh
+adb pair <address>:<pairing port>
+adb connect <address>:<port>
+./gradlew :app:installNothingDebug
+./gradlew :app:connectedNothingDebugAndroidTest
+```
+
+The last command runs the device tests on every phone that is connected. Either look installs on any phone, beside the other one, but the phone needs Android 17.
+
+## Changes
+
+The checks, and what must stay as it is, are in [AGENTS.md](AGENTS.md). CI runs the same ones on debug builds. Release builds are made only for a release, by the Release check workflow: start it from the Actions tab on `main`, or push a version tag. It signs and publishes nothing. Say which phone checks from the [checklist](docs/phone-checklist.md) you did.
 
 Work on a branch and open a pull request to `main`. Never commit keys, signing files or recordings. Releases need the owner's decision.
 
