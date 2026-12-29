@@ -44,7 +44,7 @@ version and keyboard next to anything that is off.
       camera and the navigation bar in landscape
 - [ ] The check finishes, the cross cancels, and neither is hit by accident while typing or scrolling
 - [ ] Start in a quiet room without a word, with the keyboard button and by holding the action button: the dots stay flat and the wave only ripples, also while the phone buzzes
-- [ ] The wave or dots follow a quiet and a loud voice, and stand still with animations off. In a pause the dots lie flat and the wave ripples on. On Pixel the check stays as it is through a short pause, and after 5 seconds without a voice it grows until it says Done. A tap on either half of it finishes
+- [ ] The wave or dots follow a quiet and a loud voice, and stand still with animations off. In a pause the dots lie flat and the wave ripples on. On Pixel the check stays as it is through a short pause, and after 5 seconds without a voice it grows until it says Done (not in Word for word, where there is no room). A tap on either half of it finishes
 - [ ] The app beside, above and below the pill still takes taps, and the keyboard stays open
 - [ ] Nothing of the pill is on the lock screen, also when the phone is locked in the middle of a take
 - [ ] Close the keyboard mid-dictation. Capture goes on, and the text still goes in at the cursor. Switch apps instead, and the pill offers **Copy** and leaves the clipboard alone until then.

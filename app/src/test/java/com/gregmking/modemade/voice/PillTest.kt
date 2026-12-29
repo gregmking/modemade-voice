@@ -83,7 +83,7 @@ class PillTest {
     }
 
     private fun Pill.talk(held: Boolean = false, exact: Boolean = false) {
-        starting(held)
+        starting(held, exact)
         listening(held, exact)
         repeat(40) {
             level(if (it < 3 || it in 22..29) 0.001f else 0.05f + 0.04f * (it % 3))
@@ -151,6 +151,32 @@ class PillTest {
         }
     }
 
+    @Test fun `word for word is as wide from the start to the end`() {
+        for (screen in listOf(360, 390, 411)) {
+            pill.drawnOnly = screen.px()
+            pill.idle()
+            move(1000)
+            val widths = listOf<Pill.() -> Unit>({ starting(exact = true) }, { listening(exact = true) }, { recordingNotice(R.string.minute_left, false) }).map {
+                pill.it()
+                move(1000)
+                pill.whole.width()
+            }
+            for (width in widths) assertEquals("$screen: $widths", widths[0], width, 2f)
+        }
+    }
+
+    @Test fun `the check grows until its whole word fits, or not at all`() {
+        val finish = children.filterIsInstance<FinishButton>().single()
+        val all = (finish.full - SelectedCapsule.finishWidth.px()).toFloat()
+        for (screen in listOf(320, 340, 360, 411)) for (exact in listOf(false, true)) {
+            pill.drawnOnly = screen.px()
+            pill.talk(exact = exact)
+            repeat(60) { pill.level(0.001f); pass(100) }
+            assertTrue("$screen, $exact: ${finish.grown} of $all", finish.grown == 0f || abs(finish.grown - all) < 1f)
+            if (pixel && !exact && screen >= 360) assertEquals("$screen", all, finish.grown, 1f)
+        }
+    }
+
     @Test fun `the meter looks the same however long the phone has been on`() {
         fun drawn(): Bitmap {
             val meter = SelectedCapsule.meter(service)
@@ -194,7 +220,7 @@ class PillTest {
 
     private fun Pill.say(words: Int, exact: Boolean = false, held: Boolean = false) {
         roomy = true
-        starting(held)
+        starting(held, exact)
         listening(held, exact)
         repeat(20) { level(0.05f + 0.04f * (it % 3)) }
         words(saying.split(" ").take(words).joinToString(" "))

@@ -298,8 +298,8 @@ class DictationService : AccessibilityService() {
         }
         when (state) {
             State.Idle -> Unit
-            State.Starting -> pill.starting(take?.press?.over == false)
-            State.Listening -> { pill.starting(); showListening(take?.press?.over == false) }
+            State.Starting -> pill.starting(take?.press?.over == false, settings.verbatim)
+            State.Listening -> { pill.starting(exact = settings.verbatim); showListening(take?.press?.over == false) }
             State.Finishing -> pill.working()
             State.Failed -> pill.failed(::retry, ::dismiss, take?.saved != null)
         }
@@ -393,7 +393,7 @@ class DictationService : AccessibilityService() {
         hold?.cancel()
         state = State.Starting
         pill.roomy = settings.liveWords
-        pill.starting(held = press != null) // Before the microphone: Android wants to see that the app is in use.
+        pill.starting(held = press != null, exact = settings.verbatim) // Before the microphone: Android wants to see that the app is in use.
         val pressed = SystemClock.elapsedRealtime()
         val new = RecordingSession(scope, settings, endpoint, recovery, cleanup, onRecording, delivery.note(), press)
         take = new
