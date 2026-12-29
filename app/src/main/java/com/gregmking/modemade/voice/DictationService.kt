@@ -344,7 +344,7 @@ class DictationService : AccessibilityService() {
     private val onRecording = object : RecordingSession.Host {
         override fun listening(session: RecordingSession) = take === session && state == State.Listening
         override fun controllable() = pill.visible && awake()
-        override fun level(value: Float) = pill.level(value)
+        override fun level(value: Float, at: Long) = pill.level(value, at)
         override fun words(text: String) = pill.words(text)
         override fun lastMinute() = buzz()
         override fun finish() = this@DictationService.finish()
@@ -429,9 +429,10 @@ class DictationService : AccessibilityService() {
                 state = State.Listening
                 showListening(held = press != null)
                 new.listening()
+                val listening = SystemClock.elapsedRealtime()
                 Log.i(TAG, "Listening after ${SystemClock.elapsedRealtime() - pressed} ms")
-                // A press too short to talk isn't worth a buzz.
-                if (press != null) delay(HOLD - (SystemClock.elapsedRealtime() - pressed))
+                // A press too short to talk isn't worth a buzz. Whoever talks at once is seen first, as the buzz holds the meter still.
+                if (press != null) delay(maxOf(pressed + HOLD, listening + SEEN) - SystemClock.elapsedRealtime())
                 if (state == State.Listening) buzz()
             }
         }
@@ -679,6 +680,8 @@ class DictationService : AccessibilityService() {
         private const val TAG = "ModemadeVoice"
         /** Shorter than this, a button that is held to talk was only touched. */
         private const val HOLD = 300L
+        /** For the meter to show a voice, in milliseconds: the first tenth of a second is left out, and the next one is shown. */
+        private const val SEEN = 250L
         private const val TIME_TO_SEE = 2_500
         private const val TIME_TO_CHOOSE = 6_000
         private const val TIME_TO_PASTE = 30_000

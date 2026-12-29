@@ -14,6 +14,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -266,9 +267,9 @@ class Pill(
     /** There is nothing to be done about it here. The main screen says more. */
     fun problem(text: Int, dismiss: () -> Unit) = set(Face(text, Words(text), onTap = dismiss, problem = true))
 
-    /** How loud the last tenth of a second was. */
-    fun level(value: Float) {
-        meter.level(value)
+    /** How loud a tenth of a second was, and when that was recorded. */
+    fun level(value: Float, at: Long = SystemClock.uptimeMillis()) {
+        meter.level(value, at)
         ticks++
         if (ticks % 10 == 0 && face?.clock == true) tell()
         if (forward() != ahead.target) {

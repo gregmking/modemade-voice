@@ -261,33 +261,61 @@ class PillTest {
     private val meter get() = children.filterIsInstance<Meter>().single()
     private val size get() = ReflectionHelpers.getField<Float>(meter, "size")
 
+    /** Tenths of a second that were recorded one after the other, the first of them [from] that time on. */
+    private fun hear(from: Long, vararg levels: Float) = levels.forEachIndexed { index, level -> pill.level(level, from + 100L * (index + 1)) }
+
     @Test fun `the buzz at the start is no voice`() {
         // As after an earlier take.
         pill.talk()
         pill.starting()
         pill.listening()
-        pill.level(0.0005f)
+        val now = SystemClock.uptimeMillis()
         pill.unsettle()
-        for (level in listOf(0.2f, 0.15f, 0.05f, 0.01f)) {
-            pill.level(level)
-            assertEquals("$level", 0f, size)
+        for (index in 0..3) {
+            hear(now - 60 + index * 100, floatArrayOf(0.2f, 0.15f, 0.05f, 0.01f)[index])
+            assertEquals("$index", 0f, size)
         }
-        repeat(5) { pill.level(0.0005f) }
+        hear(now + 340, 0.0005f, 0.0005f, 0.0005f)
         assertEquals("a quiet room", 0f, size)
         assertEquals("nobody has spoken yet, so nothing has stopped", false, meter.quiet)
-        repeat(3) { pill.level(0.02f) }
+        hear(now + 640, 0.02f, 0.02f, 0.02f)
         assertTrue("a soft voice isn't compared to the buzz: $size", size > 0.8f)
+    }
+
+    @Test fun `the buzz is left out however late its sound is handled`() {
+        pill.starting()
+        pill.listening()
+        val now = SystemClock.uptimeMillis()
+        pill.unsettle()
+        ShadowSystemClock.advanceBy(Duration.ofMillis(900))
+        // What was recorded before the buzz waited as well.
+        hear(now - 360, 0.0005f, 0.0005f, 0.0005f, 0.2f, 0.2f, 0.1f, 0.0005f, 0.0005f)
+        assertEquals(0f, size)
+        assertEquals(false, meter.quiet)
+    }
+
+    @Test fun `talking at once is seen before and during the buzz of a held button`() {
+        pill.starting(held = true)
+        pill.listening(held = true)
+        val now = SystemClock.uptimeMillis()
+        hear(now, 0.05f, 0.05f)
+        assertTrue("$size", size > 0.6f)
+        ShadowSystemClock.advanceBy(Duration.ofMillis(250))
+        pill.unsettle()
+        hear(now + 200, 0.3f, 0.3f, 0.05f, 0.05f)
+        assertTrue("$size", size > 0.9f)
     }
 
     @Test fun `a buzz while talking leaves the meter as it was`() {
         pill.starting()
         pill.listening()
-        repeat(12) { pill.level(0.02f) }
+        val now = SystemClock.uptimeMillis()
+        hear(now - 1_200, *FloatArray(12) { 0.02f })
         val before = size
         pill.unsettle()
-        repeat(4) { pill.level(0.3f) }
+        hear(now - 50, 0.3f, 0.3f, 0.3f, 0.3f)
         assertEquals(before, size, 0.05f)
-        repeat(8) { pill.level(0.0005f) }
+        hear(now + 350, *FloatArray(8) { 0.0005f })
         assertEquals(0f, size, 0.05f)
     }
 

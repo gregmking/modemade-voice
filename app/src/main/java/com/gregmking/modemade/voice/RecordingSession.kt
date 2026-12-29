@@ -39,7 +39,8 @@ internal class RecordingSession(
         fun listening(session: RecordingSession): Boolean
         /** Whether the user can see that the microphone is on, and stop it. */
         fun controllable(): Boolean
-        fun level(value: Float)
+        /** For what was recorded [at] that time, by the clock that stands still while the phone sleeps. */
+        fun level(value: Float, at: Long)
         /** What was heard so far, to be shown and nothing else. Empty to hide it. */
         fun words(text: String)
         /** Something to know while recording, or null when all is well again. */
@@ -101,10 +102,11 @@ internal class RecordingSession(
             }
             lastAudio = SystemClock.elapsedRealtime()
             loudest = maxOf(loudest, level)
+            val at = SystemClock.uptimeMillis()
             recording.add(pcm)
             live.added()
             whileListening {
-                host.level(level)
+                host.level(level, at)
                 if (recording.seconds >= MAX_SECONDS) {
                     host.finish()
                 } else if (!warned && recording.seconds >= MAX_SECONDS - 60) {
