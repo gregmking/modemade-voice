@@ -51,7 +51,7 @@ internal class GeminiTranscriber(
 
     /** Completes once this connection is of no more use. */
     val failed = CompletableDeferred<Unit>()
-    /** Every word of the guesses so far. They follow the sound, so a result without any of them wasn't said. See [SpeechCheck]. */
+    /** What the guesses so far had in them, as [SpeechCheck.trace] gives it. They follow the sound, so they tell what was said. */
     val guessed: Set<String> get() = guesses
     private val guesses: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     val connected get() = ready.isCompleted && failure == null
@@ -71,6 +71,7 @@ internal class GeminiTranscriber(
 
     private val listener = object : WebSocketListener() {
         private var finalText: String? = null
+        private var generated = false
 
         private fun preview(guess: String) {
             if (heard == null || ending || closed) return
@@ -110,10 +111,13 @@ internal class GeminiTranscriber(
                 content.optJSONObject("interimInputTranscription")?.let {
                     if (it.isNull("text")) return@let
                     val guess = it.optString("text")
-                    guesses += SpeechCheck.words(guess)
+                    guesses += SpeechCheck.trace(guess)
                     preview(guess)
                 }
-                if (ending && (content.optBoolean("turnComplete") || content.optBoolean("generationComplete"))) {
+                if (!ending) return
+                if (content.optBoolean("generationComplete")) generated = true
+                // The text may still follow the end of generation, but not the end of the turn.
+                if (content.optBoolean("turnComplete") || generated && finalText != null) {
                     val final = finalText ?: return fail(if (guessed.isEmpty()) NothingHeard() else GeminiError(502))
                     result.complete(final.trim())
                 }

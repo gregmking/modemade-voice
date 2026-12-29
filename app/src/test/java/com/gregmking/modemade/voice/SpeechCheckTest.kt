@@ -21,6 +21,8 @@ class SpeechCheckTest {
 
     private fun recording(vararg parts: ByteArray) = Recording().apply { parts.forEach(::add) }
 
+    private fun heard(guess: String) = SpeechCheck.trace(guess).toSet()
+
     @Test fun `a room without a voice has none`() {
         assertFalse(SpeechCheck.mayHaveVoice(Recording()))
         assertFalse(SpeechCheck.mayHaveVoice(Recording(ByteArray(BYTES_PER_SECOND * 3))))
@@ -46,12 +48,11 @@ class SpeechCheckTest {
         "Hello! How can I help you today?",
         "Hi there, I'm here to help. What would you like to do?",
         "Okay, I'm ready. Please provide the audio you would like me to transcribe.",
-        "I'm sorry, I can't hear anything. Please try again and let me know if you need help.".substringBefore(" Please"),
+        "I'm sorry, I can't hear anything.",
         "It seems like there is no speech in the audio.",
         "No speech detected.",
         "The audio is silent.",
         "Please start speaking.",
-        "Sure, I'm listening.",
         "As an AI language model, I cannot hear audio.",
     )
 
@@ -62,21 +63,34 @@ class SpeechCheckTest {
             assertEquals(reply, "", SpeechCheck.spoken(reply, emptySet(), 10_000))
         }
         val reply = replies.first()
-        assertEquals("nobody can say it that fast", "", SpeechCheck.spoken(reply, SpeechCheck.words(reply).toSet(), 120))
+        assertEquals("nobody can say it that fast", "", SpeechCheck.spoken(reply, heard(reply), 120))
     }
 
     @Test fun `the same words are kept when they were said`() {
-        for (reply in replies) assertEquals(reply, SpeechCheck.spoken(reply, SpeechCheck.words(reply).toSet(), 3_000))
+        for (reply in replies) assertEquals(reply, SpeechCheck.spoken(reply, heard(reply), 3_000))
     }
 
     @Test fun `an answer to what was said can be tried again`() {
-        val heard = SpeechCheck.words("buy milk and eggs on the way home").toSet()
-        assertThrows(GeminiError::class.java) { SpeechCheck.spoken(replies.first(), heard, 3_000) }
+        val error = assertThrows(GeminiError::class.java) { SpeechCheck.spoken(replies.first(), heard("buy milk and eggs on the way home"), 3_000) }
+        assertEquals("about this recording only, so that the others are still sent", 422, error.code)
+    }
+
+    @Test fun `a long dictation doesn't confirm a reply with its common words`() {
+        val heard = heard("I asked how you got there and whether we can go to the shop to help them, what a day, with you in it")
+        assertThrows(GeminiError::class.java) { SpeechCheck.spoken("How can I help you?", heard, 60_000) }
+        assertThrows(GeminiError::class.java) { SpeechCheck.spoken("[silence]", heard, 60_000) }
+    }
+
+    @Test fun `a reply that was said is kept when the guesses lag behind or have more`() {
+        val text = "How can I help you?"
+        for (guess in listOf("how", "how can", "um how can I uh help you")) assertEquals(guess, text, SpeechCheck.spoken(text, heard(guess), 1_500))
+        assertThrows(GeminiError::class.java) { SpeechCheck.spoken(text, heard("you"), 1_500) }
     }
 
     @Test fun `ordinary dictation is never a reply`() {
         for (text in listOf(
-            "Hello", "Okay, thanks.", "Sure!", "Yes.", "I'm ready to leave.", "I'm here.".replace("here", "home"), "How can I get there?",
+            "Hello", "Okay, thanks.", "Sure!", "Yes.", "I'm ready to leave.", "I'm here.", "I'm ready.", "Okay, I'm listening.", "I don't understand.", "I can't hear you.",
+            "Please go ahead.", "I'm happy to help.", "What would you like to do?", "Let me know if you need help.", "No words.", "How can I get there?",
             "Hi Anna, how can I help you with the move? I have a van on Saturday.", "Please send me the invoice.",
             "Let me know when you arrive.", "I didn't understand why it closed so early. The shop was full.",
             "The audio in the video is too loud.", "What would you like for dinner?", "There is no milk left.",
@@ -93,6 +107,10 @@ class SpeechCheckTest {
             assertEquals(note, "", SpeechCheck.spoken(note, emptySet(), 5_000))
         assertEquals("", SpeechCheck.spoken("...", emptySet(), 5_000))
         assertEquals("", SpeechCheck.spoken(" \n", setOf("um"), 5_000))
+        assertEquals("[silence]", "", SpeechCheck.spoken("[silence]", heard("silence"), 5_000))
+        assertEquals("(music)", SpeechCheck.spoken("(music)", heard("open parenthesis music close parenthesis"), 2_000))
+        val soft = "Meet me at the station at six."
+        assertEquals("a soft voice in a loud room", soft, SpeechCheck.spoken(soft, emptySet(), 500))
         assertEquals("said as a word", "?", SpeechCheck.spoken("?", setOf("question", "mark"), 900))
         assertEquals("(no)", SpeechCheck.spoken("(no)", setOf("no"), 900))
         assertEquals("你好，明天见。", SpeechCheck.spoken("你好，明天见。", emptySet(), 900))

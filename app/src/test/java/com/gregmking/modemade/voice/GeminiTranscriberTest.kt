@@ -307,6 +307,9 @@ class GeminiTranscriberTest {
     @Test fun aTurnWithoutAnyTextIsAFailureWhenThereWasALotOfSound() =
         assertTrue(checked(Recording(loud)).exceptionOrNull() is GeminiError)
 
+    @Test fun textMayFollowTheEndOfGeneration() = assertEquals("Yes.", checked(Recording(loud.copyOf(6400)),
+        """"generationComplete":true""", """"inputTranscription":{"text":"Yes."}""").getOrThrow())
+
     @Test fun rejectedHandshakeReportsAccessFailure() {
         server.enqueue(MockResponse.Builder().code(403).build())
         val error = assertThrows(GeminiError::class.java) { runBlocking { live.verify() } }

@@ -46,28 +46,55 @@ internal object SpeechCheck {
         return (sqrt((squares / count - mean * mean).coerceAtLeast(0.0)) / Short.MAX_VALUE).toFloat()
     }
 
-    /** The [text] when it can have been said in [voice] milliseconds, or nothing. [heard] are the words Gemini reported meanwhile. */
+    /**
+     * The [text] when it can have been said in [voice] milliseconds, or nothing. [heard] is the [trace] of what Gemini reported
+     * meanwhile. Throws when something else was said: the words are still in the recording.
+     */
     fun spoken(text: String, heard: Set<String>, voice: Int): String {
-        if (text.isBlank() || NOTE.matches(text.trim())) return ""
+        if (text.isBlank()) return ""
+        val note = NOTE.matches(text.trim())
+        // With little sound, nobody talks this fast. With more of it, a soft voice in a loud room isn't counted in full.
         val letters = text.count(Char::isLetterOrDigit)
-        val tooFast = letters * 1000L > voice.toLong() * MOST_LETTERS
+        val tooFast = voice < HARDLY_ANY && letters * 1000L > voice.toLong() * MOST_LETTERS
         // Punctuation alone isn't speech either, unless it was said as a word.
-        if (heard.isEmpty()) return if (letters == 0 || tooFast || isReply(text)) "" else text
-        if (tooFast && isReply(text)) return ""
-        // There was speech, but this answers it. Trying again can still give the words.
-        if (isReply(text) && !confirmed(text, heard)) throw GeminiError(502)
-        return text
+        if (heard.isEmpty()) return if (note || letters == 0 || tooFast || isReply(text)) "" else text
+        if (note) {
+            val inside = words(text)
+            // "Open bracket, music" is dictated. The note by itself isn't.
+            if (heard.none { ' ' !in it && it !in inside }) return ""
+            if (inside.all { it in heard }) return text
+        } else {
+            if (!isReply(text)) return text
+            if (tooFast) return ""
+            if (confirmed(text, heard)) return text
+        }
+        // About this recording only: the others that wait are fine.
+        throw GeminiError(422)
     }
 
     fun words(text: String): List<String> = WORD.findAll(text.lowercase().replace('’', '\'')).map { it.value }.toList()
 
-    private fun confirmed(text: String, heard: Set<String>) = words(text).let { all -> all.count { it in heard } * 2 >= all.size }
+    /** The words of a guess, and each two that follow each other. A long dictation has most common words, but not in that order. */
+    fun trace(guess: String): List<String> = words(guess).let { it + pairs(it) }
+
+    private fun pairs(words: List<String>) = words.zipWithNext { one, next -> "$one $next" }
+
+    private fun confirmed(text: String, heard: Set<String>): Boolean {
+        val said = words(text)
+        // The guesses can lag behind, and have only the beginning.
+        val single = heard.filter { ' ' !in it }.toSet()
+        if (said.distinct().take(single.size).toSet() == single) return true
+        val pairs = pairs(said)
+        return pairs.isNotEmpty() && pairs.count { it in heard } * 2 >= pairs.size
+    }
 
     /** Whether all of it is what an assistant says to someone who said nothing. One other sentence, and it isn't. */
     fun isReply(text: String): Boolean {
         val sentences = text.lowercase().replace('’', '\'').split(END).map { it.trim(' ', ',', '"', '*') }.filter(String::isNotEmpty)
-        val rest = sentences.filterNot { GREETING.matches(it) }
-        return rest.isNotEmpty() && rest.all { sentence -> OPENING.replace(sentence, "").let { said -> REPLIES.any { it.matches(said) } } }
+            .filterNot { GREETING.matches(it) }.map { OPENING.replace(it, "") }
+        // What people say to each other as well only counts beside something that they don't.
+        return sentences.all { said -> (REPLIES + ORDINARY).any { it.matches(said) } } &&
+            sentences.any { said -> ORDINARY.none { it.matches(said) } }
     }
 
     private const val FRAME_MILLIS = 20
@@ -77,6 +104,8 @@ internal object SpeechCheck {
     private const val LOUD = 0.008f
     private const val STANDS_OUT = 2.5f
     private const val LEAST_VOICE = 100
+    /** Under this much, in milliseconds, it may have been a few taps or knocks. */
+    const val HARDLY_ANY = 500
     /** In a second. Quick speech has about 20, and pauses between sounds aren't counted as voice. */
     private const val MOST_LETTERS = 45
 
@@ -105,6 +134,19 @@ internal object SpeechCheck {
         "is there (?:something|anything)(?: else)? i can (?:help|assist|do)\\b.*",
         "(?:just )?let me know (?:how|what|if|when)\\b.*\\b(?:help|assist|need|ready|like)\\b.*",
     ).map(::Regex)
+    /** Replies that are just as likely to be dictated, as in a chat. */
+    private val ORDINARY = listOf(
+        "(?:i'm|i am) (?:here|ready|happy|glad|listening|all ears)(?: and (?:ready|listening|happy))?",
+        "(?:i'm|i am) (?:(?:happy|glad) to help|ready to (?:begin|start))\\b.*",
+        "ready (?:when you are|to help)\\b.*",
+        "what would you like (?:me )?to (?:do|say|talk about|discuss|know|write)\\b.*",
+        "please (?:go ahead|speak|say something)(?: now| when(?:ever)? (?:you're |you are )?ready)?",
+        "please (?:send|share)\\b.*",
+        "(?:i|we) (?:can't|cannot|can not|couldn't|could not|didn't|did not|don't|do not) (?:hear|catch|process|understand)\\b(?! any| (?:the |your )?(?:audio|speech|recording)).*",
+        "(?:there (?:is|was) |there's )?no (?:audio|sound|words)",
+        "you can ask\\b.*",
+        "(?:just )?let me know\\b.*",
+    ).map(::Regex)
 }
 
 /** The result of [transcribe] for [recording], or nothing when nobody said it. */
@@ -114,7 +156,7 @@ internal suspend fun GeminiTranscriber.checked(recording: Recording, transcribe:
         transcribe()
     } catch (e: NothingHeard) {
         // Gemini found no words either. With this much sound, though, something may have gone wrong.
-        if (voice() < 500) return ""
+        if (voice() < SpeechCheck.HARDLY_ANY) return ""
         throw e
     }
     return if (text.isEmpty()) "" else SpeechCheck.spoken(text, guessed, voice())

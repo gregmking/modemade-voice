@@ -290,6 +290,43 @@ class TakeTest {
         assertTrue(waiting().isEmpty())
     }
 
+    @Test fun `saying nothing leaves the reason why others weren't sent`() {
+        val settings = Settings(service)
+        sayNothing()
+        for ((before, after) in listOf(Trouble.Key to Trouble.Key, Trouble.Silence to null)) {
+            settings.trouble = before
+            listen()
+            press()
+            await("Idle")
+            assertEquals(after, settings.trouble)
+        }
+    }
+
+    /** As soft as the room, but Gemini made out some words. */
+    private fun whisper() {
+        sayNothing()
+        listen()
+        val live = take!!.live
+        until { ReflectionHelpers.getField<GeminiTranscriber?>(live, "stream") != null }
+        val stream = ReflectionHelpers.getField<GeminiTranscriber>(live, "stream")
+        ReflectionHelpers.getField<MutableSet<String>>(stream, "guesses") += "hello"
+    }
+
+    @Test fun `what Gemini recognized is never too soft`() {
+        whisper()
+        press()
+        google.refusing = true
+        await("Failed")
+        assertEquals("kept for another try", 1, waiting().size)
+    }
+
+    @Test fun `switching the service off keeps soft words`() {
+        whisper()
+        disconnect()
+        until { waiting().isNotEmpty() }
+        assertEquals(1, waiting().size)
+    }
+
     @Test fun `what couldn't be sent is tried again by a tap`() {
         google.refusing = true
         listen()
