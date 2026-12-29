@@ -2,5 +2,5 @@
 <resources>
     <color name="icon_background">#FFFFFF</color>
     <!-- How long the launch mark takes to bloom. -->
-    <integer name="launch_mark_millis">380</integer>
+    <integer name="launch_mark_millis">360</integer>
 </resources>

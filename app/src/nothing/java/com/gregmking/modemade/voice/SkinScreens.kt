@@ -159,7 +159,7 @@ internal fun HomeList(latest: Said?, entries: List<Entry>) = Column {
     }
 }
 
-/** Nothing OS 5 stark technical keyboard schematic with hairline keycaps and red-accented dictation pill. */
+/** The bottom of a keyboard in thin lines, only the dictation button filled. */
 @Composable
 internal fun SkinKeyboardPicture() {
     val colors = Modemade.tokens.colors
@@ -191,41 +191,33 @@ internal fun SkinKeyboardPicture() {
             Alignment.CenterVertically,
         ) {
             Box(Modifier.size(44.dp, 34.dp), Alignment.Center) { AppSymbol(UiSymbol.Down) }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.size(6.dp).background(colors.now, CircleShape))
-                Box(Modifier.size(52.dp, 34.dp).background(keyReady, CircleShape), Alignment.Center) {
-                    Glyph(R.drawable.ic_mark, color = onKeyReady)
-                }
+            Box(Modifier.size(52.dp, 34.dp).background(keyReady, CircleShape), Alignment.Center) {
+                Glyph(R.drawable.ic_mark, color = onKeyReady)
             }
         }
     }
 }
 
-/** Nothing OS 5 industrial blueprint diagram highlighting the physical Essential / Action Key in Nothing Red. */
+/** A phone drawn like a plan, with a line to the button on its side. Both turn red the moment it is [heard]. */
 @Composable
 internal fun SkinHardwareKeyPicture(heard: Boolean) {
     val colors = Modemade.tokens.colors
+    val mark = if (heard) colors.now else colors.onPage
     Canvas(Modifier.size(230.dp, 134.dp).clearAndSetSemantics {}) {
         val u = minOf(size.width / 230f, size.height / 134f)
         val dash = PathEffect.dashPathEffect(floatArrayOf(3f * u, 4f * u))
-        // Technical crosshair registration axes
         drawLine(colors.line, Offset(14f * u, 67f * u), Offset(216f * u, 67f * u), 1f * u, pathEffect = dash)
         drawLine(colors.line, Offset(115f * u, 8f * u), Offset(115f * u, 126f * u), 1f * u, pathEffect = dash)
-        // Architectural device outline
         drawRoundRect(colors.page, Offset(81f * u, 13f * u), Size(68f * u, 108f * u), CornerRadius(13f * u))
         drawRoundRect(colors.onPage, Offset(81f * u, 13f * u), Size(68f * u, 108f * u), CornerRadius(13f * u), style = Stroke(1.6f * u))
-        // Glyph Matrix circular hint in top-right corner
         drawCircle(colors.line, 6f * u, Offset(136f * u, 25f * u), style = Stroke(1f * u, pathEffect = dash))
-        // Micro-dot internal screen grid
         for (r in 0..3) for (c in 0..4) {
             drawCircle(colors.off, 1.4f * u, Offset((97f + c * 9f) * u, (50f + r * 9f) * u))
         }
-        // Active red capture dot + vertical caret inside screen
-        drawCircle(colors.now, if (heard) 3.4f * u else 2.6f * u, Offset(115f * u, 63.5f * u))
+        drawCircle(mark, if (heard) 3.4f * u else 2.6f * u, Offset(115f * u, 63.5f * u))
         drawRoundRect(colors.onPage, Offset(123f * u, 55f * u), Size(2.2f * u, 17f * u), CornerRadius(1.1f * u))
-        // Physical right-side Essential / Action key in Nothing Red + technical callout line
-        drawRoundRect(colors.now, Offset(149f * u, 51f * u), Size(4.8f * u, 24f * u), CornerRadius(2.4f * u))
-        drawCircle(colors.now, if (heard) 4.2f * u else 2.6f * u, Offset(162f * u, 63f * u))
-        drawLine(colors.now, Offset(162f * u, 63f * u), Offset(198f * u, 63f * u), 1.4f * u)
+        drawRoundRect(mark, Offset(149f * u, 51f * u), Size(4.8f * u, 24f * u), CornerRadius(2.4f * u))
+        drawCircle(mark, if (heard) 4.2f * u else 2.6f * u, Offset(162f * u, 63f * u))
+        drawLine(mark, Offset(162f * u, 63f * u), Offset(198f * u, 63f * u), 1.4f * u)
     }
 }

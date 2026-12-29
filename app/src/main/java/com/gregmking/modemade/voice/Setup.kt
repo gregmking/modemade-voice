@@ -96,7 +96,7 @@ internal fun AddButton(settingUp: Boolean, back: () -> Unit, blocked: () -> Unit
             Quiet(R.string.blocked, blocked)
         }
     }) {
-        KeyboardPicture()
+        SkinKeyboardPicture()
         Words(stringResource(R.string.keyboard_instructions))
         deviceHint()?.let { Words(stringResource(it)) }
         if (context.otherButtonOn()) Words(stringResource(R.string.other_button), TextTone.Error)
@@ -104,10 +104,6 @@ internal fun AddButton(settingUp: Boolean, back: () -> Unit, blocked: () -> Unit
         AppRowGroup(point(R.string.permission_intent, R.string.permission_detail), point(R.string.sharing_title, R.string.sharing_detail), point(R.string.private_title, R.string.private_detail))
     }
 }
-
-/** The end of a keyboard, with the button where it will be; each skin draws its own schematic. */
-@Composable
-private fun KeyboardPicture() = SkinKeyboardPicture()
 
 @Composable
 internal fun Blocked(settingUp: Boolean, back: () -> Unit) {

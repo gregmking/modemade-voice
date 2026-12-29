@@ -127,10 +127,10 @@ internal fun HomeList(latest: Said?, entries: List<Entry>) = AppRowGroup(
             }
         }
     },
-    *entries.map<Entry, GroupRow> { one -> { Link(it, one.icon, one.name, one.note ?: one.about, one.open) } }.toTypedArray(),
+    *entries.map<Entry, GroupRow> { one -> { Link(it, one.icon, one.name, one.note ?: one.about, onClick = one.open) } }.toTypedArray(),
 )
 
-/** Gboard / Material 3 Expressive keyboard schematic highlighting the dictation button with a tonal halo. */
+/** The bottom of a keyboard, a halo around the dictation button. */
 @Composable
 internal fun SkinKeyboardPicture() {
     val colors = Modemade.tokens.colors
@@ -169,7 +169,7 @@ internal fun SkinKeyboardPicture() {
     }
 }
 
-/** Pixel hardware silhouette over a lobed M3 Expressive backdrop, highlighting the physical side button. */
+/** A phone with an arrow to the button on its side. It lights up more once it is [heard]. */
 @Composable
 internal fun SkinHardwareKeyPicture(heard: Boolean) {
     val colors = Modemade.tokens.colors
@@ -181,26 +181,21 @@ internal fun SkinHardwareKeyPicture(heard: Boolean) {
     val onAccent = colors.onAccent
     Canvas(Modifier.size(230.dp, 134.dp).clearAndSetSemantics {}) {
         val u = minOf(size.width / 230f, size.height / 134f)
-        // Soft 12-lobe expressive backdrop
         drawPath(Path().apply { lobed(12, 0.06f, 56f * u, Offset(115f * u, 67f * u)) }, backdrop.copy(alpha = 0.72f))
-        // Concentric pulse halo on side hardware key
-        drawCircle(accent.copy(alpha = if (heard) 0.26f else 0.14f), 24f * u, Offset(76f * u, 54f * u))
-        drawCircle(accent.copy(alpha = if (heard) 0.42f else 0.24f), 15f * u, Offset(76f * u, 54f * u))
-        // Sculpted Pixel phone chassis & inset display
+        drawCircle(accent.copy(alpha = if (heard) 0.26f else 0.14f), 24f * u, Offset(156f * u, 54f * u))
+        drawCircle(accent.copy(alpha = if (heard) 0.42f else 0.24f), 15f * u, Offset(156f * u, 54f * u))
         drawRoundRect(shell, Offset(81f * u, 14f * u), Size(70f * u, 106f * u), CornerRadius(17f * u))
         drawRoundRect(ink, Offset(81f * u, 14f * u), Size(70f * u, 106f * u), CornerRadius(17f * u), style = Stroke(2.6f * u))
         drawRoundRect(screen, Offset(88f * u, 21f * u), Size(56f * u, 92f * u), CornerRadius(11f * u))
         drawCircle(ink.copy(alpha = 0.45f), 2.5f * u, Offset(116f * u, 28f * u))
-        // Mini dictation capsule on screen
         drawRoundRect(accent, Offset(98f * u, 58f * u), Size(36f * u, 14f * u), CornerRadius(7f * u))
         drawRoundRect(onAccent, Offset(106f * u, 62f * u), Size(2.6f * u, 6f * u), CornerRadius(1.3f * u))
         drawRoundRect(onAccent, Offset(111f * u, 60.5f * u), Size(2.6f * u, 9f * u), CornerRadius(1.3f * u))
         drawRoundRect(onAccent, Offset(116f * u, 62f * u), Size(2.6f * u, 6f * u), CornerRadius(1.3f * u))
         drawRoundRect(onAccent, Offset(122f * u, 60f * u), Size(2.2f * u, 10f * u), CornerRadius(1.1f * u))
-        // Physical side hardware button + pointer arrow
-        drawRoundRect(accent, Offset(75.5f * u, 42f * u), Size(5.5f * u, 24f * u), CornerRadius(2.75f * u))
-        drawLine(accent, Offset(46f * u, 54f * u), Offset(66f * u, 54f * u), 2.4f * u, cap = StrokeCap.Round)
-        drawLine(accent, Offset(60f * u, 48f * u), Offset(66f * u, 54f * u), 2.4f * u, cap = StrokeCap.Round)
-        drawLine(accent, Offset(60f * u, 60f * u), Offset(66f * u, 54f * u), 2.4f * u, cap = StrokeCap.Round)
+        drawRoundRect(accent, Offset(151f * u, 42f * u), Size(5.5f * u, 24f * u), CornerRadius(2.75f * u))
+        drawLine(accent, Offset(186f * u, 54f * u), Offset(166f * u, 54f * u), 2.4f * u, cap = StrokeCap.Round)
+        drawLine(accent, Offset(172f * u, 48f * u), Offset(166f * u, 54f * u), 2.4f * u, cap = StrokeCap.Round)
+        drawLine(accent, Offset(172f * u, 60f * u), Offset(166f * u, 54f * u), 2.4f * u, cap = StrokeCap.Round)
     }
 }

@@ -10,7 +10,6 @@ import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -135,7 +134,7 @@ private fun FindKey(settings: Settings, go: (Screen) -> Unit) {
     }
     val colors = Modemade.tokens.colors
     Column(
-        Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(Modemade.tokens.shapes.groupOuter)).padding(horizontal = 24.dp, vertical = 32.dp),
+        Modifier.fillMaxWidth().background(colors.surface, Modemade.tokens.shapes.surface).padding(horizontal = 24.dp, vertical = 32.dp),
         Arrangement.spacedBy(20.dp), Alignment.CenterHorizontally,
     ) {
         SkinHardwareKeyPicture(heard != null)

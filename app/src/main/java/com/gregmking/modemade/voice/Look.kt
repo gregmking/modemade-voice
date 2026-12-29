@@ -79,7 +79,7 @@ internal fun QuietButton(label: Int, inRow: Boolean = false, enabled: Boolean = 
 
 /** Leads to another page. */
 @Composable
-internal fun Link(position: GroupPosition, icon: UiSymbol, name: String, about: String?, onClick: () -> Unit, tone: SettingTone = SettingTone.Accent) = AppListRow(
+internal fun Link(position: GroupPosition, icon: UiSymbol, name: String, about: String?, tone: SettingTone = SettingTone.Accent, onClick: () -> Unit) = AppListRow(
     name, subtitle = about, leading = { AppSettingIcon(icon, tone) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
     onClick = onClick, groupPosition = position,
 )

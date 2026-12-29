@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Snappy 360ms expressive bloom matching the redesigned Voice speech-caret pill. -->
+<!-- The icon springing open, its bars a moment behind. -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
     <aapt:attr name="android:drawable">
@@ -8,27 +8,30 @@
             android:height="108dp"
             android:viewportWidth="108"
             android:viewportHeight="108">
-            <group android:name="pill" android:pivotX="54" android:pivotY="54" android:scaleX="0.45" android:scaleY="0.45">
-                <path android:pathData="M24,48 C24,33.6 35.6,22 50,22 L58,22 C72.4,22 84,33.6 84,48 L84,56 C84,70.4 72.4,82 58,82 L32,82 C27.6,82 24,78.4 24,74 Z">
-                    <aapt:attr name="android:fillColor">
-                        <gradient
-                            android:type="linear"
-                            android:startX="22"
-                            android:startY="22"
-                            android:endX="86"
-                            android:endY="82">
-                            <item android:offset="0" android:color="#FF6C9BFF" />
-                            <item android:offset="0.55" android:color="#FF3367D6" />
-                            <item android:offset="1" android:color="@color/launch_mark_main" />
-                        </gradient>
-                    </aapt:attr>
-                </path>
-            </group>
-            <group android:name="bars" android:pivotX="54" android:pivotY="53" android:scaleY="0">
-                <path android:fillColor="#FFFFFF" android:fillAlpha="0.74" android:pathData="M38.1,45a3.6,3.6 0,0 1,3.6 3.6v8.8a3.6,3.6 0,0 1,-7.2 0v-8.8A3.6,3.6 0,0 1,38.1 45z" />
-                <path android:fillColor="#FFFFFF" android:fillAlpha="0.94" android:pathData="M48.8,36.5a3.6,3.6 0,0 1,3.6 3.6v25.8a3.6,3.6 0,0 1,-7.2 0v-25.8A3.6,3.6 0,0 1,48.8 36.5z" />
-                <path android:fillColor="#FFFFFF" android:fillAlpha="0.84" android:pathData="M59.5,42a3.6,3.6 0,0 1,3.6 3.6v14.8a3.6,3.6 0,0 1,-7.2 0v-14.8A3.6,3.6 0,0 1,59.5 42z" />
-                <path android:fillColor="#FFFFFF" android:pathData="M69.9,33a3.1,3.1 0,0 1,3.1 3.1v33.8a3.1,3.1 0,0 1,-6.2 0v-33.8A3.1,3.1 0,0 1,69.9 33z" />
+            <!-- Android shows a circle 72 across. This leaves room to spring past the final size. -->
+            <group android:pivotX="54" android:pivotY="54" android:scaleX="0.84" android:scaleY="0.84">
+                <group android:name="pill" android:pivotX="54" android:pivotY="54" android:scaleX="0.45" android:scaleY="0.45">
+                    <path android:pathData="M24,48 C24,33.6 35.6,22 50,22 L58,22 C72.4,22 84,33.6 84,48 L84,56 C84,70.4 72.4,82 58,82 L32,82 C27.6,82 24,78.4 24,74 Z">
+                        <aapt:attr name="android:fillColor">
+                            <gradient
+                                android:type="linear"
+                                android:startX="22"
+                                android:startY="22"
+                                android:endX="86"
+                                android:endY="82">
+                                <item android:offset="0" android:color="#FF6C9BFF" />
+                                <item android:offset="0.55" android:color="#FF3367D6" />
+                                <item android:offset="1" android:color="#FF1E40AF" />
+                            </gradient>
+                        </aapt:attr>
+                    </path>
+                </group>
+                <group android:name="bars" android:pivotX="54" android:pivotY="53" android:scaleY="0">
+                    <path android:fillColor="#FFFFFF" android:fillAlpha="0.74" android:pathData="M38.1,45a3.6,3.6 0,0 1,3.6 3.6v8.8a3.6,3.6 0,0 1,-7.2 0v-8.8A3.6,3.6 0,0 1,38.1 45z" />
+                    <path android:fillColor="#FFFFFF" android:fillAlpha="0.94" android:pathData="M48.8,36.5a3.6,3.6 0,0 1,3.6 3.6v25.8a3.6,3.6 0,0 1,-7.2 0v-25.8A3.6,3.6 0,0 1,48.8 36.5z" />
+                    <path android:fillColor="#FFFFFF" android:fillAlpha="0.84" android:pathData="M59.5,42a3.6,3.6 0,0 1,3.6 3.6v14.8a3.6,3.6 0,0 1,-7.2 0v-14.8A3.6,3.6 0,0 1,59.5 42z" />
+                    <path android:fillColor="#FFFFFF" android:pathData="M69.9,33a3.1,3.1 0,0 1,3.1 3.1v33.8a3.1,3.1 0,0 1,-6.2 0v-33.8A3.1,3.1 0,0 1,69.9 33z" />
+                </group>
             </group>
         </vector>
     </aapt:attr>

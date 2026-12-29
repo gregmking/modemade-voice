@@ -1,10 +1,10 @@
 package com.gregmking.modemade.voice
 
 import android.content.pm.PackageManager
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import com.gregmking.modemade.design.api.AppAboutCard
+import com.gregmking.modemade.design.api.AppIconMark
 import com.gregmking.modemade.design.api.AppSettingIcon
 import com.gregmking.modemade.design.api.AppTextField
 import com.gregmking.modemade.design.api.SettingTone
@@ -57,7 +57,7 @@ internal fun OptionsPage(settings: Settings, unreadable: Boolean, go: (Screen) -
     AppAboutCard(
         name = stringResource(R.string.product_name),
         version = version,
-        mark = { Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.fillMaxSize()) },
+        mark = { AppIconMark(painterResource(R.drawable.ic_launcher_foreground), colorResource(R.color.icon_background)) },
         summary = stringResource(R.string.options_about),
         tag = stringResource(R.string.about_tag),
     )
@@ -67,18 +67,18 @@ internal fun OptionsPage(settings: Settings, unreadable: Boolean, go: (Screen) -
         { Option(it, R.string.style_exact, R.string.style_exact_info, exact) { settings.verbatim = true } },
     )
     Section(R.string.while_talking)
-    AppRowGroup({ Switch(it, R.string.live_words, R.string.live_words_info, words, leading = { AppSettingIcon(UiSymbol.Podcast, SettingTone.Cool) }) { on -> settings.liveWords = on } })
+    AppRowGroup({ Switch(it, R.string.live_words, R.string.live_words_info, words, leading = { AppSettingIcon(UiSymbol.Transcript, SettingTone.Warm) }) { on -> settings.liveWords = on } })
     Section(R.string.terms_title)
     AppRowGroup({ position -> AppContentRow(position) { Vocabulary(settings, Modifier.weight(1f)) } })
     Section(R.string.gemini)
     AppRowGroup({
         val state = if (unreadable) R.string.check_needed else if (hasKey) R.string.key_saved else R.string.add_key
-        Link(it, UiSymbol.Key, stringResource(R.string.api_key), stringResource(state), { go(Screen.Gemini) }, SettingTone.Green)
+        Link(it, UiSymbol.Key, stringResource(R.string.api_key), stringResource(state), SettingTone.Green) { go(Screen.Gemini) }
     })
     Section(R.string.on_this_phone)
     AppRowGroup(
-        { Switch(it, R.string.save_history, R.string.save_help, saving, leading = { AppSettingIcon(UiSymbol.History, SettingTone.Warm) }) { on -> settings.saveHistory = on } },
-        if (saving) ({ Switch(it, R.string.show_preview, null, preview, leading = { AppSettingIcon(UiSymbol.Transcript, SettingTone.Warm) }) { on -> settings.showPreview = on } }) else null,
+        { Switch(it, R.string.save_history, R.string.save_help, saving, leading = { AppSettingIcon(UiSymbol.History, SettingTone.Cool) }) { on -> settings.saveHistory = on } },
+        if (saving) ({ Switch(it, R.string.show_preview, null, preview, leading = { AppSettingIcon(UiSymbol.List, SettingTone.Cool) }) { on -> settings.showPreview = on } }) else null,
     )
     QuietButton(R.string.licenses) { go(Screen.Licenses) }
 }
