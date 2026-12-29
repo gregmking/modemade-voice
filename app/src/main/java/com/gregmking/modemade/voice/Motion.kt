@@ -98,12 +98,6 @@ class Part<out V : View>(val view: V, private val pressable: Boolean = false, pr
         x.target = place.toFloat()
     }
 
-    fun at(place: Int, until: Int, away: Float) {
-        at(place, away)
-        view.layoutParams.width = max(0, until - place)
-        view.requestLayout()
-    }
-
     /** On its way out, it goes along with what is beside it. */
     fun follow(distance: Float) {
         if (seen && !shown) x.target += distance

@@ -100,7 +100,7 @@ internal fun RecentPage(history: History, settings: Settings, sendNow: (File) ->
         QuietButton(R.string.clear_list) { confirm = true }
     } else if (saving && unsent.isEmpty()) AppStatus(StatusKind.Empty, stringResource(R.string.recent_empty), detail = stringResource(R.string.recent_empty_info))
     if (confirm) AppDialog(
-        stringResource(R.string.clear_confirm), stringResource(R.string.clear_detail), stringResource(R.string.clear_action), stringResource(R.string.cancel_short),
+        stringResource(R.string.clear_confirm), stringResource(R.string.clear_detail), stringResource(R.string.clear_list), stringResource(R.string.cancel_short),
         onConfirm = {
             confirm = false
             scope.launch(Dispatchers.IO) { history.clear() }

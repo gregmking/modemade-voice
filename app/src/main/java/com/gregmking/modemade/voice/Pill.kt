@@ -365,8 +365,7 @@ class Pill(
         }
         plate.isClickable = face.onTap != null
         // Said aloud only when it is news: any sooner, and the microphone would hear it.
-        plate.accessibilityLiveRegion = if (face.meter) View.ACCESSIBILITY_LIVE_REGION_NONE else
-            if (face.recording && face.description != R.string.starting) View.ACCESSIBILITY_LIVE_REGION_NONE else View.ACCESSIBILITY_LIVE_REGION_POLITE
+        plate.accessibilityLiveRegion = if (face.meter || face.recording && face.description != R.string.starting) View.ACCESSIBILITY_LIVE_REGION_NONE else View.ACCESSIBILITY_LIVE_REGION_POLITE
         plate.contentDescription = context.getString(face.description)
         colors(gently = !fresh)
         arrange()

@@ -64,19 +64,19 @@ class FlowTest {
         compose.onNodeWithText("Add the button to your keyboard").assertIsDisplayed()
         tap("Not now")
         tap("Not now")
-        compose.onNodeWithText("Turn it on").assertIsDisplayed()
+        compose.onNodeWithText("Turn on").assertIsDisplayed()
         assertTrue(settings.setUp)
     }
 
     @Test fun `what is missing can be fixed from home`() {
         open()
-        tap("Turn it on")
+        tap("Turn on")
         compose.onNodeWithContentDescription("Step 2 of 4").assertDoesNotExist()
         tap("Android blocked it")
         compose.onNodeWithText("If Android blocked it").assertIsDisplayed()
         back()
         tap("Not now")
-        compose.onNodeWithText("Turn it on").assertIsDisplayed()
+        compose.onNodeWithText("Turn on").assertIsDisplayed()
     }
 
     @Test fun `every page leads back to where it was opened`() {
@@ -89,7 +89,7 @@ class FlowTest {
                 compose.onNodeWithText(inside).assertExists()
             }
             back()
-            compose.onNodeWithText("Turn it on").assertExists()
+            compose.onNodeWithText("Turn on").assertExists()
         }
         compose.onNodeWithText("Dictation and privacy").performScrollTo().performClick()
         compose.onNodeWithText("Open-source licenses").performScrollTo().performClick()
@@ -102,7 +102,7 @@ class FlowTest {
         open()
         compose.onNodeWithText("Ways to start").performScrollTo().performClick()
         tap("Action button")
-        compose.onNodeWithText("Modemade Voice has to be on to hear a button.").assertIsDisplayed()
+        compose.onNodeWithText("Turn on Modemade Voice to use a button").assertIsDisplayed()
     }
 
     @Test fun `a button is learned by pressing it`() {
@@ -117,7 +117,7 @@ class FlowTest {
         tap("Press to start and stop")
         compose.waitForIdle()
         assertFalse(settings.actionHold)
-        compose.onNodeWithText("Remove, or use another button").performScrollTo().performClick()
+        compose.onNodeWithText("Remove or change button").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(null, settings.actionKey)
         assertTrue(KeyEar.listening.value)

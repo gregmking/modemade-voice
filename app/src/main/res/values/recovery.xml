@@ -1,32 +1,31 @@
 <resources>
     <string name="save_history">Save recent dictations</string>
-    <string name="save_help">Keep the last ten transcripts and recover interrupted recordings. Turning this off stops new saves and automatic retries. Existing items stay until deleted or expired.</string>
-    <string name="show_preview">Show the latest text on Home</string>
-    <string name="storage_used">Saved audio uses %1$s of %2$s. Recordings expire after seven days.</string>
-    <string name="storage_low">Storage is nearly full. Retry or delete pending recordings to make room.</string>
-    <string name="interrupted_audio">Interrupted at %1$d:%2$02d. Retry to transcribe the saved portion.</string>
-    <string name="waiting_audio">A recording of %1$d:%2$02d, waiting to be sent</string>
+    <string name="save_help">Keeps your last 10 transcripts and recovers interrupted recordings. If you turn this off, nothing new is saved or retried automatically. What’s already saved stays until you delete it or it expires.</string>
+    <string name="show_preview">Show latest text on Home</string>
+    <string name="storage_used">Saved recordings use %1$s of %2$s and expire after 7 days</string>
+    <string name="storage_low">Storage is almost full. Retry or delete recordings to make room.</string>
+    <string name="interrupted_audio">Interrupted at %1$d:%2$02d. Retry to transcribe what was saved.</string>
+    <string name="waiting_audio">%1$d:%2$02d recording, waiting to be sent</string>
     <string name="sending_audio">Sending %1$d:%2$02d. This takes about as long as the recording.</string>
-    <string name="retry_needs_service">Modemade Voice isn’t running. Look under Setup check.</string>
+    <string name="retry_needs_service">Modemade Voice isn’t running. Go to Setup check to fix it.</string>
     <plurals name="interrupted_count">
         <item quantity="one">Tap to recover %1$d interrupted recording</item>
         <item quantity="other">Tap to recover %1$d interrupted recordings</item>
     </plurals>
     <plurals name="waiting_count">
-        <item quantity="one">%1$d recording is waiting to be sent</item>
-        <item quantity="other">%1$d recordings are waiting to be sent</item>
+        <item quantity="one">%1$d recording waiting to be sent</item>
+        <item quantity="other">%1$d recordings waiting to be sent</item>
     </plurals>
-    <string name="recent_summary">The last %1$d, to copy again</string>
-    <string name="copy_failed">Android couldn’t copy this text.</string>
+    <string name="recent_summary">Copy any of your last %1$d</string>
+    <string name="copy_failed">Couldn’t copy</string>
     <string name="clip_label">Dictation</string>
     <string name="delete">Delete</string>
     <string name="remove_text">Remove</string>
-    <string name="clear_list">Clear the list</string>
-    <string name="clear_confirm">Clear recent dictations?</string>
-    <string name="clear_detail">This permanently removes completed transcripts. Unsent audio is kept separately.</string>
-    <string name="clear_action">Clear transcripts</string>
+    <string name="clear_list">Clear all</string>
+    <string name="clear_confirm">Clear all dictations?</string>
+    <string name="clear_detail">Your transcripts will be permanently deleted. Recordings that haven’t been sent will stay.</string>
     <string name="dictations">Dictations</string>
-    <string name="recent_empty">Nothing here yet</string>
-    <string name="recent_empty_info">What you dictate shows up here, to copy again.</string>
-    <string name="recent_off">Saving is off, so new dictations aren’t kept. You can change that under Dictation and privacy.</string>
+    <string name="recent_empty">No dictations yet</string>
+    <string name="recent_empty_info">What you dictate shows up here so you can copy it again</string>
+    <string name="recent_off">Saving is off, so new dictations aren’t kept. You can turn it on in Dictation and privacy.</string>
 </resources>

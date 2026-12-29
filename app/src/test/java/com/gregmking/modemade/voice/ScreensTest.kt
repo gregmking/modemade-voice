@@ -5,7 +5,10 @@ import android.view.View
 import android.widget.FrameLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
@@ -88,14 +91,18 @@ class ScreensTest {
     }
     @Test fun `home says what went wrong`() {
         settings.trouble = Trouble.Key
-        draw("home-trouble") { Home(settings, null, null) {} }
+        var opened: Screen? = null
+        draw("home-trouble") { Home(settings, null, null) { opened = it } }
         compose.onNodeWithText(app.getString(Trouble.Key.about)).assertIsDisplayed()
+        // The same key would be refused again.
+        compose.onNodeWithText("API key").performClick()
+        assertEquals(Screen.Gemini, opened)
     }
     @Test fun `home says what is missing`() {
         for (hitch in Hitch.entries) assertTrue(app.getString(hitch.about).isNotEmpty())
         var opened: Screen? = null
         draw("home-off") { Home(settings, Hitch.Button, null) { opened = it } }
-        compose.onNodeWithText("Turn it on").performClick()
+        compose.onNodeWithText("Turn on").performClick()
         assertEquals(Screen.Button, opened)
     }
     @Test fun `every trouble has its own words`() {
@@ -107,13 +114,13 @@ class ScreensTest {
         val history = history()
         history.save(Recording(ByteArray(80 * BYTES_PER_SECOND), 80 * BYTES_PER_SECOND), System.currentTimeMillis())
         draw("recent") { RecentPage(history, settings, { true }) {} }
-        compose.onNodeWithText("A recording of 1:20, waiting to be sent").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("1:20 recording, waiting to be sent").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Delete").performScrollTo().performClick()
         compose.waitUntil(5_000) { history.unsent.value.isEmpty() }
-        compose.onNodeWithText("Clear the list").performScrollTo().performClick()
-        compose.onNodeWithText("Clear transcripts").performClick()
+        compose.onNodeWithText("Clear all").performScrollTo().performClick()
+        compose.onNode(hasText("Clear all") and hasAnyAncestor(isDialog())).performClick()
         compose.waitUntil(5_000) { history.said.value.isEmpty() }
-        waitFor("Nothing here yet")
+        waitFor("No dictations yet")
         save("recent-empty", compose.onRoot().captureToImage().asAndroidBitmap())
     }
     @Test @Config(qualifiers = "+night") fun `recent in the dark`() = history().let { draw("recent-dark") { RecentPage(it, settings, { true }) {} } }
@@ -126,7 +133,7 @@ class ScreensTest {
         compose.waitForIdle()
         assertTrue(settings.verbatim)
         assertFalse(settings.saveHistory)
-        compose.onNodeWithText("Show the latest text on Home").assertDoesNotExist()
+        compose.onNodeWithText("Show latest text on Home").assertDoesNotExist()
     }
     @Test @Config(qualifiers = "+h1400dp-night") fun `options in the dark`() = draw("options-dark") { OptionsPage(settings, false, {}) {} }
     @Test fun `vocabulary is saved when asked`() {
@@ -152,11 +159,11 @@ class ScreensTest {
         draw("key") { Page("") { GeminiKey(settings, { answer?.let { throw it } }) { ready = it } } }
         compose.onNode(hasSetTextAction()).performTextInput("sample")
         compose.onNodeWithText("Verify key").performScrollTo().performClick()
-        waitFor("Gemini denied access. Check your key and project permissions.")
+        waitFor("Gemini didn’t accept this key. Check the key and its project permissions.")
         assertFalse(settings.hasKey)
         answer = null
         compose.onNodeWithText("Verify key").performClick()
-        waitFor("Key verified and saved.")
+        waitFor("Key verified and saved")
         assertEquals("sample", settings.geminiKey)
         assertTrue(ready)
         compose.onNodeWithText("Remove key").performScrollTo().performClick()
@@ -199,7 +206,7 @@ class ScreensTest {
         compose.onNodeWithContentDescription("It hears you").assertExists()
         ear.lose(true)
         compose.mainClock.advanceTimeBy(500)
-        compose.onNodeWithText("There is no sound from the microphone.", substring = true).assertExists()
+        compose.onNodeWithText("There’s no sound from the microphone.", substring = true).assertExists()
     }
     @Test fun button() {
         draw("setup2") { AddButton(true, {}, {}) {} }
@@ -214,7 +221,7 @@ class ScreensTest {
     @Test @Config(qualifiers = "w320dp-h568dp", fontScale = 2f) fun `small phone with large text`() {
         draw("small") { AddButton(true, {}, {}) {} }
         compose.onNodeWithText("Agree and open settings").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Password fields block dictation.", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Dictation is blocked in password fields.", substring = true).performScrollTo().assertIsDisplayed()
     }
     @Test @Config(qualifiers = "w320dp-h1200dp", fontScale = 2f) fun `home on a small phone with large text`() = history().let { draw("small-home") { Home(settings, null, it) {} } }
 

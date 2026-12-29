@@ -1,14 +1,14 @@
 <resources>
     <string name="terms_title">Vocabulary</string>
-    <string name="terms_help">One per line. Encrypted here, and sent to Google with each dictation and retry.</string>
+    <string name="terms_help">One per line. Encrypted on this phone, and sent to Google with each dictation.</string>
     <string name="terms_label">Names and phrases</string>
-    <string name="terms_limit">Use up to 1,000 terms, each up to 128 characters.</string>
+    <string name="terms_limit">You can add up to 1,000 terms of up to 128 characters each</string>
     <string name="terms_save">Save vocabulary</string>
     <string name="terms_unsaved">Not saved yet</string>
     <string name="terms_saved">Vocabulary saved</string>
-    <string name="terms_error">Could not read or save your vocabulary. Try again.</string>
+    <string name="terms_error">Couldn’t load or save your vocabulary. Try again.</string>
     <string name="verify_again">Verify key</string>
-    <string name="unreadable_key">The saved key could not be read. Remove it or paste a replacement.</string>
+    <string name="unreadable_key">Couldn’t read the saved key. Remove it or paste a new one.</string>
     <string name="key_saved">Key saved</string>
     <string name="terms_hint">Add names here</string>
 </resources>

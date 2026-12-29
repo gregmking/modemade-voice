@@ -42,6 +42,12 @@ internal fun Context.openAccessibility() {
 
 private const val HIGHLIGHT = ":settings:fragment_args_key"
 
+/** Opens a page on the web, or does nothing when no app can (a work profile without a browser). */
+internal fun Context.openWeb(address: String) = try {
+    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(address)))
+} catch (_: android.content.ActivityNotFoundException) {
+}
+
 /** Where this phone's settings list the service, as far as that is known. */
 internal fun deviceHint(manufacturer: String = Build.MANUFACTURER) = when (manufacturer.lowercase()) {
     "samsung" -> R.string.access_samsung
