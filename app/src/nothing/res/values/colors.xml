@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Used outside Compose: button, capsule, widget and icon. What this app adds to modemade-ui's colors. -->
 <resources>
-    <color name="window">@color/modemade_page</color>
     <color name="key_ready">@color/modemade_selected</color>
     <color name="on_key_ready">@color/modemade_on_selected</color>
-    <color name="key_recording">@color/modemade_accent</color>
-    <color name="on_key_recording">@color/modemade_on_accent</color>
+    <color name="key_recording">@color/modemade_now</color>
+    <color name="on_key_recording">@color/modemade_page</color>
     <color name="capsule">@color/modemade_selected</color>
     <color name="on_capsule">@color/modemade_on_selected</color>
     <color name="capsule_action">@color/modemade_on_selected</color>
@@ -14,13 +13,13 @@
     <color name="on_problem">@color/modemade_on_selected</color>
     <color name="problem_action">@color/modemade_on_selected</color>
     <color name="on_problem_action">@color/modemade_selected</color>
-    <color name="capsule_record">#FFFF777A</color>
-    <color name="capsule_dim">#FF4A4A4A</color>
+    <color name="capsule_record">#FFFF5257</color>
+    <color name="capsule_dim">#FF4C4C4C</color>
     <!-- Keeps the button and capsule apart from a keyboard or app in their own color. -->
     <color name="menu">@color/modemade_surface</color>
     <color name="on_menu">@color/modemade_on_surface</color>
     <color name="on_menu_dim">@color/modemade_secondary_text</color>
-    <color name="menu_check">@color/modemade_accent</color>
+    <color name="menu_check">@color/modemade_selected</color>
     <color name="overlay_edge">#FF6B6B6B</color>
     <color name="capsule_shadow">#FF000000</color>
 </resources>

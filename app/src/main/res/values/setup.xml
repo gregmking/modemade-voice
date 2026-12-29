@@ -6,6 +6,9 @@
     <string name="grant_audio">Allow microphone</string>
     <string name="audio_title">Allow the microphone</string>
     <string name="audio_detail">Tap the button on your keyboard and wait for the haptic cue. Tap it again to finish. Recording goes on when the keyboard closes, for as long as the capsule shows.</string>
+    <string name="hear_quiet">Nothing heard yet</string>
+    <string name="hear_voice">It hears you</string>
+    <string name="hear_lost">There is no sound from the microphone. It may be turned off for all apps, or in use by another one.</string>
     <string name="keyboard_title">Add the button to your keyboard</string>
     <string name="keyboard_instructions">Android calls this an accessibility service. Find Modemade Voice in the list and switch it on.</string>
     <string name="permission_intent">What it can do</string>
@@ -63,9 +66,7 @@
     <string name="no_key">No key</string>
     <string name="no_key_info">Add a Gemini API key to start dictating.</string>
     <string name="add_key">Add a key</string>
-    <string name="ready">Ready</string>
     <string name="attention">Heads up</string>
-    <string name="try_here">Try it here</string>
     <string name="recent_title">Recent dictations</string>
     <string name="button_title">Keyboard button</string>
     <string name="auto_copy">Copy when starting without a text field</string>

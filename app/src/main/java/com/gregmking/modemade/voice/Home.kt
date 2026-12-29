@@ -3,9 +3,6 @@ package com.gregmking.modemade.voice
 import com.gregmking.modemade.design.api.LocalUiMessages
 import com.gregmking.modemade.design.api.AppIconButton
 import com.gregmking.modemade.design.api.UiSymbol
-import com.gregmking.modemade.design.api.AppContentRow
-import com.gregmking.modemade.design.api.AppRowGroup
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.InlineTextContent
@@ -21,13 +18,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.gregmking.modemade.design.api.AppSegmented
-import com.gregmking.modemade.design.api.AppText
 import com.gregmking.modemade.design.api.LabeledAction
-import com.gregmking.modemade.design.api.TextRole
-import com.gregmking.modemade.design.api.TextTone
 import java.io.File
 
 /** What stands between the user and dictating, if anything. */
@@ -39,7 +31,7 @@ internal enum class Hitch(val title: Int, val about: Int, val fix: Int, val goTo
 }
 
 @Composable
-internal fun Home(settings: Settings, hitch: Hitch?, history: History?, go: (Screen) -> Unit) = Page(stringResource(R.string.short_name)) {
+internal fun Home(settings: Settings, hitch: Hitch?, history: History?, go: (Screen) -> Unit) = Page(stringResource(R.string.short_name), titleStyle = homeTitle) {
     val context = LocalContext.current
     val said = history?.said?.collectAsState()?.value.orEmpty()
     val unsent = history?.unsent?.collectAsState()?.value.orEmpty()
@@ -55,28 +47,24 @@ internal fun Home(settings: Settings, hitch: Hitch?, history: History?, go: (Scr
         live = hitch == null && trouble == null,
         LabeledAction(stringResource(hitch?.fix ?: R.string.try_here), { go(hitch?.goTo ?: Screen.Try) }),
     )
-    AppSegmented(listOf(stringResource(R.string.style_smart), stringResource(R.string.style_exact)), if (exact) 1 else 0, { settings.verbatim = it == 1 })
-    AppRowGroup(
-        latest?.let { one ->
-            { position ->
-                AppContentRow(position) {
-                    Column(Modifier.weight(1f)) {
-                        AppText(stringResource(R.string.latest, context.moment(one.at)), role = TextRole.Supporting, tone = TextTone.Secondary)
-                        AppText(one.text, maxLines = 3)
-                    }
-                    CopyButton(one.text)
-                }
-            }
-        },
-        { Link(it, UiSymbol.History, stringResource(R.string.recent_title), recentLine(unsent)) { go(Screen.Recent) } },
-        {
-            val ways = listOfNotNull(stringResource(R.string.button_title), key?.name(context)).joinToString()
-            Link(it, UiSymbol.Keyboard, stringResource(R.string.ways_title), ways) { go(Screen.Ways) }
-        },
-        { Link(it, UiSymbol.Key, stringResource(R.string.options), stringResource(R.string.options_about)) { go(Screen.Options) } },
-        { Link(it, UiSymbol.Shield, stringResource(R.string.diagnostics), stringResource(R.string.diagnostics_help)) { go(Screen.Diagnostics) } },
-    )
+    ModePick(listOf(stringResource(R.string.style_smart), stringResource(R.string.style_exact)), if (exact) 1 else 0) { settings.verbatim = it == 1 }
+    val ways = listOfNotNull(stringResource(R.string.button_title), key?.name(context)).joinToString()
+    val works = hitch == null && trouble == null
+    HomeList(latest, listOf(
+        Entry(UiSymbol.History, stringResource(R.string.recent_title), stringResource(R.string.recent_summary, History.MOST), unsentLine(unsent), "${said.size}".takeIf { said.isNotEmpty() }) { go(Screen.Recent) },
+        Entry(UiSymbol.Keyboard, stringResource(R.string.ways_title), ways) { go(Screen.Ways) },
+        Entry(UiSymbol.Key, stringResource(R.string.options), stringResource(R.string.options_about)) { go(Screen.Options) },
+        Entry(UiSymbol.Shield, stringResource(R.string.diagnostics), stringResource(if (works) R.string.diagnostics_fine else R.string.diagnostics_help), works = works) { go(Screen.Diagnostics) },
+    ))
 }
+
+/** A page that Home leads to. A skin shows as much [about] it as it likes, but always a [note]: something waits there. */
+internal class Entry(
+    val icon: UiSymbol, val name: String, val about: String, val note: String? = null,
+    /** How many there are. */
+    val count: String? = null,
+    val works: Boolean = false, val open: () -> Unit,
+)
 
 /** With the mark in it, as that is what to look for. */
 @Composable
@@ -97,13 +85,13 @@ internal fun markInText(color: Color) =
 
 /** Those that were interrupted are only sent when asked for. */
 @Composable
-private fun recentLine(unsent: List<File>): String {
+private fun unsentLine(unsent: List<File>): String? {
     val interrupted = unsent.count { it.extension == "recover" }
     val waiting = unsent.size - interrupted
     return when {
         interrupted > 0 -> pluralStringResource(R.plurals.interrupted_count, interrupted, interrupted)
         waiting > 0 -> pluralStringResource(R.plurals.waiting_count, waiting, waiting)
-        else -> stringResource(R.string.recent_summary, History.MOST)
+        else -> null
     }
 }
 

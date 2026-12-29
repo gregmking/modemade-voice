@@ -1,5 +1,6 @@
 package com.gregmking.modemade.voice
 
+import com.gregmking.modemade.design.api.handOverLaunch
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
@@ -42,12 +43,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         DictateActivity.offerShortcut(this)
         window.isNavigationBarContrastEnforced = false
+        handOverLaunch(SelectedSkin)
         setContent { ModemadeTheme(SelectedSkin) { App() } }
     }
 }
 
 /** Setup goes through the first ones in this order. */
-internal enum class Screen { Welcome, Microphone, Button, Blocked, ConnectGemini, Try, Home, Recent, Options, Gemini, Ways, Key, KeyHelp, Diagnostics, Licenses, License }
+internal enum class Screen { Welcome, Microphone, Hear, Button, Blocked, ConnectGemini, Try, Home, Recent, Options, Gemini, Ways, Key, KeyHelp, Diagnostics, Licenses, License }
 
 @Composable
 internal fun App() {
@@ -87,6 +89,7 @@ internal fun App() {
         val at = path.last()
         when {
             at < Screen.Microphone && !micAllowed -> go(Screen.Microphone)
+            at < Screen.Hear -> go(Screen.Hear)
             at < Screen.Button && !buttonOn -> go(Screen.Button)
             at < Screen.ConnectGemini -> go(Screen.ConnectGemini)
             at < Screen.Try && buttonOn && micAllowed && settings.hasKey -> go(Screen.Try)
@@ -116,6 +119,7 @@ internal fun App() {
             when (screen) {
                 Screen.Welcome -> Welcome(::next)
                 Screen.Microphone -> AllowMicrophone(settingUp, ::back, ::next)
+                Screen.Hear -> HearYou(::back, ::next)
                 Screen.Button -> AddButton(settingUp, ::back, { go(Screen.Blocked) }, ::next)
                 Screen.Blocked -> Blocked(settingUp, ::back)
                 Screen.ConnectGemini -> ConnectGemini(settings, ::back, ::next)

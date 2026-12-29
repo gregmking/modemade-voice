@@ -83,13 +83,11 @@ class Pill(
     private val cancel = ImageButton(context).apply {
         background = null
         setImageDrawable(context.getDrawable(R.drawable.ic_close))
-        pressing(ACTION / 2) { it.cancel }
+        pressing(ROUND / 2) { it.cancel }
     }
-    private val finish = ImageButton(context).apply {
-        background = shape(style.finishRadius)
-        setImageDrawable(context.getDrawable(R.drawable.ic_check))
+    private val finish = FinishButton(context, style).apply {
         contentDescription = context.getString(R.string.stop)
-        pressing(style.finishRadius) { it.finish }
+        pressing(null) { it.finish }
     }
     private val choice = Button(context).apply {
         styled()
@@ -117,9 +115,9 @@ class Pill(
 
     /** Taps count for what was there when the finger came down. */
     @SuppressLint("ClickableViewAccessibility")
-    private fun View.pressing(radius: Int, what: (Face) -> (() -> Unit)?) {
+    private fun View.pressing(radius: Int?, what: (Face) -> (() -> Unit)?) {
         var meant: Face? = null
-        foreground = RippleDrawable(ColorStateList.valueOf(PRESSED), null, shape(radius))
+        if (radius != null) foreground = RippleDrawable(ColorStateList.valueOf(PRESSED), null, shape(radius))
         setOnTouchListener { _, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> meant = face
@@ -153,7 +151,11 @@ class Pill(
     private val blend = Spring(near = 0.01f)
     /** How far it reaches up for the words that are heard. */
     private val rise = Spring()
-    private val springs = listOf(left, right, rise, blend)
+    /** How much higher the row is than a message, at its top and at its bottom. */
+    private val swell = Spring()
+    /** How much wider the check is than it was. */
+    private val ahead = Spring()
+    private val springs = listOf(left, right, rise, swell, ahead, blend)
     private val cover = Fade(exitSeconds = 0.14f)
 
     internal val view = Drawn().apply {
@@ -165,9 +167,9 @@ class Pill(
         leading?.let { add(it, LEAD.dp(), LEAD.dp()) }
         for (message in messages) add(message, wrap, HEIGHT.dp())
         add(clock, wrap, HEIGHT.dp())
-        add(finish, ACTION.dp(), ACTION.dp())
+        add(finish, finish.full, style.finishHeight.dp())
         add(choice, wrap, ACTION.dp())
-        (if (style.cancelInside) ACTION else ROUND).dp().let { add(cancel, it, it) }
+        (if (style.cancelInside) CROSS else ROUND).dp().let { add(cancel, it, it) }
     }
     private val window = PillWindow(context, view)
 
@@ -269,6 +271,16 @@ class Pill(
         meter.level(value)
         ticks++
         if (ticks % 10 == 0 && face?.clock == true) tell()
+        if (forward() != ahead.target) {
+            arrange()
+            if (canMove && !still) move() else settle()
+        }
+    }
+
+    /** Once the voice stops, the check steps forward, as far as the meter can spare. */
+    private fun forward(): Float {
+        val listens = face?.meter == true && face?.finish != null
+        return if (listens && meter.quiet) (finish.full - style.finishWidth.dp()).coerceAtMost(meter.layoutParams.width - LEAST.dp()).coerceAtLeast(0).toFloat() else 0f
     }
 
     private fun tell() {
@@ -292,7 +304,7 @@ class Pill(
     private fun most(): Int {
         if (!roomy) return 0
         val screen = if (drawnOnly > 0) context.resources.displayMetrics.heightPixels else window.height()
-        val above = screen * PillWindow.DOWN - (HEIGHT / 2 + LIVE_PAD + SHADOW + TOP).dp()
+        val above = screen * PillWindow.DOWN - (style.talkHeight / 2 + LIVE_PAD + SHADOW + TOP).dp()
         return (above / live.line).toInt().coerceIn(0, LINES)
     }
 
@@ -336,7 +348,7 @@ class Pill(
             return
         }
         val fresh = cover.value == 0f
-        lead?.shown = face.recording && face.description != R.string.starting
+        lead?.shown = face.recording && !face.meter && face.description != R.string.starting // The meter shows it by itself.
         graph.shown = face.meter
         time.shown = face.clock
         if (face.clock) tell()
@@ -363,6 +375,8 @@ class Pill(
             left.jump()
             right.jump()
             rise.jump()
+            swell.jump()
+            ahead.jump()
             for (part in parts) part.jump()
         }
         open()
@@ -404,22 +418,24 @@ class Pill(
 
         /** Everything between the ends in order, with its width. */
         fun items() = buildList {
-            if (inside) add(cancelling to ACTION.dp())
+            if (inside) add(cancelling to CROSS.dp())
             if (lead?.shown == true) add(lead to LEAD.dp())
             if (face.meter) add(graph to measure)
             if (face.words != null) add(said[front] to messages[front].measured())
             if (face.clock) add(time to clock.measured())
-            if (face.finish != null) add(finishing to ACTION.dp())
+            if (face.finish != null) add(finishing to style.finishWidth.dp())
             if (face.choice != null) add(choosing to choice.measured())
         }
-        val before = (if (inside) INSET else style.rim).dp()
-        val after = (if (face.finish != null || face.choice != null) INSET else style.rim).dp()
-        // The check comes where nothing is yet, so that the capsule needn't grow.
-        val kept = if (style.cancelInside && face.description == R.string.starting && face.meter && inside) (style.gap + ACTION + INSET).dp() - after else 0
+        val before = (if (inside) (if (face.recording) 2 * CROSS_INSET else CROSS_INSET) else style.rim).dp()
+        val after = (if (face.finish != null) (style.talkHeight - style.finishHeight) / 2 else if (face.choice != null) INSET else style.rim).dp()
         var items = items()
-        fun width() = before + items.sumOf { it.second } + (items.size - 1) * style.gap.dp() + after + kept
+        fun width() = before + items.sumOf { it.second } + (items.size - 1) * style.gap.dp() + after
         val room = span() - (2 * EDGE + if (outside) GAP + ROUND else 0).dp()
         // On a small phone with large text, better a little smaller than cut off.
+        if (face.meter && width() > room) {
+            measure = minOf(measure, style.shortMeterWidth.dp())
+            items = items()
+        }
         val over = width() - room
         if (over > 0 && texts.isNotEmpty()) {
             val now = texts.sumOf { if (it === choice) it.paint.measureText(it.text.toString()).toInt() else it.measuredWidth }
@@ -429,8 +445,9 @@ class Pill(
         }
         val most = most()
         val talking = most > 0 && heard.isNotBlank() && face.recording && face.description != R.string.starting
-        // The meter takes what is left of a wider capsule, or else it is free before the check.
-        var spare = if (talking) (minOf(LIVE.dp(), room) - width()).coerceAtLeast(0) else 0
+        // As wide as it will be from the start, so that nothing moves when the check comes or the first words do.
+        // The meter takes what is left, or else it is free before the check.
+        var spare = if (talking || face.recording && face.cancel != null) (minOf(style.talkWidth.dp(), room) - width()).coerceAtLeast(0) else 0
         val width = width() + spare
         if (spare > 0 && face.meter && style.cancelInside) {
             measure += spare
@@ -438,13 +455,15 @@ class Pill(
             items = items()
         }
         if (face.meter && meter.layoutParams.width != measure) meter.layoutParams = meter.layoutParams.apply { this.width = measure }
+        swell.target = if (face.recording) (style.talkHeight - HEIGHT).dp() / 2f else 0f
+        ahead.target = forward()
         hearing.shown = talking
         if (talking) {
             val wide = width - 2 * LIVE_RIM.dp()
             live.set(heard, wide)
             val high = most * live.line
             if (live.layoutParams.width != wide || live.layoutParams.height != high) live.layoutParams = live.layoutParams.apply { this.width = wide; height = high }
-            live.translationY = -(HEIGHT.dp() + high) / 2f - LIVE_GAP.dp()
+            live.translationY = -(style.talkHeight.dp() + high) / 2f + LIVE_LAP.dp()
             hearing.at(EDGE.dp() + LIVE_RIM.dp())
         }
         rise.target = if (talking) minOf(live.lines, most) * live.line.toFloat() + LIVE_PAD.dp() else 0f
@@ -455,7 +474,12 @@ class Pill(
             // What comes in at the end of a growing capsule comes with that end.
             val last = part === finishing || part === choosing
             if (last) at += spare
-            part.at(at, if (last) right.value - right.target else left.value - left.target)
+            val place = when {
+                part === finishing -> at + wide - finish.full // It is drawn at its end.
+                part === said[front] && face.meter -> at - ahead.target.toInt()
+                else -> at
+            }
+            part.at(place, if (last) right.value - right.target else left.value - left.target)
             at += wide + style.gap.dp()
         }
         if (!style.cancelInside) {
@@ -465,11 +489,11 @@ class Pill(
         plate.translationX = left.target
         if (plate.layoutParams.width != width) plate.layoutParams = plate.layoutParams.apply { this.width = width }
         for (text in texts) text.requestLayout()
-        whole.set(left.target, -rise.target, right.target, HEIGHT.dp().toFloat())
+        whole.set(left.target, -rise.target - swell.target, right.target, HEIGHT.dp() + swell.target)
     }
 
     private fun open() {
-        room = most().let { if (it == 0) 0 else it * live.line + LIVE_PAD.dp() }
+        room = most().let { (if (it == 0) 0 else it * live.line + LIVE_PAD.dp()) + (style.talkHeight - HEIGHT).dp() / 2 }
         if (drawnOnly == 0) window.show(WIDEST.dp(), (HEIGHT + 2 * SHADOW).dp() + 2 * room)
         touch()
     }
@@ -513,7 +537,9 @@ class Pill(
     }
 
     private fun draw() {
-        view.pill.set(left.value, -rise.value, right.value, HEIGHT.dp().toFloat())
+        view.pill.set(left.value, -rise.value - swell.value, right.value, HEIGHT.dp() + swell.value)
+        finish.grown = ahead.value
+        meter.covered = ahead.value
         view.alpha = cover.value
         view.invalidate()
         touch()
@@ -527,7 +553,7 @@ class Pill(
         val area = Rect()
         if (face != null) {
             val top = SHADOW.dp() + room
-            area.set(left.value.toInt(), top - rise.value.toInt(), right.value.toInt(), top + HEIGHT.dp())
+            area.set(left.value.toInt(), top - (rise.value + swell.value).toInt(), right.value.toInt(), top + HEIGHT.dp() + swell.value.toInt())
             if (face.cancel != null && !style.cancelInside) area.right = (cancel.translationX + ROUND.dp()).toInt()
         }
         window.touchable(area)
@@ -553,8 +579,7 @@ class Pill(
             text.compoundDrawableTintList = ColorStateList.valueOf(look.onBar)
         }
         cancel.imageTintList = ColorStateList.valueOf(look.onBar)
-        finish.background.setTint(look.action)
-        finish.imageTintList = ColorStateList.valueOf(look.onAction)
+        finish.paint(look.action, look.onAction)
         choice.background.setTint(look.action)
         choice.setTextColor(look.onAction)
         choice.compoundDrawableTintList = ColorStateList.valueOf(look.onAction)
@@ -567,7 +592,7 @@ class Pill(
 
     /** Draws the capsule and the shadows. What is on it never shows beside it. */
     internal inner class Drawn : Strip(context) {
-        /** From the top of the row with the buttons, not of the view. Words that are heard are above that. */
+        /** From the top of a message, not of the view. Words that are heard are above that, and a higher row goes over both ends. */
         val pill = RectF()
         var color = Color.TRANSPARENT
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -585,8 +610,10 @@ class Pill(
             clipChildren = false
         }
 
+        private fun round(area: RectF) = minOf(area.height() / 2, this@Pill.style.radius * density)
+
         private fun Canvas.capsule(area: RectF, strength: Float) {
-            val radius = minOf(area.height(), pill.bottom) / 2
+            val radius = round(area)
             fun Int.faded(part: Float) = ColorUtils.setAlphaComponent(this, (Color.alpha(this) * part).toInt())
             // One close by for the edge, and a soft one below, so that it can be seen on its own color.
             for ((blur, down, alpha) in shadows) {
@@ -611,10 +638,10 @@ class Pill(
                 canvas.capsule(now, cancel.alpha)
             }
             now.set(pill)
-            now.offset(0f, (height - pill.bottom) / 2)
+            now.offset(0f, (height - HEIGHT.dp()) / 2f)
             canvas.capsule(now, 1f)
             shape.rewind()
-            shape.addRoundRect(now, pill.bottom / 2, pill.bottom / 2, Path.Direction.CW)
+            shape.addRoundRect(now, round(now), round(now), Path.Direction.CW)
             canvas.withClip(shape) {
                 for (i in 0 until childCount) getChildAt(i).let { if (it.isVisible && !(beside && it === cancel)) drawChild(canvas, it, drawingTime) }
             }
@@ -626,17 +653,19 @@ class Pill(
         const val HEIGHT = 56
         const val SHADOW = 26 // above and below, for the shadow
         const val EDGE = 10 // free beside it, up to the edge of the screen
-        const val ROUND = 48 // the cross, when it is beside the capsule
-        const val GAP = 6 // between the two
+        const val ROUND = 56 // the cross, when it is beside the capsule
+        const val GAP = 10 // between the two
         private const val ACTION = 44
         private const val INSET = 6 // around the buttons on it
-        private const val METER = 36
+        private const val CROSS = 48 // when it is on the capsule
+        private const val CROSS_INSET = 4
+        private const val METER = 56
+        private const val LEAST = 40 // of the meter, beside the check that stepped forward
         private const val LEAD = 10
         private const val WIDEST = 400
-        private const val LIVE = 264 // as wide as it is at least with words above the buttons
-        private const val LIVE_RIM = 18 // beside them
-        private const val LIVE_GAP = 2 // below them
-        private const val LIVE_PAD = 16 // above and below them together
+        private const val LIVE_RIM = 22 // beside them
+        private const val LIVE_LAP = 4 // over the free space above the buttons
+        private const val LIVE_PAD = 16 // what they add to that
         private const val LINES = 3
         private const val TOP = 8 // free above it
         private const val PACE = 27f

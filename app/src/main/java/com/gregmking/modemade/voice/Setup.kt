@@ -1,5 +1,7 @@
 package com.gregmking.modemade.voice
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.gregmking.modemade.design.api.AppTextField
 import com.gregmking.modemade.design.api.GroupRow
 import com.gregmking.modemade.design.api.RowText
@@ -67,7 +69,7 @@ private fun Main(label: Int, onClick: () -> Unit) = AppActionPair(LabeledAction(
 private fun Quiet(label: Int, onClick: () -> Unit) = AppButton(stringResource(label), onClick, kind = ButtonKind.Text)
 
 @Composable
-internal fun Welcome(next: () -> Unit) = Page(stringResource(R.string.product_name), foot = { Main(R.string.setup_start, next) }, above = { SignalPanel() }) {
+internal fun Welcome(next: () -> Unit) = Page(stringResource(R.string.product_name), foot = { Main(R.string.setup_start, next) }, above = { SignalPicture() }, titleStyle = largeTitle) {
     Words(stringResource(R.string.welcome_text))
 }
 
@@ -84,10 +86,20 @@ internal fun AllowMicrophone(settingUp: Boolean, back: () -> Unit, next: () -> U
         if (refused) Main(R.string.grant_settings, context::openAppInfo)
         else Main(R.string.grant_audio) { ask.launch(Manifest.permission.RECORD_AUDIO) }
     }) {
-        SignalPanel()
         Words(stringResource(R.string.audio_detail))
+        // Still, as nothing can be heard yet.
+        SignalPanel({ 0f }, listening = false)
     }
 }
+
+/** The first thing it does is show that it hears you. What it hears is only measured here, and gone at once. */
+@Composable
+internal fun HearYou(back: () -> Unit, next: () -> Unit, ear: Ear = rememberEar()) =
+    Page(stringResource(R.string.hear_title), back, 1, foot = { Main(R.string.hear_done, next) }, titleStyle = largeTitle) {
+        if (ear.lost) Words(stringResource(R.string.hear_lost), TextTone.Error) else Words(stringResource(R.string.hear_about))
+        val heard = stringResource(if (ear.heard) R.string.hear_voice else R.string.hear_quiet)
+        SignalPanel({ ear.level }, listening = !ear.lost, Modifier.padding(top = 24.dp).semantics { contentDescription = heard })
+    }
 
 /** What the service can do is said before it is switched on. */
 @Composable

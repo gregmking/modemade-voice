@@ -59,12 +59,14 @@ class PillTest {
     )
     private val moments = listOf<Pill.() -> Unit>({ idle() }, { listening() }, { working() }) + (states - listOf("listening", "exact", "held", "minute", "working")).values
     private val pixel = skinName == "material"
+    /** How high it is while it listens. */
+    private val talking = SelectedCapsule.talkHeight.toFloat()
 
-    private val scrap = Canvas(Bitmap.createBitmap(400.px(), 108.px(), Bitmap.Config.ARGB_8888))
+    private val scrap = Canvas(Bitmap.createBitmap(400.px(), 140.px(), Bitmap.Config.ARGB_8888))
 
     private fun layOut() {
         fun exactly(dp: Int) = View.MeasureSpec.makeMeasureSpec(dp.px(), View.MeasureSpec.EXACTLY)
-        pill.view.measure(exactly(400), exactly(108))
+        pill.view.measure(exactly(400), View.MeasureSpec.makeMeasureSpec(ReflectionHelpers.getField<Int>(pill, "room") * 2 + 108.px(), View.MeasureSpec.EXACTLY))
         pill.view.layout(0, 0, pill.view.measuredWidth, pill.view.measuredHeight)
     }
 
@@ -98,7 +100,7 @@ class PillTest {
 
     @Test fun drawn() {
         val backgrounds = listOf(0xFF121317, 0xFFFFFFFF)
-        val (wide, high) = 400 to 84
+        val (wide, high) = 400 to 104
         val sheet = Bitmap.createBitmap((backgrounds.size * wide).px(), (states.size * high).px(), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(sheet)
         states.values.forEachIndexed { row, state ->
@@ -110,7 +112,7 @@ class PillTest {
                 canvas.translate((column * wide).px().toFloat(), (row * high).px().toFloat())
                 canvas.clipRect(0, 0, wide.px(), high.px())
                 canvas.drawColor(background.toInt())
-                canvas.translate(0f, -12 * density)
+                canvas.translate(0f, 52 * density - pill.view.height / 2f)
                 pill.view.draw(canvas)
                 canvas.restore()
             }
@@ -126,12 +128,12 @@ class PillTest {
             pill.state()
             move(1000)
             val area = pill.whole
-            assertEquals(name, 56f, area.height() / density, 0.5f)
+            assertEquals(name, if (name in listOf("starting", "listening", "exact", "held", "minute")) talking else 56f, area.height() / density, 0.8f)
             assertEquals("$name is at the left", 10f, area.left / density, 0.5f)
             val wide = when (name) {
-                "starting" -> if (pixel) 216f else 120f
-                "listening" -> if (pixel) 216f else 234f
-                "working" -> if (pixel) 176f else 120f
+                "starting" -> if (pixel) 350f else 284f
+                "listening", "exact" -> if (pixel) 350f else 284f
+                "working" -> if (pixel) 176f else 151f
                 else -> continue
             }
             assertEquals(name, wide, area.width() / density, 3f)
@@ -202,21 +204,21 @@ class PillTest {
         pill.roomy = true
         pill.listening()
         move(1000)
-        assertEquals(56f, pill.whole.height() / density, 0.5f)
+        assertEquals(talking, pill.whole.height() / density, 0.8f)
         val heights = listOf(3, 8, 20, 26).map {
             pill.say(it)
-            assertEquals("the row stays", 56f, pill.whole.bottom / density, 0.5f)
+            assertEquals("the row stays", 28 + talking / 2, pill.whole.bottom / density, 0.8f)
             assertTrue(pill.whole.width() / density >= 263)
             pill.whole.height() / density
         }
         assertEquals(heights.sorted(), heights)
-        assertTrue("$heights", heights.last() < 56 + 16 + 3 * 24 + 2)
+        assertTrue("$heights", heights.last() < talking + 16 + 3 * 27 + 2)
         assertEquals("no more than three lines", heights[2], heights[3])
         layOutTall()
         pill.step(20)
         val middle = pill.view.height / 2
-        assertEquals("all of it takes taps", middle + 28.px() - pill.whole.height(), hit.top.toFloat(), 3f)
-        assertEquals(middle + 28.px().toFloat(), hit.bottom.toFloat(), 3f)
+        assertEquals("all of it takes taps", middle + talking * density / 2 - pill.whole.height(), hit.top.toFloat(), 3f)
+        assertEquals(middle + talking * density / 2, hit.bottom.toFloat(), 3f)
         pill.working()
         move(1000)
         assertEquals(56f, pill.whole.height() / density, 0.5f)
@@ -229,12 +231,31 @@ class PillTest {
         pill.listening()
         pill.words(saying)
         move(1000)
-        assertEquals(56f, pill.whole.height() / density, 0.5f)
+        assertEquals(talking, pill.whole.height() / density, 0.8f)
     }
 
     @Test @Config(qualifiers = "w844dp-h390dp-420dpi", fontScale = 2f) fun `on its side with large text it stays on the screen`() {
         pill.say(26)
-        assertTrue(pill.whole.height() / density < 390 * 0.4f + 28)
+        assertTrue(pill.whole.height() / density < 390 * 0.4f + talking / 2)
+    }
+
+    @Test fun `once the voice stops, the check steps forward, and back when it goes on`() {
+        fun finish() = children.filterIsInstance<FinishButton>().single()
+        pill.talk()
+        assertEquals(0f, finish().grown)
+        repeat(12) { pill.level(0.001f); pass(100) }
+        val ahead = (finish().full - SelectedCapsule.finishWidth.px()).toFloat()
+        assertEquals("only where the skin says so", if (pixel) ahead else 0f, finish().grown, 1f)
+        val wide = pill.whole.width()
+        val scene = Bitmap.createBitmap(400.px(), pill.view.height, Bitmap.Config.ARGB_8888)
+        pill.view.draw(Canvas(scene).apply { drawColor(-1) })
+        File("build/screens").apply { mkdirs() }.resolve("$skinName-pill-quiet.png").outputStream().use { scene.compress(Bitmap.CompressFormat.PNG, 90, it) }
+        assertEquals(if (pixel) listOf("cancel", "finish") else listOf("finish", "cancel"), tapAll())
+        repeat(3) { pill.level(0.08f); pass(200) }
+        assertEquals(0f, finish().grown)
+        assertEquals("the capsule stays", wide, pill.whole.width(), 0f)
+        pill.starting()
+        assertEquals(0f, finish().grown)
     }
 
     @Test fun `each take has its own time`() {
@@ -261,8 +282,9 @@ class PillTest {
             pill.state()
             move(1000)
             layOut()
-            val seen = Rect(pill.whole.left.toInt(), plate.top, pill.whole.right.toInt(), plate.bottom)
-            if (!pixel && "Cancel" in pill.buttons) seen.right += 54.px()
+            val more = (pill.whole.height() / 2).toInt() - 28.px()
+            val seen = Rect(pill.whole.left.toInt(), plate.top - more, pill.whole.right.toInt(), plate.bottom + more)
+            if (!pixel && "Cancel" in pill.buttons) seen.right += 66.px()
             assertEquals(name, seen.left, hit.left)
             assertEquals(name, seen.right.toFloat(), hit.right.toFloat(), 2f)
             assertEquals(name, seen.top.toFloat(), hit.top.toFloat(), 2f)
@@ -274,8 +296,10 @@ class PillTest {
 
     /** Buttons and words, in the order they are in, none on another. */
     private fun assertInOrder(name: String) {
-        val row = visible.filter { it !== plate }.sortedBy { it.translationX }
-        for ((one, next) in row.zipWithNext()) assertTrue("$name: $one is on $next", one.translationX + one.width <= next.translationX + 1)
+        // The check keeps room for a word before it.
+        fun start(view: View) = view.translationX + if (view is FinishButton) view.width - SelectedCapsule.finishWidth * density else 0f
+        val row = visible.filter { it !== plate }.sortedBy(::start)
+        for ((one, next) in row.zipWithNext()) assertTrue("$name: $one is on $next", one.translationX + one.width <= start(next) + 1)
         for (view in row) {
             val beside = !pixel && view === children.last()
             assertTrue("$name: cut off", beside || view.translationX >= pill.whole.left - 1 && view.translationX + view.width <= pill.whole.right + 1)
@@ -364,7 +388,7 @@ class PillTest {
     /** The capsule, then its buttons from left to right. */
     private fun tapAll(): List<String> {
         pressed.clear()
-        for (view in listOf(plate) + (visible - plate).filter { it.isClickable }.sortedBy { it.translationX }) if (view.isClickable) view.performClick()
+        for (view in listOf(plate) + (visible - plate).filter { it.isClickable }.sortedBy { it.translationX + it.width }) if (view.isClickable) view.performClick()
         return pressed.toList()
     }
 
@@ -394,7 +418,8 @@ class PillTest {
             for (view in visible.filter { it !== plate && it.isClickable }) {
                 val image = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
                 view.draw(Canvas(image))
-                val middle = (view.width / 4 until view.width * 3 / 4).flatMap { x -> (view.height / 4 until view.height * 3 / 4).map { y -> image.getPixel(x, y) } }
+                val from = if (view is FinishButton) view.width - view.height else 0
+                val middle = (from + (view.width - from) / 4 until from + (view.width - from) * 3 / 4).flatMap { x -> (view.height / 4 until view.height * 3 / 4).map { y -> image.getPixel(x, y) } }
                 assertTrue("$name: ${view.contentDescription}", middle.toSet().size > 1)
             }
         }

@@ -47,15 +47,17 @@ The button has its own filled background, since Android gives no reliable keyboa
 
 | | Pixel | Nothing |
 |---|---|---|
-| Listening | `WaveLine` | `RecordingDot`, `DotGrid` and the time |
+| Listening | `WaveLine` | `DotGrid`, whose red column says that the microphone is on, and the time |
 | Cancel | On the capsule, at its start | A button beside it |
 | Keyboard button while recording | Less round | Same shape, red |
+
+While it listens, the capsule is as wide as it will get, so nothing moves when the check or the first words come. The row is higher than a message by the same amount at both ends, so its middle stays put. After 0.9 seconds without a voice the meter is flat, and on Pixel `FinishButton` grows from its end over the free part of the meter until it says Done.
 
 In both skins the capsule is at the left, 40% down the screen, whether a keyboard is open or not. Just above the message box was tried on Pixel and dropped.
 
 `ModeMenu` is a window of its own above the keyboard's button, opened by holding it, and `KeyboardController` closes it when the button moves, goes or starts recording. Live words are Gemini's interim text: `GeminiTranscriber` hands it on only when asked, `RecordingSession` holds it back in private fields, and `LiveText` draws it. It never becomes the result.
 
-`App` in `MainActivity.kt` holds the screens and the way back. During setup it skips what is already there. `Look.kt` has short names for the modemade-ui pieces the screens use most. Each skin's `SkinScreens.kt` draws the main panel. What is typed in a field (key, vocabulary, the try-out) is kept out of the activity's saved state.
+`App` in `MainActivity.kt` holds the screens and the way back. During setup it skips what is already there. `Look.kt` has short names for the modemade-ui pieces the screens use most. Each skin's `SkinScreens.kt` draws the meter panel of setup, the head of the main page, the choice of mode and the list under it, from the same data. Its `words.xml` has the few texts a skin says in its own way. `Ear` listens for the setup page that shows the microphone works: it measures loudness only, while that page is on the screen, and leaves the microphone to a dictation that is going on. What is typed in a field (key, vocabulary, the try-out) is kept out of the activity's saved state.
 
 ## Recording and delivery
 

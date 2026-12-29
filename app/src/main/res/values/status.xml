@@ -27,4 +27,5 @@
     <string name="keeps_stopping">If Android keeps stopping it, open App info and allow unrestricted battery use.</string>
     <string name="no_control">Controls unavailable</string>
     <string name="error_control">Could not display recording controls. Reopen the keyboard or restart the accessibility service in Setup check.</string>
+    <string name="diagnostics_fine">Everything works</string>
 </resources>

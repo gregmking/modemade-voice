@@ -55,6 +55,8 @@ class FlowTest {
         shadowOf(app).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
         open()
         tap("Set up")
+        compose.onNodeWithText(app.getString(R.string.hear_title)).assertIsDisplayed()
+        tap(app.getString(R.string.hear_done))
         compose.onNodeWithText("Add the button to your keyboard").assertIsDisplayed()
         tap("Not now")
         compose.onNodeWithText("Connect Gemini").assertIsDisplayed()

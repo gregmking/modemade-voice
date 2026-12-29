@@ -73,7 +73,7 @@ class ScreensTest {
     @Test fun home() {
         val history = history()
         draw("home") { Home(settings, null, history) {} }
-        compose.onNodeWithText("Ready").assertIsDisplayed()
+        compose.onNodeWithText(app.getString(R.string.ready)).assertIsDisplayed()
         compose.onNodeWithText("I’m running ten minutes late. Can you order for me?").assertIsDisplayed()
         compose.onNodeWithText("Word for word").performClick()
         compose.waitForIdle()
@@ -187,6 +187,20 @@ class ScreensTest {
 
     @Test fun welcome() = draw("setup0") { Welcome {} }
     @Test fun microphone() = draw("setup1") { AllowMicrophone(true, {}) {} }
+    @Test fun `hears you`() {
+        compose.mainClock.autoAdvance = false
+        val ear = Ear(0.8f)
+        compose.setContent { ModemadeTheme(SelectedSkin) { HearYou({}, {}, ear) } }
+        repeat(60) {
+            ear.hear(0.02f + 0.05f * kotlin.math.abs(kotlin.math.sin(it * 0.7f)))
+            compose.mainClock.advanceTimeBy(110)
+        }
+        save("setup1-hear", compose.onRoot().captureToImage().asAndroidBitmap())
+        compose.onNodeWithContentDescription("It hears you").assertExists()
+        ear.lose(true)
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithText("There is no sound from the microphone.", substring = true).assertExists()
+    }
     @Test fun button() {
         draw("setup2") { AddButton(true, {}, {}) {} }
         compose.onNodeWithText("Your audio while you dictate.", substring = true).performScrollTo().assertIsDisplayed()
@@ -216,7 +230,7 @@ class ScreensTest {
     private fun drawWidget(name: String) {
         val density = app.resources.displayMetrics.density
         val sheet = Bitmap.createBitmap((340 * density).toInt(), (180 * density).toInt(), Bitmap.Config.ARGB_8888)
-        val canvas = android.graphics.Canvas(sheet).apply { drawColor(app.getColor(R.color.window)) }
+        val canvas = android.graphics.Canvas(sheet).apply { drawColor(app.pageColor()) }
         for ((row, busy) in listOf(false, true).withIndex()) {
             for ((column, width) in listOf(70, 180).withIndex()) {
                 val view = DictateWidget.view(app, if (width == 70) 64f else 136f, busy).apply(app, FrameLayout(app))

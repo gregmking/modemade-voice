@@ -15,14 +15,14 @@ import kotlin.math.ceil
 internal class LiveText(context: Context, style: CapsuleStyle) : View(context) {
     private val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
         typeface = context.resources.getFont(style.font)
-        fontVariationSettings = "'wght' 400"
-        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics)
+        fontVariationSettings = "'wght' ${style.liveWeight}"
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, style.liveSize, resources.displayMetrics)
     }
     private var layout: StaticLayout? = null
     private var room = 0
 
     /** Of one line, in pixels. */
-    val line = ceil(paint.textSize * 1.45f).toInt()
+    val line = ceil(paint.textSize * 1.38f).toInt()
     var text = ""
         private set
     val lines get() = layout?.lineCount ?: 0

@@ -49,3 +49,7 @@ class LookTest {
         for ((name, read) in skinLicenses) assertTrue(name, read(context).length > 500)
     }
 }
+
+/** The page's color comes with the skin, whose resources a test can only find by name. */
+@android.annotation.SuppressLint("DiscouragedApi")
+internal fun android.content.Context.pageColor(): Int = getColor(resources.getIdentifier("modemade_page", "color", packageName))
