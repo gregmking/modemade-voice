@@ -452,8 +452,17 @@ class DictationService : AccessibilityService() {
                 problem(if (current.interrupted) Trouble.NoStart else Trouble.Silence)
                 return@launch
             }
-            transcribe(current, live = true)
+            if (!endQuiet(current)) transcribe(current, live = true)
         }
+    }
+
+    /** Without a voice, Gemini would make something up. This ends the same way as only words like "um". */
+    private suspend fun endQuiet(current: RecordingSession): Boolean {
+        if (withContext(Dispatchers.Default) { current.mayHaveSpeech() }) return false
+        timing("quiet")
+        // Nothing was sent, so what kept others from being sent still does.
+        deliver(current, "", settings.trouble?.takeIf { it.sending })
+        return true
     }
 
     private fun retry() {
@@ -493,7 +502,8 @@ class DictationService : AccessibilityService() {
         deliver(current, text)
     }
 
-    internal suspend fun deliver(current: RecordingSession, transcript: String) {
+    /** With the [trouble] that is left after it. */
+    internal suspend fun deliver(current: RecordingSession, transcript: String, trouble: Trouble? = null) {
         timing("transcript")
         val start = current.start.await()
         val stop = current.stop?.await() ?: start
@@ -501,7 +511,7 @@ class DictationService : AccessibilityService() {
         val place = target.place
         val secret = current.secret()
         val text = place.constrain(transcript)
-        settings.trouble = if (current.interrupted) Trouble.Interrupted else null
+        settings.trouble = if (current.interrupted) Trouble.Interrupted else trouble
         if (current.savable() && transcript.isNotBlank()) recovery.record(current.at, text, current.saved)
         current.typing = true
         val now = if (text.isEmpty()) Spot.None else delivery.here()
@@ -590,7 +600,7 @@ class DictationService : AccessibilityService() {
         work = scope.launch {
             current.drain()
             timing("drained")
-            transcribe(current)
+            if (!endQuiet(current)) transcribe(current)
         }
     }
 

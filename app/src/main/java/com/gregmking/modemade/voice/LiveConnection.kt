@@ -18,7 +18,7 @@ internal class LiveConnection(
     scope: CoroutineScope,
     settings: Settings,
     endpoint: String,
-    recording: Recording,
+    private val recording: Recording,
     /** Before trying again, in milliseconds. It doubles each time. */
     firstPause: Long = 500,
     heard: ((String) -> Unit)? = null,
@@ -26,11 +26,15 @@ internal class LiveConnection(
 ) {
     @Volatile private var stream: GeminiTranscriber? = null
     @Volatile private var dropped = false
+    @Volatile private var recognizedBefore = false
     private val stopping = CompletableDeferred<Unit>()
     private var closed = false
 
     /** Whether the recording is only on this phone for now. */
     val offline get() = dropped && stream?.connected != true
+
+    /** Whether Gemini has reported any words, also over a connection that was replaced since. */
+    val recognized get() = recognizedBefore || stream?.guessed?.isNotEmpty() == true
 
     private val connection = scope.async(Dispatchers.IO) {
         val key = settings.geminiKey
@@ -51,6 +55,7 @@ internal class LiveConnection(
             }
             if (stopping.isCompleted) return@async next
             dropped = true
+            if (next.guessed.isNotEmpty()) recognizedBefore = true
             next.close()
             if (!passing(next.failure) || next.sentAudio && ++resent > MOST_RESENT) return@async next
             timing("reconnect")
@@ -67,7 +72,8 @@ internal class LiveConnection(
 
     suspend fun finish(): String {
         stopping.complete(Unit)
-        return connection.await().finish()
+        val last = connection.await()
+        return last.checked(recording) { finish() }
     }
 
     @Synchronized

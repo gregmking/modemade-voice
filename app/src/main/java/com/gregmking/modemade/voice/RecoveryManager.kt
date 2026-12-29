@@ -67,8 +67,8 @@ internal class RecoveryManager(
 
     /** Sends all of [recording] again, unless its [file] is deleted meanwhile. */
     suspend fun replay(recording: Recording, file: File? = null) = withContext(Dispatchers.IO) {
-        GeminiTranscriber(settings.geminiKey, endpoint, options = settings.speechOptions()).replay(recording) {
-            file == null || file in history.unsent.value
+        GeminiTranscriber(settings.geminiKey, endpoint, options = settings.speechOptions()).checked(recording) {
+            replay(recording) { file == null || file in history.unsent.value }
         }
     }
 

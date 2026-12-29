@@ -55,7 +55,7 @@ class TakeTest {
                 override fun readInByteArray(audio: ByteArray, offset: Int, size: Int, blocking: Boolean): Int {
                     Thread.sleep(20) // The real one takes its time too.
                     if (broken) return android.media.AudioRecord.ERROR_DEAD_OBJECT
-                    audio.fill(40, offset, offset + size)
+                    for (i in 0 until size) audio[offset + i] = if (i / 40 % 2 == 0) 40 else -40
                     return size
                 }
             }
@@ -245,6 +245,87 @@ class TakeTest {
 
     /** Long enough for the capsule to come to rest. */
     private fun pass() = repeat(60) { pill.step(20) }
+
+    /** A little noise, as in any quiet room. */
+    private fun sayNothing() {
+        ShadowAudioRecord.setSourceProvider {
+            object : ShadowAudioRecord.AudioRecordSource {
+                override fun readInByteArray(audio: ByteArray, offset: Int, size: Int, blocking: Boolean): Int {
+                    Thread.sleep(20)
+                    for (i in 0 until size) audio[offset + i] = if (i % 2 == 0) (if (i / 40 % 2 == 0) 9 else -9) else if (i / 40 % 2 == 0) 0 else -1
+                    return size
+                }
+            }
+        }
+    }
+
+    @Test fun `saying nothing types, copies and keeps nothing, and the pill closes`() {
+        sayNothing()
+        listen()
+        until { take!!.recording.seconds >= 2 }
+        press()
+        await("Idle") // Although Gemini never answers here.
+        assertNull(take)
+        assertNull(clipboard.primaryClip)
+        assertNull(Settings(service).trouble)
+        until { !pill.visible }
+        assertEquals(false, pill.visible)
+        assertTrue(waiting().isEmpty())
+        assertTrue(History.of(service).said.value.isEmpty())
+    }
+
+    @Test fun `saying nothing isn't kept for later without a connection, or after undo`() {
+        google.refusing = true
+        sayNothing()
+        listen()
+        press()
+        await("Idle")
+        assertTrue(waiting().isEmpty())
+        listen()
+        until { take!!.recording.seconds >= 2 }
+        dismiss()
+        tap(R.string.undo)
+        await("Idle")
+        assertNull(take)
+        assertTrue(waiting().isEmpty())
+    }
+
+    @Test fun `saying nothing leaves the reason why others weren't sent`() {
+        val settings = Settings(service)
+        sayNothing()
+        for ((before, after) in listOf(Trouble.Key to Trouble.Key, Trouble.Silence to null)) {
+            settings.trouble = before
+            listen()
+            press()
+            await("Idle")
+            assertEquals(after, settings.trouble)
+        }
+    }
+
+    /** As soft as the room, but Gemini made out some words. */
+    private fun whisper() {
+        sayNothing()
+        listen()
+        val live = take!!.live
+        until { ReflectionHelpers.getField<GeminiTranscriber?>(live, "stream") != null }
+        val stream = ReflectionHelpers.getField<GeminiTranscriber>(live, "stream")
+        ReflectionHelpers.getField<MutableSet<String>>(stream, "guesses") += "hello"
+    }
+
+    @Test fun `what Gemini recognized is never too soft`() {
+        whisper()
+        press()
+        google.refusing = true
+        await("Failed")
+        assertEquals("kept for another try", 1, waiting().size)
+    }
+
+    @Test fun `switching the service off keeps soft words`() {
+        whisper()
+        disconnect()
+        until { waiting().isNotEmpty() }
+        assertEquals(1, waiting().size)
+    }
 
     @Test fun `what couldn't be sent is tried again by a tap`() {
         google.refusing = true

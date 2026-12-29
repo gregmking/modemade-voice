@@ -211,6 +211,9 @@ internal class RecordingSession(
         recording.freeze()
     }
 
+    /** Whether there may be words in it. What Gemini recognized counts, however soft it was. Once it has drained, on any thread. */
+    fun mayHaveSpeech() = live.recognized || SpeechCheck.mayHaveVoice(recording)
+
     /** Stops recording and sending, but what there is can still be used. */
     fun rest() {
         discardDraft()
@@ -242,7 +245,7 @@ internal class RecordingSession(
         cleanup.launch {
             recorder.finish()
             recording.freeze()
-            if (canKeep() && loudest > 0f && !recovery.history.rescue(recording, at)) return@launch
+            if (canKeep() && mayHaveSpeech() && !recovery.history.rescue(recording, at)) return@launch
             checkpoint?.retire()
             checkpoint?.discard()
             then()
