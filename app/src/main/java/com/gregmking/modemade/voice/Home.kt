@@ -31,7 +31,7 @@ internal enum class Hitch(val title: Int, val about: Int, val fix: Int, val goTo
 }
 
 @Composable
-internal fun Home(settings: Settings, hitch: Hitch?, history: History?, go: (Screen) -> Unit) = Page(stringResource(R.string.short_name), titleStyle = homeTitle) {
+internal fun Home(settings: Settings, hitch: Hitch?, history: History?, go: (Screen) -> Unit) = Page(stringResource(R.string.short_name)) {
     val context = LocalContext.current
     val said = history?.said?.collectAsState()?.value.orEmpty()
     val unsent = history?.unsent?.collectAsState()?.value.orEmpty()

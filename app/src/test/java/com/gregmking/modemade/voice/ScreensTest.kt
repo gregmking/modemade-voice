@@ -203,7 +203,7 @@ class ScreensTest {
             compose.mainClock.advanceTimeBy(110)
         }
         save("setup1-hear", compose.onRoot().captureToImage().asAndroidBitmap())
-        compose.onNodeWithContentDescription("It hears you").assertExists()
+        compose.onNodeWithContentDescription(app.getString(R.string.hear_voice)).assertExists()
         ear.lose(true)
         compose.mainClock.advanceTimeBy(500)
         compose.onNodeWithText("There’s no sound from the microphone.", substring = true).assertExists()

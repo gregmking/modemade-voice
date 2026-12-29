@@ -55,8 +55,6 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
 
-internal val homeTitle: TextStyle @Composable @ReadOnlyComposable get() = Modemade.tokens.typography.hero
-
 /** Of the pages that say one thing. */
 internal val largeTitle: TextStyle @Composable @ReadOnlyComposable
     get() = Modemade.tokens.typography.hero.copy(fontSize = 46.sp, lineHeight = 50.sp, letterSpacing = (-1.2).sp)

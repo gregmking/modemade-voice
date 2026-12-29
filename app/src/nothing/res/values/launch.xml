@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="icon_background">#111111</color>
+    <color name="icon_background">#FFFFFF</color>
     <!-- How long the launch mark takes to light up, with a moment to see it whole. -->
     <integer name="launch_mark_millis">420</integer>
 </resources>

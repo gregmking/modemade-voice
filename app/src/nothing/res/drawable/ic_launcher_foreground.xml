@@ -1,34 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Sound in columns of dots, a red one where it is heard, and the text cursor it turns into. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:strokeColor="#29FFFFFF"
-        android:strokeWidth="1.2"
-        android:pathData="M54,20a34,34 0,1 0,0.01 0z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="radial"
-                android:centerX="44"
-                android:centerY="38"
-                android:gradientRadius="48">
-                <item android:offset="0" android:color="#FF2D2D2D" />
-                <item android:offset="1" android:color="#FF141414" />
-            </gradient>
-        </aapt:attr>
-    </path>
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M32.3,54a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0z M40.3,46a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0z M40.3,54a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0z M40.3,62a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0z M48.3,38a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0z M48.3,46a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0z M48.3,54a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0z M48.3,62a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0z M48.3,70a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0z" />
     <path
-        android:fillColor="#FFFFFF"
-        android:fillAlpha="0.52"
-        android:pathData="M33,45.4a2.6,2.6 0,1 0,0.01 0z M33,57.4a2.6,2.6 0,1 0,0.01 0z M41.5,39.4a2.6,2.6 0,1 0,0.01 0z M41.5,63.4a2.6,2.6 0,1 0,0.01 0z M71.3,25.8a2.2,2.2 0,1 0,0.01 0z M71.3,77.8a2.2,2.2 0,1 0,0.01 0z" />
+        android:fillColor="#FFD71921"
+        android:fillType="evenOdd"
+        android:pathData="M56.5,54a4,4 0,1 1,8 0a4,4 0,1 1,-8 0z" />
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M33,51.4a2.6,2.6 0,1 0,0.01 0z M41.5,45.4a2.6,2.6 0,1 0,0.01 0z M41.5,51.4a2.6,2.6 0,1 0,0.01 0z M41.5,57.4a2.6,2.6 0,1 0,0.01 0z M50,45.4a2.6,2.6 0,1 0,0.01 0z M50,51.4a2.6,2.6 0,1 0,0.01 0z M50,57.4a2.6,2.6 0,1 0,0.01 0z M71.3,34a2.8,2.8 0,0 1,2.8 2.8v34.4a2.8,2.8 0,0 1,-5.6 0v-34.4A2.8,2.8 0,0 1,71.3 34z" />
-    <path
-        android:fillColor="#E3262E"
-        android:pathData="M58.5,49.6a4.4,4.4 0,1 0,0.01 0z" />
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M71.5,34.8a2.8,2.8 0,0 1,2.8 2.8v32.8a2.8,2.8 0,0 1,-5.6 0v-32.8A2.8,2.8 0,0 1,71.5 34.8z" />
 </vector>
