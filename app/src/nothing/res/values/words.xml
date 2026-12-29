@@ -14,7 +14,7 @@
     <string name="hear_quiet">No sound detected</string>
     <string name="audio_detail">Tap the button on your keyboard, wait for the vibration, then talk. Tap again to finish. Recording continues if the keyboard closes, for as long as the capsule is on screen.</string>
     <string name="style_smart_info">Removes filler words and formats lists. Might also follow what you say as an instruction.</string>
-    <string name="style_exact_info">Types exactly what you say, including filler words</string>
+    <string name="style_exact_info">Types what you say, without formatting</string>
     <string name="live_words_info">Show words on the capsule as you talk. The final text can differ. Always off in private fields.</string>
     <string name="sharing_title">Shared with Google</string>
     <string name="private_title">Kept private</string>

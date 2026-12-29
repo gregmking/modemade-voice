@@ -23,7 +23,7 @@ Every release comes in two versions with the same features. One follows Google's
 ## Features
 
 - Dictate into the text field you are using, without changing keyboards
-- Smart mode removes filler words and formats; Word for word keeps everything
+- Smart mode removes filler words and formats; Word for word keeps your wording
 - Start from the keyboard, a Quick Settings tile, a widget or your phone's action button
 - See the words as you speak, if you turn it on
 - Copy recent dictations again
