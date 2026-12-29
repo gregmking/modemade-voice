@@ -1,11 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What this look says in its own way. -->
 <resources>
-    <string name="hear_title">Say something</string>
-    <string name="hear_about">When the wave moves with your voice, you’re ready to go.</string>
-    <string name="hear_done">It hears me</string>
-    <string name="ready">Ready when you are</string>
+    <string name="hear_title">Test your microphone</string>
+    <string name="hear_about">Say something. The wave should move as you speak.</string>
+    <string name="hear_done">Continue</string>
+    <string name="ready">Ready</string>
     <!-- %1$s is a picture of the button. -->
-    <string name="home_help">Tap %1$s on your keyboard and talk.</string>
-    <string name="try_here">Try it here</string>
+    <string name="home_help">Tap %1$s on your keyboard to talk</string>
+    <string name="try_here">Try it</string>
+    <string name="home_dictation">Last dictation</string>
+    <string name="home_setup">Setup</string>
+    <string name="welcome_text">Voice types what you say, using the keyboard you already have</string>
+    <string name="audio_title">Allow microphone access</string>
+    <string name="audio_detail">Voice listens only while the recording capsule is on screen. Tap the button on your keyboard to start, and tap it again to stop.</string>
+    <string name="hear_voice">Voice detected</string>
+    <string name="recent_empty_info">Text you dictate appears here so you can copy it again</string>
+    <string name="sharing_title">What’s sent to Google</string>
+    <string name="key_let_go">Button found.\nLet go to continue.</string>
+    <string name="key_silent">Nothing happens when I press the button</string>
+    <string name="key_double">Does the button also do something else?</string>
+    <string name="service_off_info">Turn on the button in Android settings to dictate</string>
+    <string name="audio_blocked">Voice needs access to the microphone</string>
+    <string name="ways_help">Any of these can start or finish dictation</string>
+    <string name="try_help">Tap the button on your keyboard and talk. Tap it again to finish.</string>
+    <string name="recording_local">Offline. Still recording.</string>
+    <string name="options_about">Mode, vocabulary and API key</string>
+    <string name="style_smart_short">Removes filler words and formats</string>
 </resources>

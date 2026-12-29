@@ -7,8 +7,9 @@
     <color name="on_key_recording">@android:color/system_on_primary_dark</color>
     <color name="capsule">@android:color/system_primary_container_dark</color>
     <color name="on_capsule">@android:color/system_on_primary_container_dark</color>
-    <color name="capsule_action">@android:color/system_primary_dark</color>
-    <color name="on_capsule_action">@android:color/system_on_primary_dark</color>
+    <!-- Some wallpapers make the main color and its container nearly alike at night, so what is pressed takes the color of the text. -->
+    <color name="capsule_action">@android:color/system_on_primary_container_dark</color>
+    <color name="on_capsule_action">@android:color/system_primary_container_dark</color>
     <color name="problem">@android:color/system_error_container_dark</color>
     <color name="on_problem">@android:color/system_on_error_container_dark</color>
     <color name="problem_action">@android:color/system_error_dark</color>

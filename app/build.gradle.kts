@@ -15,7 +15,7 @@ android {
         applicationId = "com.gregmking.modemade.voice"
         // Non-focusable SurfaceControlViewHost.LayoutParams.
         minSdk = 37
-        versionName = "0.1.0-dev"
+        versionName = "0.1.0"
         versionCode = 1
     }
 

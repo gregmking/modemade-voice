@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The icon springing open, its bars a moment behind. -->
+<!-- The tall bars springing up, the short ones a moment behind. -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
     <aapt:attr name="android:drawable">
@@ -9,33 +9,27 @@
             android:viewportWidth="108"
             android:viewportHeight="108">
             <!-- Android shows a circle 72 across. This leaves room to spring past the final size. -->
-            <group android:pivotX="54" android:pivotY="54" android:scaleX="0.84" android:scaleY="0.84">
-                <group android:name="pill" android:pivotX="54" android:pivotY="54" android:scaleX="0.45" android:scaleY="0.45">
-                    <path android:pathData="M24,48 C24,33.6 35.6,22 50,22 L58,22 C72.4,22 84,33.6 84,48 L84,56 C84,70.4 72.4,82 58,82 L32,82 C27.6,82 24,78.4 24,74 Z">
+            <group android:pivotX="54" android:pivotY="54" android:scaleX="0.9" android:scaleY="0.9">
+                <group android:name="first" android:pivotX="54" android:pivotY="54" android:scaleX="0.45" android:scaleY="0.45">
+                    <path android:pathData="M41,34a6,6 0,0 1,12 0v40a6,6 0,0 1,-12 0z">
                         <aapt:attr name="android:fillColor">
-                            <gradient
-                                android:type="linear"
-                                android:startX="22"
-                                android:startY="22"
-                                android:endX="86"
-                                android:endY="82">
-                                <item android:offset="0" android:color="#FF6C9BFF" />
-                                <item android:offset="0.55" android:color="#FF3367D6" />
-                                <item android:offset="1" android:color="#FF1E40AF" />
+                            <gradient android:type="linear" android:startX="54" android:startY="28" android:endX="54" android:endY="80">
+                                <item android:offset="0" android:color="#B9A8FF" />
+                                <item android:offset="0.45" android:color="#4A86FF" />
+                                <item android:offset="1" android:color="#2F6BFF" />
                             </gradient>
                         </aapt:attr>
                     </path>
+                    <path android:fillColor="#2A56E8" android:pathData="M55,42a6,6 0,0 1,12 0v24a6,6 0,0 1,-12 0z" />
                 </group>
-                <group android:name="bars" android:pivotX="54" android:pivotY="53" android:scaleY="0">
-                    <path android:fillColor="#FFFFFF" android:fillAlpha="0.74" android:pathData="M38.1,45a3.6,3.6 0,0 1,3.6 3.6v8.8a3.6,3.6 0,0 1,-7.2 0v-8.8A3.6,3.6 0,0 1,38.1 45z" />
-                    <path android:fillColor="#FFFFFF" android:fillAlpha="0.94" android:pathData="M48.8,36.5a3.6,3.6 0,0 1,3.6 3.6v25.8a3.6,3.6 0,0 1,-7.2 0v-25.8A3.6,3.6 0,0 1,48.8 36.5z" />
-                    <path android:fillColor="#FFFFFF" android:fillAlpha="0.84" android:pathData="M59.5,42a3.6,3.6 0,0 1,3.6 3.6v14.8a3.6,3.6 0,0 1,-7.2 0v-14.8A3.6,3.6 0,0 1,59.5 42z" />
-                    <path android:fillColor="#FFFFFF" android:pathData="M69.9,33a3.1,3.1 0,0 1,3.1 3.1v33.8a3.1,3.1 0,0 1,-6.2 0v-33.8A3.1,3.1 0,0 1,69.9 33z" />
+                <group android:name="second" android:pivotX="54" android:pivotY="54" android:scaleX="0" android:scaleY="0">
+                    <path android:fillColor="#2A56E8" android:pathData="M27,50a6,6 0,0 1,12 0v8a6,6 0,0 1,-12 0z" />
+                    <path android:fillColor="#8FD0FF" android:pathData="M69,52a6,6 0,0 1,12 0v4a6,6 0,0 1,-12 0z" />
                 </group>
             </group>
         </vector>
     </aapt:attr>
-    <target android:name="pill">
+    <target android:name="first">
         <aapt:attr name="android:animation">
             <set>
                 <objectAnimator android:propertyName="scaleX" android:valueFrom="0.45" android:valueTo="1" android:valueType="floatType" android:duration="290" android:interpolator="@android:interpolator/overshoot" />
@@ -43,9 +37,12 @@
             </set>
         </aapt:attr>
     </target>
-    <target android:name="bars">
+    <target android:name="second">
         <aapt:attr name="android:animation">
-            <objectAnimator android:propertyName="scaleY" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:startOffset="110" android:duration="250" android:interpolator="@android:interpolator/overshoot" />
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:startOffset="100" android:duration="260" android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:startOffset="100" android:duration="260" android:interpolator="@android:interpolator/overshoot" />
+            </set>
         </aapt:attr>
     </target>
 </animated-vector>

@@ -2,7 +2,9 @@ package com.gregmking.modemade.voice
 
 import com.gregmking.modemade.design.api.LocalUiMessages
 import com.gregmking.modemade.design.api.AppIconButton
+import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.UiSymbol
+import com.gregmking.modemade.design.api.decisions
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.InlineTextContent
@@ -31,7 +33,7 @@ internal enum class Hitch(val title: Int, val about: Int, val fix: Int, val goTo
 }
 
 @Composable
-internal fun Home(settings: Settings, hitch: Hitch?, history: History?, go: (Screen) -> Unit) = Page(stringResource(R.string.short_name)) {
+internal fun Home(settings: Settings, hitch: Hitch?, history: History?, go: (Screen) -> Unit) = Page(stringResource(R.string.short_name), aside = if (Modemade.decisions.titleInBar) ({ OptionsButton { go(Screen.Options) } }) else null) {
     val context = LocalContext.current
     val said = history?.said?.collectAsState()?.value.orEmpty()
     val unsent = history?.unsent?.collectAsState()?.value.orEmpty()
@@ -62,6 +64,10 @@ internal fun Home(settings: Settings, hitch: Hitch?, history: History?, go: (Scr
         Entry(UiSymbol.Shield, stringResource(R.string.diagnostics), stringResource(if (works) R.string.diagnostics_fine else R.string.diagnostics_help), works = works) { go(Screen.Diagnostics) },
     ))
 }
+
+/** Where a skin has its settings beside the page's name, not in the list. */
+@Composable
+private fun OptionsButton(open: () -> Unit) = AppIconButton(UiSymbol.Settings, stringResource(R.string.options), open)
 
 /** A page that Home leads to. A skin shows as much [about] it as it likes, but always a [note]: something waits there. */
 internal class Entry(
