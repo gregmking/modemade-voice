@@ -1,4 +1,11 @@
-<!-- The cursor and ripple: speech becoming text. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M5,4h6M5,20h6M8,4v16M13.5,9a4.6,4.6 0,0 1,0 6M17,6a9,9 0,0 1,0 12" />
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Acoustic dot-columns and precision capture caret: matches the redesigned Nothing OS 5 Voice mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5.5,10.6a1.4,1.4 0,1 0,0.01 0z M9.5,7.6a1.4,1.4 0,1 0,0.01 0z M9.5,10.6a1.4,1.4 0,1 0,0.01 0z M9.5,13.6a1.4,1.4 0,1 0,0.01 0z M13.5,10.2a1.8,1.8 0,1 0,0.01 0z M18.2,6a1,1 0,0 1,1 1v10a1,1 0,0 1,-2 0v-10A1,1 0,0 1,18.2 6z" />
 </vector>

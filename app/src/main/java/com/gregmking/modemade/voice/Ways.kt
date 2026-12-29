@@ -8,13 +8,8 @@ import android.appwidget.AppWidgetManager
 import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -140,13 +135,10 @@ private fun FindKey(settings: Settings, go: (Screen) -> Unit) {
     }
     val colors = Modemade.tokens.colors
     Column(
-        Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(Modemade.tokens.shapes.groupOuter)).padding(horizontal = 24.dp, vertical = 40.dp),
-        Arrangement.spacedBy(24.dp), Alignment.CenterHorizontally,
+        Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(Modemade.tokens.shapes.groupOuter)).padding(horizontal = 24.dp, vertical = 32.dp),
+        Arrangement.spacedBy(20.dp), Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(96.dp, 150.dp)) {
-            Box(Modifier.offset(14.dp, 3.dp).size(76.dp, 144.dp).background(colors.raised, RoundedCornerShape(16.dp)).border(3.dp, colors.onSurface, RoundedCornerShape(16.dp)))
-            Box(Modifier.offset(4.dp, 46.dp).size(8.dp, 34.dp).background(colors.accent, CircleShape))
-        }
+        SkinHardwareKeyPicture(heard != null)
         AppText(stringResource(if (heard == null) R.string.key_ask else R.string.key_let_go), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, TextRole.Title)
     }
     Words(stringResource(R.string.key_rest))

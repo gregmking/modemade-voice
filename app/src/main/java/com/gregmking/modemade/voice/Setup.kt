@@ -11,19 +11,12 @@ import android.Manifest
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.Composable
@@ -34,27 +27,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.AppActionPair
 import com.gregmking.modemade.design.api.AppButton
-import com.gregmking.modemade.design.api.AppSymbol
 import com.gregmking.modemade.design.api.AppText
 import com.gregmking.modemade.design.api.ButtonKind
 import com.gregmking.modemade.design.api.LabeledAction
-import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.TextTone
-import com.gregmking.modemade.design.api.UiSymbol
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -120,31 +105,9 @@ internal fun AddButton(settingUp: Boolean, back: () -> Unit, blocked: () -> Unit
     }
 }
 
-/** The end of a keyboard, with the button where it will be. */
+/** The end of a keyboard, with the button where it will be; each skin draws its own schematic. */
 @Composable
-private fun KeyboardPicture() {
-    val colors = Modemade.tokens.colors
-    // Keys are lighter than what is between them, also in the dark.
-    val (board, cap) = if (colors.page.luminance() > 0.5f) colors.raised to colors.surface else colors.surface to colors.raised
-    @Composable fun RowScope.Key(width: Float, color: Color = cap) = Box(Modifier.weight(width).height(34.dp).background(color, RoundedCornerShape(9.dp)))
-    Column(
-        Modifier.fillMaxWidth().background(board, Modemade.tokens.shapes.surface).padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 8.dp).clearAndSetSemantics {},
-        Arrangement.spacedBy(7.dp),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { repeat(9) { Key(1f) } }
-        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            Key(1.6f, colors.outline.copy(alpha = 0.4f))
-            Key(6f)
-            Key(1.6f, colors.outline.copy(alpha = 0.4f))
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Box(Modifier.size(52.dp, 40.dp), Alignment.Center) { AppSymbol(UiSymbol.Down) }
-            Box(Modifier.size(52.dp, 40.dp).background(colorResource(R.color.key_ready), RoundedCornerShape(20.dp)), Alignment.Center) {
-                Glyph(R.drawable.ic_mark, color = colorResource(R.color.on_key_ready))
-            }
-        }
-    }
-}
+private fun KeyboardPicture() = SkinKeyboardPicture()
 
 @Composable
 internal fun Blocked(settingUp: Boolean, back: () -> Unit) {

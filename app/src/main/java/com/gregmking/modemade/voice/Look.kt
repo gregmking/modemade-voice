@@ -22,6 +22,7 @@ import com.gregmking.modemade.design.api.AppListRow
 import com.gregmking.modemade.design.api.AppOptionRow
 import com.gregmking.modemade.design.api.AppPage
 import com.gregmking.modemade.design.api.AppSection
+import com.gregmking.modemade.design.api.AppSettingIcon
 import com.gregmking.modemade.design.api.AppSteps
 import com.gregmking.modemade.design.api.AppSymbol
 import com.gregmking.modemade.design.api.AppText
@@ -29,8 +30,10 @@ import com.gregmking.modemade.design.api.AppToggle
 import com.gregmking.modemade.design.api.ButtonKind
 import com.gregmking.modemade.design.api.GroupPosition
 import com.gregmking.modemade.design.api.Modemade
+import com.gregmking.modemade.design.api.SettingTone
 import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.TextTone
+import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.UiSymbol
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -76,14 +79,14 @@ internal fun QuietButton(label: Int, inRow: Boolean = false, enabled: Boolean = 
 
 /** Leads to another page. */
 @Composable
-internal fun Link(position: GroupPosition, icon: UiSymbol, name: String, about: String?, onClick: () -> Unit) = AppListRow(
-    name, subtitle = about, leading = { AppSymbol(icon, tint = Modemade.tokens.colors.leading) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
+internal fun Link(position: GroupPosition, icon: UiSymbol, name: String, about: String?, onClick: () -> Unit, tone: SettingTone = SettingTone.Accent) = AppListRow(
+    name, subtitle = about, leading = { AppSettingIcon(icon, tone) }, trailing = { AppSymbol(UiSymbol.ChevronRight) },
     onClick = onClick, groupPosition = position,
 )
 
 @Composable
-internal fun Switch(position: GroupPosition, name: Int, about: Int?, on: Boolean, onChange: (Boolean) -> Unit) =
-    AppToggle(stringResource(name), on, onChange, detail = about?.let { stringResource(it) }, groupPosition = position)
+internal fun Switch(position: GroupPosition, name: Int, about: Int?, on: Boolean, leading: UiSlot? = null, onChange: (Boolean) -> Unit) =
+    AppToggle(stringResource(name), on, onChange, detail = about?.let { stringResource(it) }, groupPosition = position, leading = leading)
 
 /** One of several, of which one is chosen. */
 @Composable

@@ -1,4 +1,12 @@
-<!-- The cursor and ripple: speech becoming text. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M5,4h6M5,20h6M8,4v16M13.5,9a4.6,4.6 0,0 1,0 6M17,6a9,9 0,0 1,0 12" />
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Voice waveform bars stepping into a crisp text caret: matches the redesigned Pixel Voice mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.78" android:pathData="M5.25,9.5a1.25,1.25 0,0 1,1.25 1.25v2.5a1.25,1.25 0,0 1,-2.5 0v-2.5A1.25,1.25 0,0 1,5.25 9.5z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M9.45,6.5a1.25,1.25 0,0 1,1.25 1.25v8.5a1.25,1.25 0,0 1,-2.5 0v-8.5A1.25,1.25 0,0 1,9.45 6.5z" />
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.88" android:pathData="M13.65,8.5a1.25,1.25 0,0 1,1.25 1.25v4.5a1.25,1.25 0,0 1,-2.5 0v-4.5A1.25,1.25 0,0 1,13.65 8.5z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M18.2,5a1.2,1.2 0,0 1,1.2 1.2v11.6a1.2,1.2 0,0 1,-2.4 0v-11.6A1.2,1.2 0,0 1,18.2 5z" />
 </vector>
