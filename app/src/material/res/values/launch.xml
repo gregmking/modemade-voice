@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="icon_background">#DCE4FF</color>
-    <!-- How long the launch mark takes to draw. -->
-    <integer name="launch_mark_millis">700</integer>
+    <color name="icon_background">#FFFFFF</color>
+    <!-- How long the launch mark takes to bloom. -->
+    <integer name="launch_mark_millis">360</integer>
 </resources>
