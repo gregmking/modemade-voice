@@ -41,7 +41,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -83,7 +82,7 @@ internal fun AllowMicrophone(settingUp: Boolean, back: () -> Unit, next: () -> U
         if (it) next() else refused = activity?.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) == false
     }
     Page(stringResource(R.string.audio_title), back, if (settingUp) 1 else 0, foot = {
-        if (refused) Main(R.string.grant_settings, context::openAppInfo)
+        if (refused) Main(R.string.open_settings, context::openAppInfo)
         else Main(R.string.grant_audio) { ask.launch(Manifest.permission.RECORD_AUDIO) }
     }) {
         Words(stringResource(R.string.audio_detail))
@@ -176,7 +175,7 @@ internal fun ConnectGemini(settings: Settings, back: () -> Unit, next: () -> Uni
 /** The key is never shown again, and never goes into the activity's saved state. */
 @Composable
 internal fun GeminiKey(settings: Settings, verify: suspend (String) -> Unit = { GeminiTranscriber(it).verify() }, onReady: (Boolean) -> Unit = {}) {
-    val links = LocalUriHandler.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val field = remember { TextFieldState() }
     var stored by remember { mutableStateOf(settings.hasKey) }
@@ -230,7 +229,7 @@ internal fun GeminiKey(settings: Settings, verify: suspend (String) -> Unit = { 
         }
     }))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        QuietButton(R.string.gemini_get) { links.openUri("https://aistudio.google.com/apikey") }
+        QuietButton(R.string.gemini_get) { context.openWeb("https://aistudio.google.com/apikey") }
         if (stored) QuietButton(R.string.key_remove, enabled = !busy) {
             settings.geminiKey = ""
             stored = settings.hasKey

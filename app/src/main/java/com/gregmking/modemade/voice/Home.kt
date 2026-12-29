@@ -26,7 +26,7 @@ import java.io.File
 internal enum class Hitch(val title: Int, val about: Int, val fix: Int, val goTo: Screen) {
     Button(R.string.service_off, R.string.service_off_info, R.string.service_enable, Screen.Button),
     Disconnected(R.string.service_disconnected, R.string.service_disconnected_info, R.string.open_settings, Screen.Button),
-    Microphone(R.string.service_off, R.string.audio_blocked, R.string.allow_audio, Screen.Microphone),
+    Microphone(R.string.microphone_off, R.string.audio_blocked, R.string.allow_audio, Screen.Microphone),
     Key(R.string.no_key, R.string.no_key_info, R.string.add_key, Screen.Gemini),
 }
 
@@ -45,7 +45,12 @@ internal fun Home(settings: Settings, hitch: Hitch?, history: History?, go: (Scr
         stringResource(hitch?.title ?: if (trouble == null) R.string.ready else R.string.attention),
         (hitch?.about ?: trouble?.about)?.let { AnnotatedString(stringResource(it)) } ?: howTo(),
         live = hitch == null && trouble == null,
-        LabeledAction(stringResource(hitch?.fix ?: R.string.try_here), { go(hitch?.goTo ?: Screen.Try) }),
+        when {
+            hitch != null -> LabeledAction(stringResource(hitch.fix), { go(hitch.goTo) })
+            // Trying again with the same key can't work.
+            trouble == Trouble.Key -> LabeledAction(stringResource(R.string.api_key), { go(Screen.Gemini) })
+            else -> LabeledAction(stringResource(R.string.try_here), { go(Screen.Try) })
+        },
     )
     ModePick(listOf(stringResource(R.string.style_smart), stringResource(R.string.style_exact)), if (exact) 1 else 0) { settings.verbatim = it == 1 }
     val ways = listOfNotNull(stringResource(R.string.button_title), key?.name(context)).joinToString()
