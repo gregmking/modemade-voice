@@ -52,7 +52,7 @@ The button has its own filled background, since Android gives no reliable keyboa
 | Cancel | On the capsule, at its start | A button beside it |
 | Keyboard button while recording | Less round | Same shape, red |
 
-While it listens, the capsule is as wide as it will get, so nothing moves when the check or the first words come. The row is higher than a message by the same amount at both ends, so its middle stays put. After 0.9 seconds without a voice the meter is flat, and on Pixel `FinishButton` grows from its end over the free part of the meter until it says Done.
+While it listens, the capsule is as wide as it will get, so nothing moves when the check or the first words come. The row is higher than a message by the same amount at both ends, so its middle stays put. The microphone hears the phone vibrate, as it does when recording starts, so the meter leaves out what was recorded in the 0.4 seconds after that, and the first tenth of a second. It goes by the time of recording, as the levels can arrive late while the app is busy. With the action button held, the buzz waits until a voice could be seen. The recording itself is whole. After 0.9 seconds without a voice the meter is flat, and on Pixel `FinishButton` grows from its end over the free part of the meter until it says Done.
 
 In both skins the capsule is at the left, 40% down the screen, whether a keyboard is open or not. Just above the message box was tried on Pixel and dropped.
 

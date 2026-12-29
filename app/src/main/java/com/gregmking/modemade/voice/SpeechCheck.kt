@@ -1,6 +1,5 @@
 package com.gregmking.modemade.voice
 
-import kotlin.math.sqrt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -19,7 +18,7 @@ internal object SpeechCheck {
         // A second at a time, as a long recording is large.
         for (start in 0 until levels.size * FRAME step BYTES_PER_SECOND) {
             val pcm = recording.slice(start, minOf(start + BYTES_PER_SECOND, levels.size * FRAME))
-            for (at in pcm.indices step FRAME) levels[index++] = level(pcm, at)
+            for (at in pcm.indices step FRAME) levels[index++] = level(pcm, at, at + FRAME)
         }
         if (levels.isEmpty()) return 0
         // Rooms and microphones differ, so a voice is what stands out from the quietest part. What is loud always counts:
@@ -31,20 +30,6 @@ internal object SpeechCheck {
 
     /** Whether there is any use in asking for text. Even a short "yes" is well over this. */
     fun mayHaveVoice(recording: Recording) = voice(recording) >= LEAST_VOICE
-
-    /** Around its own average, as some microphones have a constant offset. */
-    private fun level(pcm: ByteArray, from: Int): Float {
-        var sum = 0.0
-        var squares = 0.0
-        for (i in from until from + FRAME step 2) {
-            val sample = ((pcm[i + 1].toInt() shl 8) or (pcm[i].toInt() and 0xff)).toDouble()
-            sum += sample
-            squares += sample * sample
-        }
-        val count = FRAME / 2
-        val mean = sum / count
-        return (sqrt((squares / count - mean * mean).coerceAtLeast(0.0)) / Short.MAX_VALUE).toFloat()
-    }
 
     /**
      * The [text] when it can have been said in [voice] milliseconds, or nothing. [heard] is the [trace] of what Gemini reported

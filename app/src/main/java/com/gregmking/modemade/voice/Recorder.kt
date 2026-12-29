@@ -92,13 +92,22 @@ class Recorder(
             thread.join(350)
         }
     }
+}
 
-    private fun level(pcm: ByteArray): Float {
-        var sum = 0.0
-        for (i in 0 until pcm.size - 1 step 2) {
-            val sample = (pcm[i + 1].toInt() shl 8) or (pcm[i].toInt() and 0xff)
-            sum += sample.toDouble() * sample
-        }
-        return (sqrt(sum / (pcm.size / 2)) / Short.MAX_VALUE).toFloat()
+/**
+ * How loud a part of [pcm] is, from 0 to 1. Around its own average: some microphones have a constant offset, above all while
+ * they start, and that is no sound.
+ */
+internal fun level(pcm: ByteArray, from: Int = 0, until: Int = pcm.size): Float {
+    var sum = 0.0
+    var squares = 0.0
+    val count = (until - from) / 2
+    if (count == 0) return 0f
+    for (i in from until from + count * 2 step 2) {
+        val sample = ((pcm[i + 1].toInt() shl 8) or (pcm[i].toInt() and 0xff)).toDouble()
+        sum += sample
+        squares += sample * sample
     }
+    val mean = sum / count
+    return (sqrt((squares / count - mean * mean).coerceAtLeast(0.0)) / Short.MAX_VALUE).toFloat()
 }

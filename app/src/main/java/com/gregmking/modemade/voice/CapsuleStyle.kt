@@ -98,9 +98,12 @@ internal abstract class Meter(context: Context) : View(context) {
 
     fun work() = enter(Stage.Working)
 
-    /** Call for every tenth of a second recorded. */
-    fun level(value: Float) {
-        val now = loudness.of(value)
+    /** The phone vibrates, which the microphone hears. That isn't shown. */
+    fun unsettle() = loudness.unsettle(SystemClock.uptimeMillis())
+
+    /** Call for every tenth of a second recorded, with the time when it was. */
+    fun level(value: Float, at: Long) {
+        val now = loudness.of(value, at)
         size += (now - size) * if (now > size) 0.7f else 0.4f
         if (now > 0.5f) spoken = true
         still = if (spoken && now < 0.2f) still + 1 else 0

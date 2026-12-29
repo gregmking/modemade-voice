@@ -43,6 +43,7 @@ version and keyboard next to anything that is off.
 - [ ] The pill comes and goes without a flicker, stays in one place when the keyboard opens or closes, and is clear of the
       camera and the navigation bar in landscape
 - [ ] The check finishes, the cross cancels, and neither is hit by accident while typing or scrolling
+- [ ] Start in a quiet room without a word, with the keyboard button and by holding the action button: the wave or dots stay flat, also while the phone buzzes
 - [ ] The wave or dots follow a quiet and a loud voice, and stand still with animations off. A second after the voice stops they are flat, and on Pixel the check grows until it says Done. A tap on either half of it finishes
 - [ ] The app beside, above and below the pill still takes taps, and the keyboard stays open
 - [ ] Nothing of the pill is on the lock screen, also when the phone is locked in the middle of a take
