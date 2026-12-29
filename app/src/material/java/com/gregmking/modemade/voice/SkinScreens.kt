@@ -35,10 +35,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.AppActionPair
 import com.gregmking.modemade.design.api.AppContentRow
 import com.gregmking.modemade.design.api.AppLevelMeter
@@ -50,14 +48,15 @@ import com.gregmking.modemade.design.api.GroupRow
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.UiSymbol
+import com.gregmking.modemade.design.material.MaterialWelcomeArt
+import com.gregmking.modemade.design.material.MaterialOnCard
 import com.gregmking.modemade.design.material.lobed
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
 
 /** Of the pages that say one thing. */
-internal val largeTitle: TextStyle @Composable @ReadOnlyComposable
-    get() = Modemade.tokens.typography.hero.copy(fontSize = 46.sp, lineHeight = 50.sp, letterSpacing = (-1.2).sp)
+internal val largeTitle: TextStyle @Composable @ReadOnlyComposable get() = Modemade.tokens.typography.hero
 
 /** The wave of the capsule, held still: as if someone were talking, or all of one height. */
 @Composable
@@ -78,20 +77,33 @@ private fun Wave(height: Dp, color: Color, length: Dp, stroke: Dp, reach: Dp, sp
 }
 
 /** As much of the screen as there is to spare. */
-private val panelHeight: Dp @Composable get() = (LocalConfiguration.current.screenHeightDp * 0.42f).coerceIn(150f, 360f).dp
+private val panelHeight: Dp @Composable get() = (LocalConfiguration.current.screenHeightDp * 0.3f).coerceIn(120f, 260f).dp
 
 @Composable
-private fun Panel(modifier: Modifier, content: @Composable () -> Unit) =
-    Box(modifier.fillMaxWidth().height(panelHeight).background(colorResource(R.color.capsule), RoundedCornerShape(56.dp)).padding(horizontal = 12.dp), Alignment.Center) { content() }
+internal fun SignalPicture() = MaterialWelcomeArt { Bars(96.dp) }
 
+/** The app's mark: bars of sound. */
 @Composable
-internal fun SignalPicture() = Panel(Modifier) { Wave(180.dp, colorResource(R.color.capsule_action), 58.dp, 16.dp, 64.dp, spoken = true) }
-
-/** Moves with the voice while [listening]. */
-@Composable
-internal fun SignalPanel(level: () -> Float, listening: Boolean, modifier: Modifier = Modifier) = Panel(modifier) {
-    AppLevelMeter(level, listening, height = panelHeight * 0.72f, color = colorResource(R.color.capsule_action))
+private fun Bars(height: Dp) {
+    val ink = colorResource(R.color.on_capsule)
+    Canvas(Modifier.size(height * 1.3f, height)) {
+        val width = size.height * 0.14f
+        val step = (size.width - width) / (BARS.size - 1)
+        BARS.forEachIndexed { i, part ->
+            val tall = size.height * part
+            drawRoundRect(ink, Offset(i * step, (size.height - tall) / 2), Size(width, tall), CornerRadius(width / 2))
+        }
+    }
 }
+
+private val BARS = listOf(0.3f, 0.62f, 1f, 0.7f, 0.4f)
+
+/** Moves with the voice while [listening]. Before that there is a picture instead. */
+@Composable
+internal fun SignalPanel(level: () -> Float, listening: Boolean, modifier: Modifier = Modifier) =
+    Box(modifier.fillMaxWidth().height(panelHeight).background(colorResource(R.color.capsule), RoundedCornerShape(28.dp)).padding(horizontal = 16.dp), Alignment.Center) {
+        AppLevelMeter(level, listening, height = panelHeight * 0.72f, color = colorResource(R.color.capsule_action))
+    }
 
 /** What the app is up to, at the top of the main page. */
 @Composable
@@ -99,34 +111,42 @@ internal fun Hero(title: String, about: AnnotatedString, live: Boolean, action: 
     val type = Modemade.tokens.typography
     val colors = Modemade.tokens.colors
     val ink = if (live) colorResource(R.color.on_capsule) else colors.onSelected
-    Column(Modifier.fillMaxWidth().background(if (live) colorResource(R.color.capsule) else colors.selected, RoundedCornerShape(44.dp)).padding(14.dp)) {
-        Column(Modifier.padding(start = 8.dp, end = 8.dp, top = 10.dp)) {
-            BasicText(title, Modifier.semantics { heading() }, type.hero.copy(color = ink, fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.4).sp))
-            BasicText(about, Modifier.padding(top = 4.dp), type.body.copy(color = ink, lineHeight = 23.sp), inlineContent = markInText(ink))
+    Column(Modifier.fillMaxWidth().background(if (live) colorResource(R.color.capsule) else colors.selected, RoundedCornerShape(28.dp)).padding(16.dp)) {
+        Column(Modifier.padding(horizontal = 8.dp).padding(top = 8.dp)) {
+            BasicText(title, Modifier.semantics { heading() }, type.headline.copy(color = ink))
+            BasicText(about, Modifier.padding(top = 4.dp), type.body.copy(color = ink), inlineContent = markInText(ink))
         }
-        Box(Modifier.padding(vertical = 14.dp, horizontal = 4.dp)) {
-            Wave(44.dp, if (live) colorResource(R.color.capsule_action) else ink, 44.dp, 9.dp, if (live) 12.dp else 0.dp, spoken = false)
+        Box(Modifier.padding(vertical = 16.dp, horizontal = 8.dp)) {
+            Wave(44.dp, if (live) colorResource(R.color.on_capsule) else ink, 44.dp, 9.dp, if (live) 12.dp else 0.dp, spoken = false)
         }
-        AppActionPair(action)
+        // The button stands on the card, so it takes the capsule's colors for one.
+        if (live) MaterialOnCard(colorResource(R.color.capsule_action), colorResource(R.color.on_capsule_action)) { AppActionPair(action) } else AppActionPair(action)
     }
 }
 
 @Composable
 internal fun ModePick(modes: List<String>, chosen: Int, choose: (Int) -> Unit) = AppSegmented(modes, chosen, choose)
 
-/** The latest text in the group, as the first of its rows. */
+/** What was said last, with the way to the rest, then everything there is to set up. */
 @Composable
-internal fun HomeList(latest: Said?, entries: List<Entry>) = AppRowGroup(
-    latest?.let { one ->
-        { position ->
-            AppContentRow(position) {
-                AppStyledText(one.text, Modemade.tokens.typography.body.copy(fontSize = 17.sp, lineHeight = 23.sp, fontWeight = FontWeight(600)), Modifier.weight(1f), maxLines = 3)
-                CopyButton(one.text)
+internal fun HomeList(latest: Said?, entries: List<Entry>) {
+    // The key leads to the settings, which open from the top of the page here.
+    val rows = entries.filter { it.icon != UiSymbol.Key }.map<Entry, GroupRow> { one -> { Link(it, one.icon, one.name, one.note ?: one.about, onClick = one.open) } }
+    Section(R.string.home_dictation)
+    AppRowGroup(
+        latest?.let { one ->
+            { position ->
+                AppContentRow(position) {
+                    AppStyledText(one.text, Modemade.tokens.typography.body, Modifier.weight(1f), maxLines = 3)
+                    CopyButton(one.text)
+                }
             }
-        }
-    },
-    *entries.map<Entry, GroupRow> { one -> { Link(it, one.icon, one.name, one.note ?: one.about, onClick = one.open) } }.toTypedArray(),
-)
+        },
+        rows.first(),
+    )
+    Section(R.string.home_setup)
+    AppRowGroup(*rows.drop(1).toTypedArray())
+}
 
 /** The bottom of a keyboard, a halo around the dictation button. */
 @Composable

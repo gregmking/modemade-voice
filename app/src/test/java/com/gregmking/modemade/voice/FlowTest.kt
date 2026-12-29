@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -36,6 +37,11 @@ class FlowTest {
 
     private fun open() = compose.setContent { ModemadeTheme(SelectedSkin) { App() } }
     private fun tap(text: String) = compose.onNodeWithText(text).performClick()
+    /** In the list, or a button at the top of the page. */
+    private fun options() {
+        if (compose.onAllNodesWithText("Dictation and privacy").fetchSemanticsNodes().isNotEmpty()) compose.onNodeWithText("Dictation and privacy").performScrollTo().performClick()
+        else compose.onNodeWithContentDescription("Dictation and privacy").performClick()
+    }
     private fun back() = compose.onNodeWithContentDescription("Back").performClick()
 
     @Test fun `setup leads through what is missing`() {
@@ -43,7 +49,7 @@ class FlowTest {
         settings.geminiKey = ""
         open()
         tap("Set up")
-        compose.onNodeWithText("Allow the microphone").assertIsDisplayed()
+        compose.onNodeWithText(app.getString(R.string.audio_title)).assertIsDisplayed()
         compose.onNodeWithContentDescription("Step 1 of 4").assertExists()
         back()
         compose.onNodeWithText("Set up").assertIsDisplayed()
@@ -82,7 +88,7 @@ class FlowTest {
     @Test fun `every page leads back to where it was opened`() {
         open()
         for ((page, inside) in listOf("Recent dictations" to null, "Ways to start" to "Action button", "Dictation and privacy" to "API key", "Setup check" to "API key")) {
-            compose.onNodeWithText(page).performScrollTo().performClick()
+            if (page == "Dictation and privacy") options() else compose.onNodeWithText(page).performScrollTo().performClick()
             if (inside != null) {
                 compose.onNodeWithText(inside).performScrollTo().performClick()
                 back()
@@ -91,7 +97,7 @@ class FlowTest {
             back()
             compose.onNodeWithText("Turn on").assertExists()
         }
-        compose.onNodeWithText("Dictation and privacy").performScrollTo().performClick()
+        options()
         compose.onNodeWithText("Open-source licenses").performScrollTo().performClick()
         tap(skinLicenses.last().first)
         back()
