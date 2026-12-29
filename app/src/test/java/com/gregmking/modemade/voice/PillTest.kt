@@ -258,6 +258,39 @@ class PillTest {
         assertEquals(0f, finish().grown)
     }
 
+    private val meter get() = children.filterIsInstance<Meter>().single()
+    private val size get() = ReflectionHelpers.getField<Float>(meter, "size")
+
+    @Test fun `the buzz at the start is no voice`() {
+        // As after an earlier take.
+        pill.talk()
+        pill.starting()
+        pill.listening()
+        pill.level(0.0005f)
+        pill.unsettle()
+        for (level in listOf(0.2f, 0.15f, 0.05f, 0.01f)) {
+            pill.level(level)
+            assertEquals("$level", 0f, size)
+        }
+        repeat(5) { pill.level(0.0005f) }
+        assertEquals("a quiet room", 0f, size)
+        assertEquals("nobody has spoken yet, so nothing has stopped", false, meter.quiet)
+        repeat(3) { pill.level(0.02f) }
+        assertTrue("a soft voice isn't compared to the buzz: $size", size > 0.8f)
+    }
+
+    @Test fun `a buzz while talking leaves the meter as it was`() {
+        pill.starting()
+        pill.listening()
+        repeat(12) { pill.level(0.02f) }
+        val before = size
+        pill.unsettle()
+        repeat(4) { pill.level(0.3f) }
+        assertEquals(before, size, 0.05f)
+        repeat(8) { pill.level(0.0005f) }
+        assertEquals(0f, size, 0.05f)
+    }
+
     @Test fun `each take has its own time`() {
         if (pixel) return
         pill.talk()

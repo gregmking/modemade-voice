@@ -10,6 +10,7 @@ Changed in the copied files, apart from the package, log tags, window titles and
 - Holding the keyboard button opens the new `ModeMenu`. This changed `KeyboardBar`, `KeyboardController`, `KeyboardLayout` and `DictationService`.
 - Live words, off at first, pass Gemini's interim text through `GeminiTranscriber`, `LiveConnection` and `RecordingSession` to `Pill`, which draws it with the new `LiveText`. `Settings` holds the switch. Interim text is never saved or typed.
 - `SpeechCheck` is new. With it, `DictationService`, `LiveConnection`, `RecoveryManager` and `RecordingSession` drop a recording without a voice, and text that Gemini made up. `GeminiTranscriber` collects the words of the interim text for that.
+- `Recorder` measures loudness around the average of the sound, and the meter leaves out the start of a recording and the moments when the phone vibrates.
 - `KeyboardBarTest` checks the skin's colors instead of blue. `LookTest` is new, and `ScreensTest` and `FlowTest` are rewritten for the new screens.
 - The screens (`MainActivity`, `Home`, `Setup`, `Recent`, `Ways`, `TranscriptionOptions`, `Diagnostics`, `Look`) keep the steps and most texts, with a new design on modemade-ui. Setup has one more, `HearYou`, which shows with `Ear` that the microphone works. Mode, vocabulary, the key and the history settings are together under Dictation and privacy.
 

@@ -15,19 +15,40 @@ import kotlinx.coroutines.launch
 /** How loud a voice is, from 0 to 1, compared to the rest of what was heard: microphones and voices differ. */
 internal class Loudness {
     private var loudest = SOFT_SPEECH
+    private var last = 0f
+    private var unsettled = SETTLING
 
+    /** For each tenth of a second. */
     fun of(level: Float): Float {
+        // Nor is it remembered as the loudest, which would make the voice after it look soft.
+        if (unsettled > 0) {
+            unsettled--
+            return last
+        }
         // A single bang is soon forgotten.
         loudest = maxOf(loudest * 0.995f, level, SOFT_SPEECH)
-        return ((level / loudest - 0.12f) / 0.5f).coerceIn(0f, 1f)
+        last = ((level / loudest - 0.12f) / 0.5f).coerceIn(0f, 1f)
+        return last
+    }
+
+    /**
+     * What the microphone picks up for the next moment isn't a voice: the phone vibrates, or the microphone just started.
+     * Until that is over, it stays as loud as it was.
+     */
+    fun unsettle() {
+        unsettled = SETTLING
     }
 
     fun reset() {
         loudest = SOFT_SPEECH
+        last = 0f
+        unsettle()
     }
 
     private companion object {
         const val SOFT_SPEECH = 0.02f
+        /** In tenths of a second. A vibration is short, but takes a while to come through the motor and the microphone. */
+        const val SETTLING = 4
     }
 }
 
@@ -52,7 +73,7 @@ internal class Ear(level: Float = 0f, heard: Boolean = false) {
 
     fun lose(now: Boolean) {
         lost = now
-        if (now) level = 0f
+        if (now) level = 0f else loudness.reset()
     }
 }
 

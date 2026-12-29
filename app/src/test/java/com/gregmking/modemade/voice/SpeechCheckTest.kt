@@ -32,6 +32,12 @@ class SpeechCheckTest {
         assertFalse("a tap on the phone", SpeechCheck.mayHaveVoice(recording(sound(0.0003, 2_000), sound(0.05, 60), sound(0.0003, 2_000))))
     }
 
+    @Test fun `an offset is no sound`() {
+        assertEquals(0f, level(ByteArray(3200) { if (it % 2 == 0) 0 else 20 }), 0.0001f)
+        assertEquals(0f, level(ByteArray(0)))
+        assertEquals(0.01f, level(sound(0.01, 100, offset = 3000)), 0.001f)
+    }
+
     @Test fun `a voice is found, also a soft or short one`() {
         assertTrue("whispered", SpeechCheck.mayHaveVoice(recording(sound(0.0003, 2_000), sound(0.0015, 600), sound(0.0003, 2_000))))
         assertTrue("one word", SpeechCheck.mayHaveVoice(recording(sound(0.0003, 1_000), sound(0.01, 200), sound(0.0003, 500))))

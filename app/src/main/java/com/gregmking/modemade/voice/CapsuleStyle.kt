@@ -98,6 +98,9 @@ internal abstract class Meter(context: Context) : View(context) {
 
     fun work() = enter(Stage.Working)
 
+    /** The phone vibrates, which the microphone hears. That isn't shown. */
+    fun unsettle() = loudness.unsettle()
+
     /** Call for every tenth of a second recorded. */
     fun level(value: Float) {
         val now = loudness.of(value)

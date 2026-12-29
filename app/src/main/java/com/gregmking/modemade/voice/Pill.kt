@@ -314,6 +314,9 @@ class Pill(
     /** Whether there was a capsule to feel it from. */
     fun haptic(kind: Int): Boolean = window.open && view.performHapticFeedback(kind)
 
+    /** The phone is about to vibrate, wherever that comes from. */
+    fun unsettle() = meter.unsettle()
+
     /** The screen was turned, locked or got other colors. */
     fun refresh() {
         if (face != null && !allowed()) return idle()
