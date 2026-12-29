@@ -4,7 +4,7 @@ The dictation engine and its tests come from Greg King's MIT-licensed [Sooner Sa
 
 Changed in the copied files, apart from the package, log tags, window titles and storage key name:
 
-- `Pill` has a new layout with a finish button, and gets its shape and voice graphic from the skin's `CapsuleStyle`. `Meter` with `WaveLine` or `DotGrid` replaces `PenLine`. `FinishButton` is the check, which steps forward once the voice stops.
+- `Pill` has a new layout with a finish button, and gets its shape and voice graphic from the skin's `CapsuleStyle`. `Meter` with `WaveLine` or `DotGrid` replaces `PenLine`. `FinishButton` is the check, which steps forward once the voice has been gone for 5 seconds.
 - `PillColors`, `KeyboardBar`, `Motion` (its dots) and the widget take colors, icons and typeface from the skin. `Swap` is gone.
 - `KeyboardController` also makes a new button when the wallpaper colors change.
 - Holding the keyboard button opens the new `ModeMenu`. This changed `KeyboardBar`, `KeyboardController`, `KeyboardLayout` and `DictationService`.

@@ -10,7 +10,7 @@ import kotlin.math.roundToInt
 internal val SelectedCapsule = CapsuleStyle(
     font = com.gregmking.modemade.design.nothing.R.font.geist_sans, weight = 500, textSize = 15f,
     clockFont = com.gregmking.modemade.design.nothing.R.font.geist_mono,
-    cancelInside = false, gap = 12, rim = 16, radius = 32, talkHeight = 80, talkWidth = 284,
+    cancelInside = false, gap = 12, rim = 16, radius = 32, talkHeight = 80, talkWidth = 284, talkShare = null,
     finishWidth = 60, finishHeight = 60, finishRadius = 30, doneWidth = null, liveSize = 18f, liveWeight = 450, recordingRadius = 20, menuRadius = 16,
     meterWidth = 119, shortMeterWidth = 49, meter = ::DotGrid, lead = ::RecordingDot,
 )

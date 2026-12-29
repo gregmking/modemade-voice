@@ -278,7 +278,7 @@ class Pill(
         }
     }
 
-    /** Once the voice stops, the check steps forward, as far as the meter can spare. */
+    /** Once the voice has been gone for a while, the check steps forward, as far as the meter can spare. */
     private fun forward(): Float {
         val listens = face?.meter == true && face?.finish != null
         return if (listens && meter.quiet) (finish.full - style.finishWidth.dp()).coerceAtMost(meter.layoutParams.width - LEAST.dp()).coerceAtLeast(0).toFloat() else 0f
@@ -406,7 +406,12 @@ class Pill(
     }
 
     /** What there is from edge to edge, in pixels. */
-    private fun span() = minOf(if (drawnOnly > 0) drawnOnly else window.room(), WIDEST.dp())
+    private fun span() = minOf(screen(), WIDEST.dp())
+
+    private fun screen() = if (drawnOnly > 0) drawnOnly else window.room()
+
+    /** How wide it is while it listens, unless what is on it needs more. */
+    private fun talkWidth() = style.talkWidth.dp().let { most -> style.talkShare?.let { minOf(most, (screen() * it).toInt()) } ?: most }
 
     private fun TextView.measured() = apply { measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED) }.measuredWidth
 
@@ -450,7 +455,7 @@ class Pill(
         val talking = most > 0 && heard.isNotBlank() && face.recording && face.description != R.string.starting
         // As wide as it will be from the start, so that nothing moves when the check comes or the first words do.
         // The meter takes what is left, or else it is free before the check.
-        var spare = if (talking || face.recording && face.cancel != null) (minOf(style.talkWidth.dp(), room) - width()).coerceAtLeast(0) else 0
+        var spare = if (talking || face.recording && face.cancel != null) (minOf(talkWidth(), room) - width()).coerceAtLeast(0) else 0
         val width = width() + spare
         if (spare > 0 && face.meter && style.cancelInside) {
             measure += spare
