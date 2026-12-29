@@ -83,7 +83,7 @@ class PillTest {
     }
 
     private fun Pill.talk(held: Boolean = false, exact: Boolean = false) {
-        starting(held)
+        starting(held, exact)
         listening(held, exact)
         repeat(40) {
             level(if (it < 3 || it in 22..29) 0.001f else 0.05f + 0.04f * (it % 3))
@@ -131,13 +131,70 @@ class PillTest {
             assertEquals(name, if (name in listOf("starting", "listening", "exact", "held", "minute")) talking else 56f, area.height() / density, 0.8f)
             assertEquals("$name is at the left", 10f, area.left / density, 0.5f)
             val wide = when (name) {
-                "starting" -> if (pixel) 350f else 284f
-                "listening", "exact" -> if (pixel) 350f else 284f
+                "starting", "listening" -> if (pixel) 0.7f * 390 else 284f
                 "working" -> if (pixel) 176f else 151f
                 else -> continue
             }
             assertEquals(name, wide, area.width() / density, 3f)
         }
+    }
+
+    @Test fun `on Pixel it is as wide as suits the screen`() {
+        if (!pixel) return
+        for ((screen, wide) in listOf(360 to 252f, 411 to 287.7f, 448 to 313.6f, 840 to 320f)) {
+            pill.drawnOnly = screen.px()
+            pill.idle()
+            move(1000)
+            pill.listening()
+            move(1000)
+            assertEquals("$screen", wide, pill.whole.width() / density, 1f)
+        }
+    }
+
+    @Test fun `word for word is as wide from the start to the end`() {
+        for (screen in listOf(360, 390, 411)) {
+            pill.drawnOnly = screen.px()
+            pill.idle()
+            move(1000)
+            val widths = listOf<Pill.() -> Unit>({ starting(exact = true) }, { listening(exact = true) }, { recordingNotice(R.string.minute_left, false) }).map {
+                pill.it()
+                move(1000)
+                pill.whole.width()
+            }
+            for (width in widths) assertEquals("$screen: $widths", widths[0], width, 2f)
+        }
+    }
+
+    @Test fun `the check grows until its whole word fits, or not at all`() {
+        val finish = children.filterIsInstance<FinishButton>().single()
+        val all = (finish.full - SelectedCapsule.finishWidth.px()).toFloat()
+        for (screen in listOf(320, 340, 360, 411)) for (exact in listOf(false, true)) {
+            pill.drawnOnly = screen.px()
+            pill.talk(exact = exact)
+            repeat(60) { pill.level(0.001f); pass(100) }
+            assertTrue("$screen, $exact: ${finish.grown} of $all", finish.grown == 0f || abs(finish.grown - all) < 1f)
+            if (pixel && !exact && screen >= 360) assertEquals("$screen", all, finish.grown, 1f)
+        }
+    }
+
+    @Test fun `the meter looks the same however long the phone has been on`() {
+        fun drawn(): Bitmap {
+            val meter = SelectedCapsule.meter(service)
+            meter.color = -1
+            meter.layout(0, 0, 160.px(), 56.px())
+            meter.listen()
+            val image = Bitmap.createBitmap(160.px(), 56.px(), Bitmap.Config.ARGB_8888)
+            repeat(60) {
+                ShadowSystemClock.advanceBy(Duration.ofMillis(16))
+                if (it % 6 == 0) meter.level(0.05f, SystemClock.uptimeMillis())
+                image.eraseColor(0)
+                meter.draw(Canvas(image))
+            }
+            return image
+        }
+        val fresh = drawn()
+        ShadowSystemClock.advanceBy(Duration.ofDays(20))
+        assertTrue(drawn().sameAs(fresh))
     }
 
     @Test fun `says what the design says`() {
@@ -163,7 +220,7 @@ class PillTest {
 
     private fun Pill.say(words: Int, exact: Boolean = false, held: Boolean = false) {
         roomy = true
-        starting(held)
+        starting(held, exact)
         listening(held, exact)
         repeat(20) { level(0.05f + 0.04f * (it % 3)) }
         words(saying.split(" ").take(words).joinToString(" "))
@@ -239,11 +296,13 @@ class PillTest {
         assertTrue(pill.whole.height() / density < 390 * 0.4f + talking / 2)
     }
 
-    @Test fun `once the voice stops, the check steps forward, and back when it goes on`() {
+    @Test fun `once the voice is gone for a while, the check steps forward, and back when it goes on`() {
         fun finish() = children.filterIsInstance<FinishButton>().single()
         pill.talk()
         assertEquals(0f, finish().grown)
-        repeat(12) { pill.level(0.001f); pass(100) }
+        repeat(40) { pill.level(0.001f); pass(100) }
+        assertEquals("a pause isn't the end", 0f, finish().grown)
+        repeat(20) { pill.level(0.001f); pass(100) }
         val ahead = (finish().full - SelectedCapsule.finishWidth.px()).toFloat()
         assertEquals("only where the skin says so", if (pixel) ahead else 0f, finish().grown, 1f)
         val wide = pill.whole.width()

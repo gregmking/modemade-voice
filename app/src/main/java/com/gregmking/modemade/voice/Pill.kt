@@ -78,6 +78,8 @@ class Pill(
     private val meter = style.meter(context)
     private val live = LiveText(context, style)
     private val messages = List(2) { TextView(context).styled() }
+    /** Only measured, never shown. */
+    private val exactly = TextView(context).styled().apply { setText(R.string.style_exact) }
     private val clock = TextView(context).styled().apply { if (style.clockFont != null) typeface = context.resources.getFont(style.clockFont) }
     /** The capsule itself, as far as it can be read out and pressed. */
     internal val plate = View(context).apply { pressing(HEIGHT / 2) { it.onTap } }
@@ -211,8 +213,12 @@ class Pill(
 
     fun idle() = set(null)
 
-    /** Not recording yet. While a button is [held], letting go of it is how to stop. */
-    fun starting(held: Boolean = false) {
+    /** This take is word for word, which it says beside the meter. */
+    private var exact = false
+
+    /** Not recording yet. While a button is [held], letting go of it is how to stop. [exact] is word for word. */
+    fun starting(held: Boolean = false, exact: Boolean = false) {
+        this.exact = exact
         meter.clear()
         ticks = 0
         heard = ""
@@ -224,6 +230,7 @@ class Pill(
 
     /** [exact] is word for word. */
     fun listening(held: Boolean = false, exact: Boolean = false) {
+        this.exact = exact
         meter.listen()
         set(when {
             held -> Face(R.string.stop, Words(R.string.let_go), meter = true, recording = true, onTap = onFinish)
@@ -278,10 +285,11 @@ class Pill(
         }
     }
 
-    /** Once the voice stops, the check steps forward, as far as the meter can spare. */
+    /** Once the voice has been gone for a while, the check steps forward, if the meter can spare all that its word needs. */
     private fun forward(): Float {
         val listens = face?.meter == true && face?.finish != null
-        return if (listens && meter.quiet) (finish.full - style.finishWidth.dp()).coerceAtMost(meter.layoutParams.width - LEAST.dp()).coerceAtLeast(0).toFloat() else 0f
+        val more = finish.full - style.finishWidth.dp()
+        return if (listens && meter.quiet && more <= meter.layoutParams.width - LEAST.dp()) more.toFloat() else 0f
     }
 
     private fun tell() {
@@ -406,7 +414,20 @@ class Pill(
     }
 
     /** What there is from edge to edge, in pixels. */
-    private fun span() = minOf(if (drawnOnly > 0) drawnOnly else window.room(), WIDEST.dp())
+    private fun span() = minOf(screen(), WIDEST.dp())
+
+    private fun screen() = if (drawnOnly > 0) drawnOnly else window.room()
+
+    /** How wide it is for a whole take, unless what is on it needs more. */
+    private fun talkWidth(): Int {
+        val share = style.talkShare ?: return style.talkWidth.dp()
+        val wide = minOf(style.talkWidth.dp(), (screen() * share).toInt())
+        return if (exact) maxOf(wide, exactWidth()) else wide
+    }
+
+    /** What the cross, the meter, "Word for word" and the check need. Known before the words are there, so that it needn't grow for them. */
+    private fun exactWidth() = 2 * CROSS_INSET.dp() + CROSS.dp() + style.shortMeterWidth.dp() + exactly.measured() +
+        style.finishWidth.dp() + 3 * style.gap.dp() + (style.talkHeight - style.finishHeight).dp() / 2
 
     private fun TextView.measured() = apply { measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED) }.measuredWidth
 
@@ -450,7 +471,7 @@ class Pill(
         val talking = most > 0 && heard.isNotBlank() && face.recording && face.description != R.string.starting
         // As wide as it will be from the start, so that nothing moves when the check comes or the first words do.
         // The meter takes what is left, or else it is free before the check.
-        var spare = if (talking || face.recording && face.cancel != null) (minOf(style.talkWidth.dp(), room) - width()).coerceAtLeast(0) else 0
+        var spare = if (talking || face.recording && face.cancel != null) (minOf(talkWidth(), room) - width()).coerceAtLeast(0) else 0
         val width = width() + spare
         if (spare > 0 && face.meter && style.cancelInside) {
             measure += spare

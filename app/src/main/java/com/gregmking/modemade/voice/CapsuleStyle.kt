@@ -24,10 +24,12 @@ internal class CapsuleStyle(
     /** While it listens, when there is more to it than a message. */
     val talkHeight: Int,
     val talkWidth: Int,
+    /** The most of the screen's width that may take, or null for no such limit. What is on it always fits. */
+    val talkShare: Float?,
     val finishWidth: Int,
     val finishHeight: Int,
     val finishRadius: Int,
-    /** How wide it gets, with a word on it, once the voice stops. Null if it stays as it is. */
+    /** How wide it gets, with a word on it, once the voice has been gone for a while. Null if it stays as it is. */
     val doneWidth: Int?,
     /** Of what is heard, in sp. */
     val liveSize: Float,
@@ -63,7 +65,7 @@ internal abstract class Meter(context: Context) : View(context) {
     private val loudness = Loudness()
     private var spoken = false
     private var still = 0
-    /** There was a voice, and there hasn't been for a while. */
+    /** There was a voice, and there hasn't been for longer than a pause to think. */
     val quiet get() = still >= PAUSE
     /** How much of its end is covered, in pixels. */
     var covered = 0f
@@ -115,6 +117,6 @@ internal abstract class Meter(context: Context) : View(context) {
     protected open fun heard() = Unit
 
     private companion object {
-        const val PAUSE = 9 // tenths of a second
+        const val PAUSE = 50 // tenths of a second
     }
 }
