@@ -18,7 +18,7 @@ internal class LiveConnection(
     scope: CoroutineScope,
     settings: Settings,
     endpoint: String,
-    recording: Recording,
+    private val recording: Recording,
     /** Before trying again, in milliseconds. It doubles each time. */
     firstPause: Long = 500,
     heard: ((String) -> Unit)? = null,
@@ -67,7 +67,8 @@ internal class LiveConnection(
 
     suspend fun finish(): String {
         stopping.complete(Unit)
-        return connection.await().finish()
+        val last = connection.await()
+        return last.checked(recording) { finish() }
     }
 
     @Synchronized

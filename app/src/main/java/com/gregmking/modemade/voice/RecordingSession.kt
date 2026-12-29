@@ -242,7 +242,7 @@ internal class RecordingSession(
         cleanup.launch {
             recorder.finish()
             recording.freeze()
-            if (canKeep() && loudest > 0f && !recovery.history.rescue(recording, at)) return@launch
+            if (canKeep() && SpeechCheck.mayHaveVoice(recording) && !recovery.history.rescue(recording, at)) return@launch
             checkpoint?.retire()
             checkpoint?.discard()
             then()

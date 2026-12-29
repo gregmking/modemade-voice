@@ -155,7 +155,7 @@ class GeminiTranscriberTest {
             assertTrue(input().has("audio"))
             val result = async(kotlinx.coroutines.Dispatchers.IO) { session.finish() }
             assertTrue(input().has("activityEnd"))
-            peer.send("""{"serverContent":{"inputTranscription":{"text":"ok"},"turnComplete":true}}""")
+            peer.send("""{"serverContent":{"interimInputTranscription":{"text":"ok"},"inputTranscription":{"text":"ok"},"turnComplete":true}}""")
             assertEquals("ok", result.await())
             assertEquals(2, server.requestCount)
         } finally {
@@ -184,7 +184,7 @@ class GeminiTranscriberTest {
             val result = async(kotlinx.coroutines.Dispatchers.IO) { session.finish() }
             assertEquals("AQI=", input().getJSONObject("audio").getString("data"))
             assertTrue(input().has("activityEnd"))
-            peer.send("""{"serverContent":{"inputTranscription":{"text":"All of it."},"turnComplete":true}}""")
+            peer.send("""{"serverContent":{"interimInputTranscription":{"text":"all of it"},"inputTranscription":{"text":"All of it."},"turnComplete":true}}""")
             assertEquals("All of it.", result.await())
         } finally {
             session.close()
@@ -279,6 +279,33 @@ class GeminiTranscriberTest {
         peer.send("""{"serverContent":{"inputTranscription":{},"generationComplete":true}}""")
         assertEquals("", result.await())
     }
+
+    /** What becomes of [messages] in answer to [recording]. */
+    private fun checked(recording: Recording, vararg messages: String) = runBlocking {
+        accept()
+        val result = async(kotlinx.coroutines.Dispatchers.IO) { runCatching { live.checked(recording) { replay(recording) } } }
+        acknowledge()
+        assertTrue(input().has("activityStart"))
+        do { val sent = input() } while (!sent.has("activityEnd"))
+        messages.forEach { peer.send("""{"serverContent":{$it}}""") }
+        peer.send("""{"serverContent":{"turnComplete":true}}""")
+        result.await()
+    }
+
+    private val loud = ByteArray(BYTES_PER_SECOND) { if (it / 40 % 2 == 0) 20 else -20 }
+    private val reply = """"inputTranscription":{"text":"I'm ready to assist. What can I help you with?"}"""
+
+    @Test fun anAnswerToNoiseIsNoText() = assertEquals("", checked(Recording(loud), reply).getOrThrow())
+
+    @Test fun anAnswerInsteadOfWhatWasSaidIsAFailure() {
+        val error = checked(Recording(loud), """"interimInputTranscription":{"text":"buy milk and eggs"}""", reply).exceptionOrNull()
+        assertEquals(Trouble.Service, Trouble.of(error as IOException))
+    }
+
+    @Test fun aTurnWithoutAnyTextIsNothingWhenThereWasHardlyAnySound() = assertEquals("", checked(Recording(ByteArray(6400))).getOrThrow())
+
+    @Test fun aTurnWithoutAnyTextIsAFailureWhenThereWasALotOfSound() =
+        assertTrue(checked(Recording(loud)).exceptionOrNull() is GeminiError)
 
     @Test fun rejectedHandshakeReportsAccessFailure() {
         server.enqueue(MockResponse.Builder().code(403).build())

@@ -23,7 +23,10 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
-internal class GeminiError(val code: Int) : IOException("Gemini status $code")
+internal open class GeminiError(val code: Int) : IOException("Gemini status $code")
+
+/** The turn ended normally, but without any text, not even a guess. */
+internal class NothingHeard : GeminiError(502)
 
 /** One turn in the chosen mode. No text from an editor or another session is sent to Gemini. */
 internal class GeminiTranscriber(
@@ -48,6 +51,9 @@ internal class GeminiTranscriber(
 
     /** Completes once this connection is of no more use. */
     val failed = CompletableDeferred<Unit>()
+    /** Every word of the guesses so far. They follow the sound, so a result without any of them wasn't said. See [SpeechCheck]. */
+    val guessed: Set<String> get() = guesses
+    private val guesses: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     val connected get() = ready.isCompleted && failure == null
     @Volatile var failure: IOException? = null
         private set
@@ -101,9 +107,14 @@ internal class GeminiTranscriber(
                     preview("")
                 }
                 // Only what is being said right now, and only a guess.
-                content.optJSONObject("interimInputTranscription")?.let { if (!it.isNull("text")) preview(it.optString("text")) }
+                content.optJSONObject("interimInputTranscription")?.let {
+                    if (it.isNull("text")) return@let
+                    val guess = it.optString("text")
+                    guesses += SpeechCheck.words(guess)
+                    preview(guess)
+                }
                 if (ending && (content.optBoolean("turnComplete") || content.optBoolean("generationComplete"))) {
-                    val final = finalText ?: return fail(GeminiError(502))
+                    val final = finalText ?: return fail(if (guessed.isEmpty()) NothingHeard() else GeminiError(502))
                     result.complete(final.trim())
                 }
             } catch (_: JSONException) {

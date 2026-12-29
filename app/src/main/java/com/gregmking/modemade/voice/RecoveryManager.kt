@@ -65,10 +65,11 @@ internal class RecoveryManager(
 
     suspend fun drop(file: File) = withContext(Dispatchers.IO) { history.drop(file) }
 
-    /** Sends all of [recording] again, unless its [file] is deleted meanwhile. */
+    /** Sends all of [recording] again, unless its [file] is deleted meanwhile. Without a voice in it there is nothing to send. */
     suspend fun replay(recording: Recording, file: File? = null) = withContext(Dispatchers.IO) {
-        GeminiTranscriber(settings.geminiKey, endpoint, options = settings.speechOptions()).replay(recording) {
-            file == null || file in history.unsent.value
+        if (!SpeechCheck.mayHaveVoice(recording)) return@withContext ""
+        GeminiTranscriber(settings.geminiKey, endpoint, options = settings.speechOptions()).checked(recording) {
+            replay(recording) { file == null || file in history.unsent.value }
         }
     }
 

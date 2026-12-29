@@ -452,6 +452,12 @@ class DictationService : AccessibilityService() {
                 problem(if (current.interrupted) Trouble.NoStart else Trouble.Silence)
                 return@launch
             }
+            // Without a voice, Gemini would make something up. This ends the same way as only words like "um".
+            if (!withContext(Dispatchers.Default) { SpeechCheck.mayHaveVoice(current.recording) }) {
+                timing("quiet")
+                deliver(current, "")
+                return@launch
+            }
             transcribe(current, live = true)
         }
     }
