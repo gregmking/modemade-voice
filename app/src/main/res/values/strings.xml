@@ -32,14 +32,14 @@
     <string name="style_smart">Smart</string>
     <string name="style_exact">Word for word</string>
     <string name="style_smart_short">Tidies up and formats</string>
-    <string name="style_exact_short">Keeps everything you say</string>
+    <string name="style_exact_short">Keeps your wording</string>
     <string name="close">Close</string>
     <string name="change_mode">change the mode</string>
     <string name="while_talking">While you talk</string>
     <string name="live_words">Live words</string>
     <string name="live_words_info">See your words on the capsule as you talk. The final text can differ. Always off in private fields.</string>
     <string name="style_smart_info">Removes filler words and formats lists. It might also follow what you say as an instruction.</string>
-    <string name="style_exact_info">Keeps every word, even “um”, with no formatting</string>
+    <string name="style_exact_info">Keeps your wording, without formatting</string>
     <string name="key_paste">Paste your key</string>
     <string name="licenses">Open-source licenses</string>
     <string name="short_name">Voice</string>
