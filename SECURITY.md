@@ -1,6 +1,6 @@
 # Security
 
-This project is experimental; no public release is supported yet.
+Security fixes go into the latest [release](https://github.com/gregmking/modemade-voice/releases/latest). Update to it before reporting a problem.
 
 Please report suspected vulnerabilities privately to the maintainer via [GitHub private vulnerability reporting](https://github.com/gregmking/modemade-voice/security/advisories/new) if enabled, or contact development@gregmking.com. Do not post secrets, private RSS URLs or credentials in public issues. Include affected commit/variant, reproduction steps, expected behavior and impact, with sensitive details redacted.
 
