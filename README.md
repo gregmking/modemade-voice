@@ -1,45 +1,60 @@
 # Modemade Voice
 
-**Say it instead of typing it.**
+**Dictation for the keyboard you already use.**
 
-A free and open-source dictation app for Android. Turn speech into text in the apps you already use, without replacing your favorite keyboard.
+Modemade Voice adds a dictation button to your keyboard and types what you say. It is free and open source, and uses your own Gemini API key.
 
-[![Android 17+](https://img.shields.io/badge/Android-17%2B-3DDC84?style=flat-square)](#get-the-app) [![Development preview](https://img.shields.io/badge/status-in%20development-777777?style=flat-square)](#get-the-app) [![MIT license](https://img.shields.io/badge/license-MIT-222222?style=flat-square)](LICENSE) [![Build status](https://github.com/gregmking/modemade-voice/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gregmking/modemade-voice/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/gregmking/modemade-voice?style=flat-square&label=release&color=3DDC84)](https://github.com/gregmking/modemade-voice/releases/latest) [![Android 17+](https://img.shields.io/badge/Android-17%2B-3DDC84?style=flat-square)](#get-the-app) [![MIT license](https://img.shields.io/badge/license-MIT-222222?style=flat-square)](LICENSE) [![Build status](https://github.com/gregmking/modemade-voice/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gregmking/modemade-voice/actions/workflows/ci.yml)
 
-## One app. Two looks.
+## Two looks
 
-Choose the build that suits your phone. Both use the same dictation features.
+Every release comes in two versions with the same features. One follows Google's Material 3 Expressive design for Pixel phones. The other is made for Nothing phones. Either one runs on any phone with Android 17 or newer.
 
-| Pixel | Nothing |
-| :---: | :---: |
-| <img src="docs/readme/pixel-home.png" width="260" alt="Pixel Voice home screen with expressive wave and dictation modes"> | <img src="docs/readme/nothing-home.png" width="260" alt="Nothing Voice home screen with dot-matrix indicator and dictation modes"> |
+### Pixel
 
-*Development previews using example dictations.*
+<img src="docs/readme/pixel-home.png" width="240" alt="Home page in the Pixel look"> <img src="docs/readme/pixel-ways.png" width="240" alt="Ways to start dictation in the Pixel look"> <img src="docs/readme/pixel-recent.png" width="240" alt="Recent dictations in the Pixel look">
 
-## What you can do
+### Nothing
 
-- Dictate into the text field you're already using.
-- Choose Smart or Word for word transcription to suit how you speak.
-- Start from your keyboard button, Quick Settings tile, home screen widget or configured action button.
-- Optionally see live words while you dictate and reuse recent completed text.
-- Save custom vocabulary and manage your own dictation history and retry settings.
+<img src="docs/readme/nothing-home.png" width="240" alt="Home page in the Nothing look, with a dot display"> <img src="docs/readme/nothing-ways.png" width="240" alt="Ways to start dictation in the Nothing look"> <img src="docs/readme/nothing-recent.png" width="240" alt="Recent dictations in the Nothing look">
 
-| Pixel ways to start | Nothing ways to start |
-| :---: | :---: |
-| <img src="docs/readme/pixel-ways.png" width="220" alt="Pixel shortcuts and settings for starting dictation"> | <img src="docs/readme/nothing-ways.png" width="220" alt="Nothing shortcuts and settings for starting dictation"> |
+*The dictations shown are examples.*
+
+## Features
+
+- Dictate into the text field you are using, without changing keyboards
+- Smart mode removes filler words and formats; Word for word keeps everything
+- Start from the keyboard, a Quick Settings tile, a widget or your phone's action button
+- See the words as you speak, if you turn it on
+- Copy recent dictations again
+- Add names and terms to your vocabulary
 
 ## Get the app
 
-**The first release is still in development.** Modemade Voice requires Android 17 or newer and your own Google AI Studio API key. There is no public release APK yet; follow [Releases](https://github.com/gregmking/modemade-voice/releases) for availability.
+1. Open the [latest release](https://github.com/gregmking/modemade-voice/releases/latest).
+2. Download the file ending in `Pixel.apk` or `Nothing.apk`.
+3. Open it on your phone and allow the install if Android asks.
 
-Want to try a development build? See the [build and setup guide](CONTRIBUTING.md).
+Modemade Voice needs Android 17 or newer and your own [Gemini API key](https://aistudio.google.com/apikey). Google may charge for its use.
 
-## How your voice is handled
+You can switch looks at any time by installing the other file over the one you have. Your key and settings stay.
 
-Voice has no account system, ads or analytics. It uses your Gemini API key and streams your microphone audio directly to Google for transcription. Your Google project may incur charges. Optional saved recordings, recent dictations and the key are encrypted on your device. Read the [privacy details](PRIVACY.md), including what is sent to Google and what stays on your phone.
+## Privacy
+
+There are no accounts, ads or analytics. Your audio goes from your phone to Google for transcription, using your key. With a free key, Google may review what you send. Your key, recent dictations and any saved recordings are encrypted on your phone. The [privacy notes](PRIVACY.md) say what is sent and what is kept.
+
+## Build it yourself
+
+```sh
+git clone --recurse-submodules https://github.com/gregmking/modemade-voice.git
+cd modemade-voice
+./gradlew :app:installMaterialDebug :app:installNothingDebug
+```
+
+This needs JDK 21 and Android SDK 37.2. `material` is the Pixel look. The [contributing guide](CONTRIBUTING.md) covers setup, tests and pull requests.
 
 ## More from Modemade
 
 [Music](https://github.com/gregmking/modemade-music) · [Podcasts](https://github.com/gregmking/modemade-podcasts) · [Voice](https://github.com/gregmking/modemade-voice) · [Shared design system](https://github.com/gregmking/modemade-ui)
 
-Open source under the [MIT license](LICENSE). [Third-party notices](NOTICE.md). Independently developed; not affiliated with Google or Nothing.
+[MIT license](LICENSE) · [Third-party notices](NOTICE.md) · Not affiliated with Google or Nothing.
