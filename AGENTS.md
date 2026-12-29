@@ -20,14 +20,14 @@ Read [docs/architecture.md](docs/architecture.md) before changing dictation, [PR
 JDK 21 and the Android SDK from `app/build.gradle.kts`; `gradlew.bat` on Windows. minSdk 37 is needed for the button's window: don't lower it.
 
 ```sh
-./gradlew :app:lintMaterialRelease :app:lintNothingRelease
+./gradlew :app:lintMaterialDebug :app:lintNothingDebug
 ./gradlew :app:testMaterialDebugUnitTest :app:testNothingDebugUnitTest
-./gradlew :app:assembleMaterialDebug :app:assembleNothingDebug :app:assembleMaterialRelease :app:assembleNothingRelease
+./gradlew :app:assembleMaterialDebug :app:assembleNothingDebug
 ./gradlew :app:assembleMaterialDebugAndroidTest :app:assembleNothingDebugAndroidTest
 ./gradlew :app:checkSkinIsolation --no-configuration-cache
-python tools/check-apk-identities.py
-python tools/check-permissions.py
 ```
+
+Release builds are made only for a release, by the Release check workflow: start it from the Actions tab on `main`, or push a version tag. It also runs `tools/check-apk-identities.py` and `tools/check-permissions.py`, and signs and publishes nothing. After a dependency update, run it before the release to see any new permission.
 
 A new checkout needs `git submodule update --init` and an SDK path in `ANDROID_HOME`, since `local.properties` doesn't reach the included build. Tests use synthetic audio and a local server, so no key is needed. For visual changes, look at the renders in `app/build/screens/`. Say which checks were not run, above all those that need a phone.
 

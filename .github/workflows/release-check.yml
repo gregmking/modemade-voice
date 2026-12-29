@@ -1,0 +1,62 @@
+name: Release check
+
+# Only when a release is being made: started by hand on main, or by a version tag. Everyday changes
+# are checked with debug builds in CI. Nothing here is signed or published.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Lint and build the release apps and bundles, unsigned
+        run: >-
+          ./gradlew :app:lintMaterialRelease :app:lintNothingRelease
+          :app:assembleMaterialDebug :app:assembleNothingDebug
+          :app:assembleMaterialRelease :app:assembleNothingRelease
+          :app:bundleMaterialRelease :app:bundleNothingRelease --console=plain
+
+      - name: Check application IDs, version and licenses
+        run: python3 tools/check-apk-identities.py
+
+      - name: Check the permissions each release asks for
+        run: python3 tools/check-permissions.py
+
+      - name: Keep the unsigned release builds
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-release
+          path: |
+            app/build/outputs/apk/*/release/*.apk
+            app/build/outputs/bundle/*Release/*.aab
+            app/build/outputs/mapping/*Release/mapping.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Keep reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports
+          path: "**/build/reports/"
+          retention-days: 14

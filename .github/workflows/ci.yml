@@ -27,20 +27,15 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Lint
-        run: ./gradlew :app:lintMaterialRelease :app:lintNothingRelease --console=plain
+        run: ./gradlew :app:lintMaterialDebug :app:lintNothingDebug --console=plain
       - name: Test
         run: ./gradlew :app:testMaterialDebugUnitTest :app:testNothingDebugUnitTest --console=plain
       - name: Build
         run: >-
           ./gradlew :app:assembleMaterialDebug :app:assembleNothingDebug
-          :app:assembleMaterialRelease :app:assembleNothingRelease :app:bundleMaterialRelease :app:bundleNothingRelease
           :app:assembleMaterialDebugAndroidTest :app:assembleNothingDebugAndroidTest --console=plain
       - name: Check that each build has only its own skin
         run: ./gradlew :app:checkSkinIsolation --no-configuration-cache --console=plain
-      - name: Check application IDs, version and licenses
-        run: python3 tools/check-apk-identities.py
-      - name: Check the permissions each release asks for
-        run: python3 tools/check-permissions.py
       - name: Keep the drawn screens and test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
