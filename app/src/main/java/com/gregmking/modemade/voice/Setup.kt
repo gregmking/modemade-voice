@@ -1,5 +1,10 @@
 package com.gregmking.modemade.voice
 
+import com.gregmking.modemade.design.api.AppTextField
+import com.gregmking.modemade.design.api.GroupRow
+import com.gregmking.modemade.design.api.RowText
+import com.gregmking.modemade.design.api.AppContentRow
+import com.gregmking.modemade.design.api.AppRowGroup
 import android.Manifest
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -99,8 +104,8 @@ internal fun AddButton(settingUp: Boolean, back: () -> Unit, blocked: () -> Unit
         Words(stringResource(R.string.keyboard_instructions))
         deviceHint()?.let { Words(stringResource(it)) }
         if (context.otherButtonOn()) Words(stringResource(R.string.other_button), TextTone.Error)
-        fun point(title: Int, detail: Int): GroupRow = { Cell(it) { CellText(stringResource(title), stringResource(detail)) } }
-        Group(point(R.string.permission_intent, R.string.permission_detail), point(R.string.sharing_title, R.string.sharing_detail), point(R.string.private_title, R.string.private_detail))
+        fun point(title: Int, detail: Int): GroupRow = { AppContentRow(it) { RowText(stringResource(title), stringResource(detail)) } }
+        AppRowGroup(point(R.string.permission_intent, R.string.permission_detail), point(R.string.sharing_title, R.string.sharing_detail), point(R.string.private_title, R.string.private_detail))
     }
 }
 
@@ -135,11 +140,11 @@ internal fun Blocked(settingUp: Boolean, back: () -> Unit) {
     val context = LocalContext.current
     Page(stringResource(R.string.blocked_title), back, if (settingUp) 2 else 0, foot = { Main(R.string.app_info, context::openAppInfo) }) {
         Words(stringResource(R.string.blocked_body))
-        Group(*listOf(R.string.blocked_info, R.string.blocked_menu, R.string.blocked_allow, R.string.blocked_return).mapIndexed<Int, GroupRow> { index, step ->
+        AppRowGroup(*listOf(R.string.blocked_info, R.string.blocked_menu, R.string.blocked_allow, R.string.blocked_return).mapIndexed<Int, GroupRow> { index, step ->
             { position ->
-                Cell(position) {
+                AppContentRow(position) {
                     AppText("${index + 1}", Modifier.widthIn(min = 24.dp), TextRole.Title, TextTone.Accent)
-                    CellText(stringResource(step))
+                    RowText(stringResource(step))
                 }
             }
         }.toTypedArray())
@@ -177,9 +182,10 @@ internal fun GeminiKey(settings: Settings, verify: suspend (String) -> Unit = { 
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Words(stringResource(R.string.gemini_label), TextTone.Content, TextRole.Label)
-        Field(field, stringResource(R.string.gemini_label), stringResource(if (stored) R.string.key_saved else R.string.key_paste), secret = true, wrong = failed)
-        Words(stringResource(status ?: R.string.gemini_help), if (failed) TextTone.Error else TextTone.Secondary, TextRole.Supporting)
+        val note = stringResource(status ?: R.string.gemini_help)
+        AppTextField(field, stringResource(R.string.gemini_label), secret = true, error = note.takeIf { failed },
+            placeholder = stringResource(if (stored) R.string.key_saved else R.string.key_paste))
+        if (!failed) Words(note, role = TextRole.Supporting)
     }
     AppActionPair(LabeledAction(stringResource(R.string.verify_again), enabled = !busy && field.text.isNotBlank(), onClick = {
         val key = field.text.toString().trim()
@@ -242,7 +248,7 @@ internal fun TryIt(settingUp: Boolean, connected: Boolean, back: () -> Unit, don
         else if (field.text.isNotEmpty()) Main(R.string.done, done)
         if (settingUp && field.text.isEmpty()) Quiet(R.string.skip, done)
     }) {
-        Field(field, stringResource(R.string.try_title), stringResource(R.string.try_help), Modifier.focusRequester(focus), least = 144.dp)
+        AppTextField(field, stringResource(R.string.try_title), Modifier.focusRequester(focus), placeholder = stringResource(R.string.try_help), minLines = 5, maxLines = 8, showLabel = false)
         Words(stringResource(if (lost) R.string.service_disconnected_info else R.string.try_position), role = TextRole.Supporting)
     }
 }

@@ -31,29 +31,6 @@ import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.TextTone
 import kotlin.math.abs
 
-/** How far text on the page itself is moved in, to line up with what is in the rows. */
-internal val WordsInset = 0.dp
-internal val RowInset = 12.dp
-/** The space modemade-ui leaves beside the label of a text button. */
-internal val QuietInset = 20.dp
-internal val SectionTone = TextTone.Content
-internal val LeadColor: Color @Composable @ReadOnlyComposable get() = Modemade.tokens.colors.onSurface
-
-@Composable
-internal fun Modifier.fieldLook(focused: Boolean, wrong: Boolean): Modifier {
-    val colors = Modemade.tokens.colors
-    val shape = RoundedCornerShape(10.dp)
-    val line = if (wrong) colors.error else if (focused) colors.onSurface else colors.outline
-    return background(colors.raised, shape).border(if (focused || wrong) 2.dp else 1.dp, line, shape)
-}
-
-@Composable
-internal fun Steps(step: Int, of: Int) = Row(Modifier, Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
-    val colors = Modemade.tokens.colors
-    repeat(of) { Canvas(Modifier.size(7.dp).background(if (it == step - 1) colors.accent else if (it < step) colors.onPage else colors.outline, CircleShape)) {} }
-    AppText("$step/$of", Modifier.padding(start = 6.dp), TextRole.Numeric, TextTone.Secondary)
-}
-
 @Composable
 private fun Modifier.panel() = fillMaxWidth().background(Modemade.tokens.colors.surface, RoundedCornerShape(16.dp)).padding(20.dp)
 

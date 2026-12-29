@@ -1,0 +1,7 @@
+android.permission.ACCESS_NETWORK_STATE
+android.permission.FOREGROUND_SERVICE
+android.permission.FOREGROUND_SERVICE_MICROPHONE
+android.permission.INTERNET
+android.permission.POST_NOTIFICATIONS
+android.permission.RECORD_AUDIO
+com.gregmking.modemade.voice.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION

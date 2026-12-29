@@ -1,5 +1,17 @@
 package com.gregmking.modemade.voice
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
+import com.gregmking.modemade.design.api.AppMessageBar
+import com.gregmking.modemade.design.api.LocalUiMessages
+import com.gregmking.modemade.design.api.UiMessageTimeout
+import com.gregmking.modemade.design.api.UiMessages
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -94,8 +106,11 @@ internal fun App() {
     }
     BackHandler(path.size > 1) { back() }
 
+    val messages = remember { UiMessages() }
+    UiMessageTimeout(messages)
     // Each screen keeps its place while another one is open on top of it.
     val places = rememberSaveableStateHolder()
+    CompositionLocalProvider(LocalUiMessages provides messages) { Box {
     Crossfade(path.last(), animationSpec = Modemade.tokens.motion.fadeSpec, label = "screen") { screen ->
         places.SaveableStateProvider(screen) {
             when (screen) {
@@ -128,4 +143,6 @@ internal fun App() {
             }
         }
     }
+    AppMessageBar(stringResource(R.string.close), Modifier.align(Alignment.BottomCenter).safeDrawingPadding().widthIn(max = 560.dp))
+    } }
 }

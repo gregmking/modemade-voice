@@ -1,5 +1,10 @@
 package com.gregmking.modemade.voice
 
+import com.gregmking.modemade.design.api.AppTextField
+import com.gregmking.modemade.design.api.UiSymbol
+import com.gregmking.modemade.design.api.GroupRow
+import com.gregmking.modemade.design.api.AppContentRow
+import com.gregmking.modemade.design.api.AppRowGroup
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,21 +44,21 @@ internal fun OptionsPage(settings: Settings, unreadable: Boolean, go: (Screen) -
     val saving = settings.watch { saveHistory }
     val preview = settings.watch { showPreview }
     Section(R.string.style_title)
-    Group(
+    AppRowGroup(
         { Option(it, R.string.style_smart, R.string.style_smart_info, !exact) { settings.verbatim = false } },
         { Option(it, R.string.style_exact, R.string.style_exact_info, exact) { settings.verbatim = true } },
     )
     Section(R.string.while_talking)
-    Group({ Switch(it, R.string.live_words, R.string.live_words_info, words) { on -> settings.liveWords = on } })
+    AppRowGroup({ Switch(it, R.string.live_words, R.string.live_words_info, words) { on -> settings.liveWords = on } })
     Section(R.string.terms_title)
-    Group({ position -> Cell(position) { Vocabulary(settings, Modifier.weight(1f)) } })
+    AppRowGroup({ position -> AppContentRow(position) { Vocabulary(settings, Modifier.weight(1f)) } })
     Section(R.string.gemini)
-    Group({
+    AppRowGroup({
         val state = if (unreadable) R.string.check_needed else if (hasKey) R.string.key_saved else R.string.add_key
-        Link(it, R.drawable.ic_key, stringResource(R.string.api_key), stringResource(state)) { go(Screen.Gemini) }
+        Link(it, UiSymbol.Key, stringResource(R.string.api_key), stringResource(state)) { go(Screen.Gemini) }
     })
     Section(R.string.on_this_phone)
-    Group(
+    AppRowGroup(
         { Switch(it, R.string.save_history, R.string.save_help, saving) { on -> settings.saveHistory = on } },
         if (saving) ({ Switch(it, R.string.show_preview, null, preview) { on -> settings.showPreview = on } }) else null,
     )
@@ -89,9 +94,10 @@ private fun Vocabulary(settings: Settings, modifier: Modifier) = Column(modifier
     val changed = draft.stored != null && input != draft.stored
     AppText(stringResource(R.string.terms_label))
     AppText(stringResource(R.string.terms_help), role = TextRole.Supporting, tone = TextTone.Secondary)
-    Field(draft.field, stringResource(R.string.terms_label), stringResource(R.string.terms_hint), wrong = terms == null, enabled = draft.stored != null && !busy, lines = 2)
-    val note = if (terms == null) R.string.terms_limit else if (changed) R.string.terms_unsaved.takeIf { status != R.string.terms_error } ?: status else status
-    if (note != null) AppText(stringResource(note), role = TextRole.Supporting, tone = if (terms == null || note == R.string.terms_error) TextTone.Error else TextTone.Secondary)
+    AppTextField(draft.field, stringResource(R.string.terms_label), error = if (terms == null) stringResource(R.string.terms_limit) else null,
+        enabled = draft.stored != null && !busy, placeholder = stringResource(R.string.terms_hint), minLines = 2, maxLines = 8, showLabel = false)
+    val note = if (terms == null) null else if (changed) R.string.terms_unsaved.takeIf { status != R.string.terms_error } ?: status else status
+    if (note != null) AppText(stringResource(note), role = TextRole.Supporting, tone = if (note == R.string.terms_error) TextTone.Error else TextTone.Secondary)
     if (changed) AppButton(stringResource(R.string.terms_save), {
         busy = true
         scope.launch {
@@ -116,7 +122,7 @@ internal fun GeminiPage(settings: Settings, back: () -> Unit) = Page(stringResou
 
 @Composable
 internal fun LicensesPage(open: (Int) -> Unit, back: () -> Unit) = Page(stringResource(R.string.licenses), back) {
-    Group(*skinLicenses.mapIndexed<Pair<String, *>, GroupRow> { index, (name, _) ->
+    AppRowGroup(*skinLicenses.mapIndexed<Pair<String, *>, GroupRow> { index, (name, _) ->
         { position -> AppListRow(name, onClick = { open(index) }, groupPosition = position) }
     }.toTypedArray())
 }

@@ -28,27 +28,6 @@ import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.TextTone
 
-/** How far text on the page itself is moved in, to line up with what is in the rows. */
-internal val WordsInset = 12.dp
-internal val RowInset = 16.dp
-/** The space modemade-ui leaves beside the label of a text button. */
-internal val QuietInset = 12.dp
-internal val SectionTone = TextTone.Accent
-internal val LeadColor: Color @Composable @ReadOnlyComposable get() = Modemade.tokens.colors.accent
-
-@Composable
-internal fun Modifier.fieldLook(focused: Boolean, wrong: Boolean): Modifier {
-    val colors = Modemade.tokens.colors
-    val color = if (wrong) colors.error else if (focused) colors.accent else colors.secondaryText
-    return border(if (focused || wrong) 2.dp else 1.dp, color, RoundedCornerShape(16.dp))
-}
-
-@Composable
-internal fun Steps(step: Int, of: Int) = Row(Modifier.padding(horizontal = WordsInset), Arrangement.spacedBy(4.dp)) {
-    val colors = Modemade.tokens.colors
-    repeat(of) { Canvas(Modifier.weight(1f).height(6.dp).background(if (it < step) colors.accent else colors.raised, RoundedCornerShape(3.dp))) {} }
-}
-
 @Composable
 private fun ink(live: Boolean) = if (live) colorResource(R.color.on_capsule) else Modemade.tokens.colors.onSelected
 

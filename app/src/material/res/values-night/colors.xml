@@ -20,6 +20,4 @@
     <color name="menu_check">@android:color/system_primary_dark</color>
     <color name="overlay_edge">#00000000</color>
     <color name="capsule_shadow">#FF000000</color>
-    <color name="icon_background">@android:color/system_primary_container_dark</color>
-    <color name="icon_mark">@android:color/system_on_primary_container_dark</color>
 </resources>

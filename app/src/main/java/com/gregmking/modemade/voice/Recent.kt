@@ -1,9 +1,12 @@
 package com.gregmking.modemade.voice
 
+import com.gregmking.modemade.design.api.LocalUiMessages
+import com.gregmking.modemade.design.api.GroupRow
+import com.gregmking.modemade.design.api.AppContentRow
+import com.gregmking.modemade.design.api.AppRowGroup
 import android.content.Context
 import android.text.format.DateUtils
 import android.text.format.Formatter
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -45,15 +48,17 @@ internal fun RecentPage(history: History, settings: Settings, sendNow: (File) ->
     val saving = settings.watch { saveHistory }
     val trouble = settings.watch { trouble }
     val scope = rememberCoroutineScope()
+    val messages = LocalUiMessages.current
+    val needsService = stringResource(R.string.retry_needs_service)
     var confirm by remember { mutableStateOf(false) }
 
     if (!saving) Words(stringResource(R.string.recent_off))
     if (unsent.isNotEmpty()) {
         Section(R.string.not_sent)
         trouble?.takeIf { it.sending && sending == null }?.let { Words(stringResource(it.about), TextTone.Error) }
-        Group(*unsent.map<File, GroupRow> { file ->
+        AppRowGroup(*unsent.map<File, GroupRow> { file ->
             { position ->
-                Cell(position) {
+                AppContentRow(position) {
                     Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
                         val seconds = file.length() / BYTES_PER_SECOND
                         AppText(context.moment(file.madeAt), role = TextRole.Supporting, tone = TextTone.Secondary)
@@ -64,7 +69,7 @@ internal fun RecentPage(history: History, settings: Settings, sendNow: (File) ->
                         }, seconds / 60, seconds % 60))
                         Buttons {
                             if (saving && file != sending) AppButton(stringResource(R.string.retry), {
-                                if (!sendNow(file)) Toast.makeText(context, R.string.retry_needs_service, Toast.LENGTH_LONG).show()
+                                if (!sendNow(file)) messages?.show(needsService)
                             }, kind = ButtonKind.Secondary)
                             AppButton(stringResource(R.string.delete), {
                                 DictationService.cancelRetry(file)
@@ -80,9 +85,9 @@ internal fun RecentPage(history: History, settings: Settings, sendNow: (File) ->
     }
     if (said.isNotEmpty()) {
         if (unsent.isNotEmpty()) Section(R.string.dictations)
-        Group(*said.map<Said, GroupRow> { one ->
+        AppRowGroup(*said.map<Said, GroupRow> { one ->
             { position ->
-                Cell(position) {
+                AppContentRow(position) {
                     Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
                         AppText(context.moment(one.at), role = TextRole.Supporting, tone = TextTone.Secondary)
                         AppText(one.text)

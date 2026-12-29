@@ -1,5 +1,8 @@
 package com.gregmking.modemade.voice
 
+import com.gregmking.modemade.design.api.RowText
+import com.gregmking.modemade.design.api.AppContentRow
+import com.gregmking.modemade.design.api.AppRowGroup
 import android.app.StatusBarManager
 import android.appwidget.AppWidgetManager
 import android.graphics.drawable.Icon
@@ -43,8 +46,8 @@ import kotlinx.coroutines.delay
 
 /** One way to start, and [act], what can be done about it. */
 @Composable
-private fun Way(position: GroupPosition, name: Int, about: String, act: Int?, onClick: () -> Unit = {}) = Cell(position, onClick.takeIf { act != null }) {
-    CellText(stringResource(name), about)
+private fun Way(position: GroupPosition, name: Int, about: String, act: Int?, onClick: () -> Unit = {}) = AppContentRow(position, onClick = onClick.takeIf { act != null }) {
+    RowText(stringResource(name), about)
     if (act != null) AppText(stringResource(act), role = TextRole.Label, tone = TextTone.Accent)
 }
 
@@ -61,7 +64,7 @@ internal fun WaysPage(settings: Settings, go: (Screen) -> Unit, back: () -> Unit
     val hold = settings.watch { actionHold }
     val dictate = stringResource(R.string.dictate)
     Words(stringResource(R.string.ways_help))
-    Group(
+    AppRowGroup(
         { Way(it, R.string.button_title, stringResource(R.string.button_about), null) },
         {
             val use = when {
@@ -85,7 +88,7 @@ internal fun WaysPage(settings: Settings, go: (Screen) -> Unit, back: () -> Unit
         },
     )
     val copies = settings.watch { autoCopy }
-    Group({ Switch(it, R.string.auto_copy, R.string.auto_copy_info, copies) { on -> settings.autoCopy = on } })
+    AppRowGroup({ Switch(it, R.string.auto_copy, R.string.auto_copy_info, copies) { on -> settings.autoCopy = on } })
 }
 
 /** Learns a button by having it pressed, on any phone. */
@@ -101,20 +104,20 @@ internal fun KeyPage(settings: Settings, connected: Boolean, go: (Screen) -> Uni
         else -> {
             val hold = settings.watch { actionHold }
             val canHold = settings.watch { actionCanHold }
-            Group({
-                Cell(it) {
-                    CellText(known.name(LocalContext.current), stringResource(R.string.key_ready))
+            AppRowGroup({
+                AppContentRow(it) {
+                    RowText(known.name(LocalContext.current), stringResource(R.string.key_ready))
                     Glyph(R.drawable.ic_check)
                 }
             })
             Column(Modifier.selectableGroup()) {
-                Group(
+                AppRowGroup(
                     if (canHold) ({ Option(it, R.string.key_hold, R.string.key_hold_info, hold) { settings.actionHold = true } }) else null,
                     { Option(it, R.string.key_press, R.string.key_press_info, !hold) { settings.actionHold = false } },
                 )
             }
             AppActionPair(LabeledAction(stringResource(R.string.try_out), { go(Screen.Try) }))
-            Group({ Way(it, R.string.key_double, stringResource(R.string.key_double_info), R.string.show_how) { go(Screen.KeyHelp) } })
+            AppRowGroup({ Way(it, R.string.key_double, stringResource(R.string.key_double_info), R.string.show_how) { go(Screen.KeyHelp) } })
             QuietButton(R.string.key_other) { settings.actionKey = null }
         }
     }
@@ -163,7 +166,7 @@ internal fun KeyHelpPage(back: () -> Unit, maker: String = Build.MANUFACTURER) =
     } else Words(stringResource(R.string.key_double_help))
     Section(R.string.key_silent)
     Words(stringResource(R.string.key_app))
-    Group({
+    AppRowGroup({
         Switch(it, R.string.key_app_switch, R.string.key_app_info, listed) { on ->
             DictateActivity.list(context, on)
             listed = DictateActivity.listed(context)

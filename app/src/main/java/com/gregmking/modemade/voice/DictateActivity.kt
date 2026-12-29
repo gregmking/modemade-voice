@@ -35,7 +35,7 @@ class DictateActivity : Activity() {
         /** Under a long press on the app's icon. */
         fun offerShortcut(context: Context) {
             val shortcut = ShortcutInfo.Builder(context, "dictate").setShortLabel(context.getString(R.string.dictate))
-                .setIcon(Icon.createWithResource(context, R.drawable.ic_launcher)).setIntent(intent(context)).build()
+                .setIcon(Icon.createWithResource(context, R.mipmap.ic_launcher)).setIntent(intent(context)).build()
             try {
                 context.getSystemService(ShortcutManager::class.java)?.dynamicShortcuts = listOf(shortcut)
             } catch (_: RuntimeException) {

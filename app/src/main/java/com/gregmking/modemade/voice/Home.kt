@@ -1,6 +1,10 @@
 package com.gregmking.modemade.voice
 
-import android.widget.Toast
+import com.gregmking.modemade.design.api.LocalUiMessages
+import com.gregmking.modemade.design.api.AppIconButton
+import com.gregmking.modemade.design.api.UiSymbol
+import com.gregmking.modemade.design.api.AppContentRow
+import com.gregmking.modemade.design.api.AppRowGroup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -52,10 +56,10 @@ internal fun Home(settings: Settings, hitch: Hitch?, history: History?, go: (Scr
         LabeledAction(stringResource(hitch?.fix ?: R.string.try_here), { go(hitch?.goTo ?: Screen.Try) }),
     )
     AppSegmented(listOf(stringResource(R.string.style_smart), stringResource(R.string.style_exact)), if (exact) 1 else 0, { settings.verbatim = it == 1 })
-    Group(
+    AppRowGroup(
         latest?.let { one ->
             { position ->
-                Cell(position) {
+                AppContentRow(position) {
                     Column(Modifier.weight(1f)) {
                         AppText(stringResource(R.string.latest, context.moment(one.at)), role = TextRole.Supporting, tone = TextTone.Secondary)
                         AppText(one.text, maxLines = 3)
@@ -64,13 +68,13 @@ internal fun Home(settings: Settings, hitch: Hitch?, history: History?, go: (Scr
                 }
             }
         },
-        { Link(it, R.drawable.ic_clock, stringResource(R.string.recent_title), recentLine(unsent)) { go(Screen.Recent) } },
+        { Link(it, UiSymbol.History, stringResource(R.string.recent_title), recentLine(unsent)) { go(Screen.Recent) } },
         {
             val ways = listOfNotNull(stringResource(R.string.button_title), key?.name(context)).joinToString()
-            Link(it, R.drawable.ic_keyboard, stringResource(R.string.ways_title), ways) { go(Screen.Ways) }
+            Link(it, UiSymbol.Keyboard, stringResource(R.string.ways_title), ways) { go(Screen.Ways) }
         },
-        { Link(it, R.drawable.ic_key, stringResource(R.string.options), stringResource(R.string.options_about)) { go(Screen.Options) } },
-        { Link(it, R.drawable.ic_shield, stringResource(R.string.diagnostics), stringResource(R.string.diagnostics_help)) { go(Screen.Diagnostics) } },
+        { Link(it, UiSymbol.Key, stringResource(R.string.options), stringResource(R.string.options_about)) { go(Screen.Options) } },
+        { Link(it, UiSymbol.Shield, stringResource(R.string.diagnostics), stringResource(R.string.diagnostics_help)) { go(Screen.Diagnostics) } },
     )
 }
 
@@ -106,7 +110,7 @@ private fun recentLine(unsent: List<File>): String {
 @Composable
 internal fun CopyButton(text: String) {
     val context = LocalContext.current
-    RoundButton(stringResource(R.string.copy_short), {
-        if (!context.copy(text)) Toast.makeText(context, R.string.copy_failed, Toast.LENGTH_SHORT).show()
-    }) { Glyph(R.drawable.ic_copy, Modifier.size(20.dp)) }
+    val messages = LocalUiMessages.current
+    val failed = stringResource(R.string.copy_failed)
+    AppIconButton(UiSymbol.Copy, stringResource(R.string.copy_short), { if (!context.copy(text)) messages?.show(failed) }, filled = true)
 }
