@@ -12,6 +12,8 @@ version and keyboard next to anything that is off.
 
 - [ ] A fresh install: setup goes from step to step, skips what is already allowed, and comes back from Android's settings by itself
 - [ ] Back, by gesture and by button, leads to where a page was opened, at the same place in it
+- [ ] Setup, after the microphone: the wave or dots move with a voice and lie flat without one, the system microphone sign goes when the page or the app is left, and with microphone access off for all apps the page says there is no sound
+- [ ] Launch: the mark draws itself and hands over to the page without a jump, in light and dark
 - [ ] With another dictation button switched on (Sooner Said, or the other build), setup and Setup check say so
 - [ ] A word added under Vocabulary is still there unsaved after turning the phone, and saved after a restart
 - [ ] TalkBack reads every page in order, with the mode, switches and steps as what they are
@@ -41,7 +43,7 @@ version and keyboard next to anything that is off.
 - [ ] The pill comes and goes without a flicker, stays in one place when the keyboard opens or closes, and is clear of the
       camera and the navigation bar in landscape
 - [ ] The check finishes, the cross cancels, and neither is hit by accident while typing or scrolling
-- [ ] The wave or dots follow a quiet and a loud voice, and stand still with animations off
+- [ ] The wave or dots follow a quiet and a loud voice, and stand still with animations off. A second after the voice stops they are flat, and on Pixel the check grows until it says Done. A tap on either half of it finishes
 - [ ] The app beside, above and below the pill still takes taps, and the keyboard stays open
 - [ ] Nothing of the pill is on the lock screen, also when the phone is locked in the middle of a take
 - [ ] Close the keyboard mid-dictation. Capture goes on, and the text still goes in at the cursor. Switch apps instead, and the pill offers **Copy** and leaves the clipboard alone until then.

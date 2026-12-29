@@ -6,6 +6,8 @@ Modemade Voice has no account system, backend, ads, analytics or crash reporting
 
 The app verifies your key with a Gemini Live session without microphone audio. When you dictate, the app streams microphone audio. If you save vocabulary, the terms are encrypted on the device and included in each new transcription and retry. Key verification does not send those terms. Google detects the language and returns formatted text. A new session starts for each recording. The app does not send the text around the cursor, your selection, the active app name or your dictation history.
 
+While you set the app up, one page shows that the microphone hears you. It only measures how loud it is, for as long as that page is on the screen. That sound is not kept or sent.
+
 Cancel stops the stream. It cannot withdraw data already transmitted. If the connection drops while you speak, the app reconnects and sends the recording again from its start, at most three times. Retrying a recording also sends its audio again using the current key. Your Google project may incur charges.
 
 Check the [Gemini API terms](https://ai.google.dev/gemini-api/terms) for data use, retention and regional exceptions. Google may use unpaid API submissions to improve its products and human reviewers may see them. Avoid sensitive dictation. Google describes separate data protections and limited logging for paid services.

@@ -45,7 +45,7 @@ class ModeMenuTest {
     @Test fun drawn() {
         val view = build(exact = false)
         val image = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        Canvas(image).apply { drawColor(service.getColor(R.color.window)) }.let(view::draw)
+        Canvas(image).apply { drawColor(service.pageColor()) }.let(view::draw)
         val night = if (service.resources.configuration.isNightModeActive) "-dark" else ""
         File("build/screens").apply { mkdirs() }.resolve("$skinName-menu$night.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 90, it) }
     }

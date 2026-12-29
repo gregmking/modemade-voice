@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ModemadeVoice" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/window</item>
-        <item name="android:windowSplashScreenBackground">@color/window</item>
+    <!-- Window theme only; everything visible is drawn by Compose. -->
+    <style name="Theme.ModemadeVoice" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/modemade_page</item>
+        <item name="android:windowSplashScreenBackground">@color/modemade_page</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/launch_mark</item>
+        <item name="android:windowSplashScreenAnimationDuration">@integer/launch_mark_millis</item>
     </style>
 </resources>

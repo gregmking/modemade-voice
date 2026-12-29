@@ -19,7 +19,19 @@ internal class CapsuleStyle(
     val gap: Int,
     /** Before the first and after the last of them, unless that is a button. */
     val rim: Int,
+    /** Of its corners, where it is higher than it would be round. */
+    val radius: Int,
+    /** While it listens, when there is more to it than a message. */
+    val talkHeight: Int,
+    val talkWidth: Int,
+    val finishWidth: Int,
+    val finishHeight: Int,
     val finishRadius: Int,
+    /** How wide it gets, with a word on it, once the voice stops. Null if it stays as it is. */
+    val doneWidth: Int?,
+    /** Of what is heard, in sp. */
+    val liveSize: Float,
+    val liveWeight: Int,
     /** Of the keyboard's button while it records. */
     val recordingRadius: Int,
     /** Of the menu that holding that button opens. */
@@ -48,7 +60,17 @@ internal abstract class Meter(context: Context) : View(context) {
     /** How loud it is now compared to the rest, from 0 to 1. */
     protected var size = 0f
         private set
-    private var loudest = SOFT_SPEECH
+    private val loudness = Loudness()
+    private var spoken = false
+    private var still = 0
+    /** There was a voice, and there hasn't been for a while. */
+    val quiet get() = still >= PAUSE
+    /** How much of its end is covered, in pixels. */
+    var covered = 0f
+        set(value) {
+            if (value != field) invalidate()
+            field = value
+        }
     private var since = 0L
     /** In this stage. */
     protected val seconds get() = (SystemClock.uptimeMillis() - since) / 1000f
@@ -66,7 +88,9 @@ internal abstract class Meter(context: Context) : View(context) {
     /** Nothing is being recorded yet. */
     open fun clear() {
         size = 0f
-        loudest = SOFT_SPEECH
+        spoken = false
+        still = 0
+        loudness.reset()
         enter(Stage.Waiting)
     }
 
@@ -76,10 +100,10 @@ internal abstract class Meter(context: Context) : View(context) {
 
     /** Call for every tenth of a second recorded. */
     fun level(value: Float) {
-        // Microphones and voices differ, so what counts is how this compares to the rest. A single bang is soon forgotten.
-        loudest = maxOf(loudest * 0.995f, value, SOFT_SPEECH)
-        val now = ((value / loudest - 0.12f) / 0.5f).coerceIn(0f, 1f)
+        val now = loudness.of(value)
         size += (now - size) * if (now > size) 0.7f else 0.4f
+        if (now > 0.5f) spoken = true
+        still = if (spoken && now < 0.2f) still + 1 else 0
         heard()
         if (stage == Stage.Listening) invalidate()
     }
@@ -88,6 +112,6 @@ internal abstract class Meter(context: Context) : View(context) {
     protected open fun heard() = Unit
 
     private companion object {
-        const val SOFT_SPEECH = 0.02f
+        const val PAUSE = 9 // tenths of a second
     }
 }

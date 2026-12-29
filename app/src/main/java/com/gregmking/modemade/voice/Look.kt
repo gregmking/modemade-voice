@@ -1,5 +1,6 @@
 package com.gregmking.modemade.voice
 
+import androidx.compose.ui.text.TextStyle
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.ColumnScope
@@ -43,15 +44,13 @@ internal fun <T> Settings.watch(read: Settings.() -> T): T {
     return now
 }
 
-/** [step] is its place in setup, if it has one. */
+/** [step] is its place in setup, if it has one. [titleStyle] is for the few pages that open with a large title. */
 @Composable
 internal fun Page(
     title: String, back: (() -> Unit)? = null, step: Int = 0, foot: (@Composable ColumnScope.() -> Unit)? = null,
-    above: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
-) = AppPage(title, stringResource(R.string.back), back, foot = foot, above = {
-    if (step > 0) AppSteps(step, STEPS, stringResource(R.string.step, step, STEPS))
-    above?.invoke()
-}, content = content)
+    above: (@Composable () -> Unit)? = null, titleStyle: TextStyle = Modemade.tokens.typography.hero, content: @Composable ColumnScope.() -> Unit,
+) = AppPage(title, stringResource(R.string.back), back, foot = foot, above = above, titleStyle = titleStyle, content = content,
+    aside = if (step == 0) null else ({ AppSteps(step, STEPS, stringResource(R.string.step, step, STEPS)) }))
 
 private const val STEPS = 4
 

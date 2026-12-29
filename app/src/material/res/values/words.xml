@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What this look says in its own way. -->
+<resources>
+    <string name="hear_title">Say something</string>
+    <string name="hear_about">When the wave moves with your voice, you’re ready to go.</string>
+    <string name="hear_done">It hears me</string>
+    <string name="ready">Ready when you are</string>
+    <!-- %1$s is a picture of the button. -->
+    <string name="home_help">Tap %1$s on your keyboard and talk.</string>
+    <string name="try_here">Try it here</string>
+</resources>
