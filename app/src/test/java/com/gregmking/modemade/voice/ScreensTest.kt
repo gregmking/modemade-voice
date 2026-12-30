@@ -203,6 +203,18 @@ class ScreensTest {
 
     @Test @Config(qualifiers = "+h1200dp") fun diagnostics() = draw("check") { Diagnostics(settings, true, true, true, {}) {} }
     @Test @Config(qualifiers = "+h1200dp-night") fun `diagnostics in the dark`() = draw("check-dark") { Diagnostics(settings, true, false, false, {}) {} }
+    @Test @Config(qualifiers = "+h1200dp") fun `setup check says what the key needs`() {
+        settings.geminiKey = ""
+        draw("check-no-key") { Diagnostics(settings, true, true, true, {}) {} }
+        waitFor(app.getString(R.string.no_key_info))
+        compose.onNodeWithText(app.getString(R.string.check_key_help)).assertDoesNotExist()
+    }
+    @Test @Config(qualifiers = "+h1200dp") fun `setup check reports an unreadable key`() {
+        app.getSharedPreferences("dictation", 0).edit().putString("gemini_key", "AAAA").commit()
+        draw("check-unreadable") { Diagnostics(settings, true, true, true, {}) {} }
+        waitFor(app.getString(R.string.unreadable_key))
+        compose.onNodeWithText(app.getString(R.string.check_key_help)).assertDoesNotExist()
+    }
     @Test fun ways() = draw("ways") { WaysPage(settings, {}) {} }
     @Test @Config(qualifiers = "+night") fun `ways in the dark`() = draw("ways-dark") { WaysPage(settings, {}) {} }
     @Test fun `asks for a button`() = draw("key-find") { KeyPage(settings, true, {}) {} }

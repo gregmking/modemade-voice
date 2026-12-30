@@ -43,7 +43,8 @@ internal fun Diagnostics(
     val scope = rememberCoroutineScope()
     val manager = context.getSystemService(NotificationManager::class.java)
     var internet by remember { mutableStateOf(false) }
-    var readable by remember { mutableStateOf(false) }
+    /** Null until the saved key has been read. */
+    var readable by remember { mutableStateOf<Boolean?>(null) }
     var notifications by remember { mutableStateOf(false) }
     var other by remember { mutableStateOf(false) }
     var asked by rememberSaveable { mutableStateOf(false) }
@@ -77,7 +78,13 @@ internal fun Diagnostics(
         },
         check(R.string.check_audio, microphone) { Do(R.string.app_info, context::openAppInfo) },
         check(R.string.check_network, internet),
-        check(R.string.check_key, readable, { Detail(R.string.check_key_help) }) { Do(R.string.api_key) { go(Screen.Gemini) } },
+        check(R.string.check_key, readable, {
+            Detail(when {
+                !settings.hasKey -> R.string.no_key_info
+                readable == false -> R.string.unreadable_key
+                else -> R.string.check_key_help
+            })
+        }) { Do(R.string.api_key) { go(Screen.Gemini) } },
     )
     AppRowGroup(check(R.string.check_stop, notifications.takeIf { it }, { Detail(R.string.stop_help) }) {
         if (!notifications && !asked && !manager.areNotificationsEnabled()) Do(R.string.allow_notifications) { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
