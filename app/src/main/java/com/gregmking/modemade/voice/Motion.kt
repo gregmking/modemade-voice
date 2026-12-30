@@ -1,5 +1,6 @@
 package com.gregmking.modemade.voice
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Canvas
@@ -7,11 +8,13 @@ import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
+import android.os.SystemClock
 import android.view.View
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /** Goes to its target like a spring that doesn't bounce. The target may change on the way: it goes on from where it is. */
 class Spring(private val near: Float = 0.5f) {
@@ -122,16 +125,25 @@ class Part<out V : View>(val view: V, private val pressable: Boolean = false, pr
     }
 }
 
-/** Three dots, for as long as there is something to wait for. They stand still: what moves is on the pill. */
-class Dots(context: Context) : Drawable() {
+/**
+ * Three dots, for as long as there is something to wait for. [swell] moves them the way its skin does, from the seconds
+ * so far and the dot, 0 to 2: from 0, at rest, to 1. They stand still where animations are off, and while not [seen].
+ */
+internal class Dots(context: Context, private val swell: (Float, Int) -> Float, private val seen: () -> Boolean) : Drawable() {
     private val density = context.resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE } // tinted by its button
+    private var opacity = 255
+    private val since = SystemClock.uptimeMillis()
 
     override fun draw(canvas: Canvas) {
-        for (i in -1..1) {
-            val x = bounds.exactCenterX() + i * 8 * density
-            canvas.drawCircle(x, bounds.exactCenterY(), 2 * density, paint)
+        val moves = ValueAnimator.areAnimatorsEnabled()
+        val seconds = (SystemClock.uptimeMillis() - since) / 1000f
+        for (i in 0..2) {
+            val now = if (moves) swell(seconds, i) else 1f
+            paint.alpha = (opacity * (0.4f + 0.6f * now)).roundToInt()
+            canvas.drawCircle(bounds.exactCenterX() + (i - 1) * 8 * density, bounds.exactCenterY(), (1.5f + now) * density, paint)
         }
+        if (moves && seen()) invalidateSelf()
     }
 
     override fun getIntrinsicWidth() = (24 * density).toInt()
@@ -143,7 +155,7 @@ class Dots(context: Context) : Drawable() {
     }
 
     override fun setAlpha(alpha: Int) {
-        paint.alpha = alpha
+        opacity = alpha
         invalidateSelf()
     }
 

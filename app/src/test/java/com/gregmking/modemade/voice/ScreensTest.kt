@@ -25,6 +25,8 @@ import java.io.File
 import java.io.IOException
 import java.net.SocketTimeoutException
 import javax.crypto.KeyGenerator
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -122,6 +124,28 @@ class ScreensTest {
         compose.waitUntil(5_000) { history.said.value.isEmpty() }
         waitFor("No dictations yet")
         save("recent-empty", compose.onRoot().captureToImage().asAndroidBitmap())
+    }
+    @Test fun `a recording being sent says so`() {
+        val history = history(filled = false)
+        history.save(Recording(ByteArray(80 * BYTES_PER_SECOND), 80 * BYTES_PER_SECOND), System.currentTimeMillis())
+        val sending = MutableStateFlow<File?>(history.unsent.value.single())
+        draw("loading-sending") { RecentPage(history, settings, { true }, sending) {} }
+        compose.onNodeWithText("Sending 1:20", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Try again").assertDoesNotExist()
+        sending.value = null
+        waitFor("1:20 recording, waiting to be sent")
+    }
+    @Test fun `a key being checked says so`() {
+        settings.geminiKey = ""
+        val answer = CompletableDeferred<Unit>()
+        draw("loading-key") { Page("") { GeminiKey(settings, { answer.await() }) } }
+        compose.onNode(hasSetTextAction()).performTextInput("sample")
+        compose.onNodeWithText("Verify key").performScrollTo().performClick()
+        waitFor("Checking key…")
+        compose.onNodeWithText("Verify key").assertIsNotEnabled()
+        save("loading-key", compose.onRoot().captureToImage().asAndroidBitmap())
+        answer.complete(Unit)
+        waitFor("Key verified and saved")
     }
     @Test @Config(qualifiers = "+night") fun `recent in the dark`() = history().let { draw("recent-dark") { RecentPage(it, settings, { true }) {} } }
 

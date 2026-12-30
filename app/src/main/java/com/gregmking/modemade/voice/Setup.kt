@@ -14,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -27,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -34,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.AppActionPair
+import com.gregmking.modemade.design.api.AppBusyMark
 import com.gregmking.modemade.design.api.AppButton
 import com.gregmking.modemade.design.api.AppText
 import com.gregmking.modemade.design.api.ButtonKind
@@ -159,7 +162,10 @@ internal fun GeminiKey(settings: Settings, verify: suspend (String) -> Unit = { 
         val note = stringResource(status ?: R.string.gemini_help)
         AppTextField(field, stringResource(R.string.gemini_label), secret = true, error = note.takeIf { failed },
             placeholder = stringResource(if (stored) R.string.key_saved else R.string.key_paste))
-        if (!failed) Words(note, role = TextRole.Supporting)
+        if (!failed) Row(Modifier.padding(horizontal = Modemade.tokens.spacing.textInset), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (busy) AppBusyMark(size = 20.dp)
+            AppText(note, role = TextRole.Supporting, tone = TextTone.Secondary)
+        }
     }
     AppActionPair(LabeledAction(stringResource(R.string.verify_again), enabled = !busy && field.text.isNotBlank(), onClick = {
         val key = field.text.toString().trim()

@@ -135,7 +135,7 @@ internal fun App() {
                     },
                     history, ::go,
                 )
-                Screen.Recent -> history?.let { RecentPage(it, settings, DictationService::sendNow, ::back) }
+                Screen.Recent -> history?.let { RecentPage(it, settings, DictationService::sendNow, back = ::back) }
                 Screen.Options -> OptionsPage(settings, unreadable, ::go, ::back)
                 Screen.Gemini -> GeminiPage(settings, ::back)
                 Screen.Ways -> WaysPage(settings, ::go, ::back)
