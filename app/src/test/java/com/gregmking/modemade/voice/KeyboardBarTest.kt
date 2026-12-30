@@ -1,7 +1,9 @@
 package com.gregmking.modemade.voice
 
+import android.animation.ValueAnimator
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
@@ -9,6 +11,7 @@ import com.gregmking.modemade.voice.KeyboardBar.Mode
 import java.io.File
 import java.time.Duration
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -95,6 +98,32 @@ class KeyboardBarTest {
         val dots = bar.button.drawable
         bar.mode = Mode.Working
         assertTrue(dots === bar.button.drawable)
+    }
+
+    @Test fun `its dots stop when they can't be seen or animations are off`() {
+        val sheet = Canvas(Bitmap.createBitmap(56.px(), 44.px(), Bitmap.Config.ARGB_8888))
+        fun asksAgain(seen: Boolean): Boolean {
+            var asked = false
+            Dots(service, SelectedCapsule.dots) { seen }.apply {
+                setBounds(0, 0, 24.px(), 24.px())
+                callback = object : Drawable.Callback {
+                    override fun invalidateDrawable(who: Drawable) { asked = true }
+                    override fun scheduleDrawable(who: Drawable, what: Runnable, at: Long) = Unit
+                    override fun unscheduleDrawable(who: Drawable, what: Runnable) = Unit
+                }
+                draw(sheet)
+            }
+            return asked
+        }
+        assertTrue(asksAgain(seen = true))
+        assertFalse(asksAgain(seen = false))
+        fun animate(scale: Float) = ValueAnimator::class.java.getMethod("setDurationScale", Float::class.javaPrimitiveType).invoke(null, scale)
+        try {
+            animate(0f)
+            assertFalse(asksAgain(seen = true))
+        } finally {
+            animate(1f)
+        }
     }
 
     @Test fun `says what a tap does`() {

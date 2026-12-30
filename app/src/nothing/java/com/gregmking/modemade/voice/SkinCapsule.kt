@@ -13,6 +13,8 @@ internal val SelectedCapsule = CapsuleStyle(
     cancelInside = false, gap = 12, rim = 16, radius = 32, talkHeight = 80, talkWidth = 284, talkShare = null,
     finishWidth = 60, finishHeight = 60, finishRadius = 30, doneWidth = null, liveSize = 18f, liveWeight = 450, recordingRadius = 20, menuRadius = 16,
     meterWidth = 119, shortMeterWidth = 49, meter = ::DotGrid, lead = ::RecordingDot,
+    // One is lit at a time.
+    dots = { seconds, dot -> if ((seconds / 0.3f).toInt() % 3 == dot) 1f else 0f },
 )
 
 /** What was heard, a column of dots at a time, up to the red one: now, and the microphone is on. While working, a band of light sweeps across. */

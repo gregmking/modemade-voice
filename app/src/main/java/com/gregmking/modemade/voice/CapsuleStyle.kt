@@ -44,6 +44,8 @@ internal class CapsuleStyle(
     val meter: (Context) -> Meter,
     /** Shows that the microphone is on. */
     val lead: ((Context) -> View)?,
+    /** How the three dots on the keyboard's button move while working, see [Dots]. */
+    val dots: (Float, Int) -> Float,
 )
 
 /** Follows the voice while listening, and shows that something is happening while working. */

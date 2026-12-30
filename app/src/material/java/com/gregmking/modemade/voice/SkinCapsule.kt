@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.os.SystemClock
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.sin
 
 internal val SelectedCapsule = CapsuleStyle(
@@ -13,6 +14,8 @@ internal val SelectedCapsule = CapsuleStyle(
     cancelInside = true, gap = 8, rim = 20, radius = 32, talkHeight = 64, talkWidth = 320, talkShare = 0.7f,
     finishWidth = 56, finishHeight = 48, finishRadius = 18, doneWidth = 120, liveSize = 17f, liveWeight = 570, recordingRadius = 13, menuRadius = 24,
     meterWidth = 96, shortMeterWidth = 40, meter = ::WaveLine, lead = null,
+    // A soft wave goes through them.
+    dots = { seconds, dot -> (1 + cos(2 * PI.toFloat() * (seconds % 1.2f / 1.2f - dot / 6f))) / 2 },
 )
 
 /** A wavy line that grows with the voice, and ripples on through a pause: the microphone is still on. While working, a light runs along it. */

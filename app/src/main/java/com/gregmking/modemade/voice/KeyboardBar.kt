@@ -100,7 +100,10 @@ class KeyboardBar(private val service: AccessibilityService, private val context
         arrange(area.width(), area.height())
         val layer = surface ?: KeyboardSurface(service, context, strip).also { surface = it }
         layer.show(windowId, area)
-        if (!visible) hit = null // A hidden surface takes no taps, and has to be told anew.
+        if (!visible) {
+            hit = null // A hidden surface takes no taps, and has to be told anew.
+            button.invalidate() // Its dots stood still.
+        }
         visible = true
         touch()
     }
@@ -133,7 +136,7 @@ class KeyboardBar(private val service: AccessibilityService, private val context
 
     private fun draw() {
         val recording = mode == Mode.Starting || mode == Mode.Listening
-        button.setImageDrawable(if (mode == Mode.Working) Dots(context) else context.getDrawable(when {
+        button.setImageDrawable(if (mode == Mode.Working) Dots(context, SelectedCapsule.dots) { visible } else context.getDrawable(when {
             recording -> R.drawable.ic_check
             mode == Mode.Failed -> R.drawable.ic_retry
             else -> R.drawable.ic_mark

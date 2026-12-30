@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -19,10 +20,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gregmking.modemade.design.api.AppBusyMark
 import com.gregmking.modemade.design.api.AppButton
 import com.gregmking.modemade.design.api.AppDialog
 import com.gregmking.modemade.design.api.AppStatus
@@ -36,15 +39,17 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun RecentPage(history: History, settings: Settings, sendNow: (File) -> Boolean, back: () -> Unit) = Page(stringResource(R.string.recent_title), back) {
+internal fun RecentPage(history: History, settings: Settings, sendNow: (File) -> Boolean, sendingNow: StateFlow<File?> = DictationService.sending,
+    back: () -> Unit) = Page(stringResource(R.string.recent_title), back) {
     val context = LocalContext.current
     val said by history.said.collectAsState()
     val unsent by history.unsent.collectAsState()
     val bytes by history.bytes.collectAsState()
-    val sending by DictationService.sending.collectAsState()
+    val sending by sendingNow.collectAsState()
     val saving = settings.watch { saveHistory }
     val trouble = settings.watch { trouble }
     val scope = rememberCoroutineScope()
@@ -62,11 +67,14 @@ internal fun RecentPage(history: History, settings: Settings, sendNow: (File) ->
                     Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
                         val seconds = file.length() / BYTES_PER_SECOND
                         AppText(context.moment(file.madeAt), role = TextRole.Supporting, tone = TextTone.Secondary)
-                        AppText(stringResource(when {
-                            file == sending -> R.string.sending_audio
-                            file.extension == "recover" -> R.string.interrupted_audio
-                            else -> R.string.waiting_audio
-                        }, seconds / 60, seconds % 60))
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (file == sending) AppBusyMark()
+                            AppText(stringResource(when {
+                                file == sending -> R.string.sending_audio
+                                file.extension == "recover" -> R.string.interrupted_audio
+                                else -> R.string.waiting_audio
+                            }, seconds / 60, seconds % 60))
+                        }
                         Buttons {
                             if (saving && file != sending) AppButton(stringResource(R.string.retry), {
                                 if (!sendNow(file)) messages?.show(needsService)
