@@ -162,9 +162,9 @@ internal fun GeminiKey(settings: Settings, verify: suspend (String) -> Unit = { 
         val note = stringResource(status ?: R.string.gemini_help)
         AppTextField(field, stringResource(R.string.gemini_label), secret = true, error = note.takeIf { failed },
             placeholder = stringResource(if (stored) R.string.key_saved else R.string.key_paste))
-        if (!failed) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!failed) Row(Modifier.padding(horizontal = Modemade.tokens.spacing.textInset), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (busy) AppBusyMark(size = 20.dp)
-            Words(note, role = TextRole.Supporting)
+            AppText(note, role = TextRole.Supporting, tone = TextTone.Secondary)
         }
     }
     AppActionPair(LabeledAction(stringResource(R.string.verify_again), enabled = !busy && field.text.isNotBlank(), onClick = {
