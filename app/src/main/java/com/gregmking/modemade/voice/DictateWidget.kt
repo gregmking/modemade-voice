@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.util.SizeF
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 
@@ -22,6 +23,8 @@ class DictateWidget : AppWidgetProvider() {
 
     companion object {
         private const val TOGGLE = "toggle"
+        private const val WORD_SP = 19f
+        private const val WORD_MOST_DP = 22f
 
         fun of(context: Context) = ComponentName(context, DictateWidget::class.java)
 
@@ -39,6 +42,8 @@ class DictateWidget : AppWidgetProvider() {
         ) = RemoteViews(context.packageName, layout).apply {
             setViewVisibility(R.id.ready, if (busy) View.GONE else View.VISIBLE)
             setViewVisibility(R.id.busy, if (busy) View.VISIBLE else View.GONE)
+            // The word doesn't get shorter in larger text, and the widget may be two cells wide.
+            setTextViewTextSize(R.id.word, TypedValue.COMPLEX_UNIT_SP, minOf(WORD_SP, WORD_MOST_DP / context.resources.configuration.fontScale))
             setViewVisibility(R.id.time, if (since == null) View.GONE else View.VISIBLE)
             setChronometer(R.id.time, since ?: 0L, null, since != null)
             setContentDescription(R.id.button, context.getString(if (busy) R.string.stop else R.string.dictate))
