@@ -40,7 +40,7 @@ Turning the phone keeps the overlay and only moves it. A change of density, font
 
 The installed build decides the skin. `app/src/material` (Pixel) and `app/src/nothing` each supply `SelectedSkin`, `SelectedCapsule`, the license list, `SkinScreens.kt`, the mark and icons, and the colors used outside Compose. Compose screens use modemade-ui components only.
 
-modemade-ui can't draw over other apps, so the button, capsule, widget and tile are Android views in this app. They take every color by name from the skin's `colors.xml`, with a dark set in `values-night`. Pixel's follow the wallpaper. Nothing's refer to the `modemade_` colors in modemade-ui. `LookTest` checks contrast.
+modemade-ui can't draw over other apps, so the button, capsule, widget and tile are Android views in this app. They take every color by name from the skin's `colors.xml`, with a dark set in `values-night`. The widget is laid out by each skin, from modemade-ui's widget shapes and colors. Pixel's follow the wallpaper. Nothing's refer to the `modemade_` colors in modemade-ui. `LookTest` checks contrast.
 
 The button has its own filled background, since Android gives no reliable keyboard color to match: on Android 17 with Gboard on the Nothing A069P, three opens of a blank editor returned only transparent or missing [background colors](https://developer.android.com/reference/android/view/accessibility/AccessibilityNodeInfo.ExtraRenderingInfo#getBackgroundColor()). In light mode a keyboard with a dark theme of its own can therefore sit close to Nothing's black button, so that and the capsule have a thin gray outline (`overlay_edge`).
 

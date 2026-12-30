@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:id="@+id/button"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:id="@+id/ready"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/modemade_widget_pill"
+            android:baselineAligned="false"
+            android:clipToOutline="true"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingEnd="8dp"
+            android:paddingStart="16dp">
+
+            <ImageView
+                android:layout_width="25.2dp"
+                android:layout_height="32.4dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/widget_mic"
+                android:tint="@color/modemade_widget_title" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="17.5dp"
+                android:autoSizeMinTextSize="10dp"
+                android:autoSizeTextType="uniform"
+                android:fontFamily="@font/modemade_widget_number"
+                android:gravity="center_vertical"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="@string/dictate"
+                android:textColor="@color/modemade_widget_title" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/busy"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/modemade_widget_pill"
+            android:backgroundTint="@color/modemade_widget_accent"
+            android:baselineAligned="false"
+            android:clipToOutline="true"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingEnd="8dp"
+            android:paddingStart="26dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_check"
+                android:tint="@color/modemade_widget_play_fg" />
+
+            <Chronometer
+                android:id="@+id/time"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="28dp"
+                android:autoSizeMinTextSize="10dp"
+                android:autoSizeTextType="uniform"
+                android:fontFamily="@font/modemade_widget_number"
+                android:gravity="center_vertical"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/modemade_widget_play_fg"
+                android:visibility="gone" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

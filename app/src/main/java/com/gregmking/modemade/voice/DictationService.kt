@@ -32,6 +32,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -81,6 +82,7 @@ class DictationService : AccessibilityService() {
             field = value
             timing("state $value")
             if (::keyboard.isInitialized) showState()
+            sinceState.value = if (value == State.Listening) SystemClock.elapsedRealtime() else null
             recordingState.value = value == State.Starting || value == State.Listening
         }
     /** The button that starts dictation, while it is down. */
@@ -126,7 +128,7 @@ class DictationService : AccessibilityService() {
         running = this
         connectionState.value = true
         // Also right away: they may still show a take that ended with the app.
-        scope.launch { recordingState.collect { showElsewhere() } }
+        scope.launch { combine(recordingState, sinceState) { on, since -> on to since }.collect { showElsewhere() } }
         recovery.open()
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
         keyboard.start()
@@ -204,6 +206,7 @@ class DictationService : AccessibilityService() {
         running = null
         connectionState.value = false
         recordingState.value = false
+        sinceState.value = null
         sendingState.value = null
         showElsewhere()
         unregisterReceiver(screenOff)
@@ -692,6 +695,9 @@ class DictationService : AccessibilityService() {
         /** Whether the microphone is on, or about to be. */
         private val recordingState = kotlinx.coroutines.flow.MutableStateFlow(false)
         val recording: kotlinx.coroutines.flow.StateFlow<Boolean> = recordingState
+        /** When the microphone came on, on the clock that counts from when the phone started. */
+        private val sinceState = kotlinx.coroutines.flow.MutableStateFlow<Long?>(null)
+        val listeningSince: kotlinx.coroutines.flow.StateFlow<Long?> = sinceState
 
         /** The saved recording that is being sent. */
         private val sendingState = kotlinx.coroutines.flow.MutableStateFlow<File?>(null)
