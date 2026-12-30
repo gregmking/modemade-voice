@@ -275,8 +275,9 @@ class ScreensTest {
         val sheet = Bitmap.createBitmap((340 * density).toInt(), (180 * density).toInt(), Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(sheet).apply { drawColor(app.pageColor()) }
         for ((row, busy) in listOf(false, true).withIndex()) {
-            for ((column, width) in listOf(70, 180).withIndex()) {
-                val view = DictateWidget.view(app, if (width == 70) 64f else 136f, busy).apply(app, FrameLayout(app))
+            for ((column, width) in listOf(80, 176).withIndex()) {
+                val since = if (busy) android.os.SystemClock.elapsedRealtime() - 12_000 else null
+                val view = DictateWidget.view(app, if (width == 80) R.layout.widget else R.layout.widget_wide, busy, since).apply(app, FrameLayout(app))
                 view.measure(exactly(width * density), exactly(80 * density))
                 view.layout(0, 0, view.measuredWidth, view.measuredHeight)
                 canvas.save()

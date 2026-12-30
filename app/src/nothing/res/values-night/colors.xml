@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Used outside Compose: button, capsule, widget and icon. What this app adds to modemade-ui's colors. -->
+<!-- Used outside Compose: button, capsule and icon. What this app adds to modemade-ui's colors. -->
 <resources>
     <color name="capsule_record">#FFBC1029</color>
     <color name="capsule_dim">#FFCFCFCF</color>

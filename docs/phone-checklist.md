@@ -76,7 +76,7 @@ On each: the button is across from the arrow that hides the keyboard, covers no 
 
 ## Ways to start
 
-- [ ] Widget on the home screen: tap, talk, tap. The pill fades and the result can be pasted. It changes color while recording, also when started with something else
+- [ ] Widget on the home screen: tap, talk, tap. The pill fades and the result can be pasted. It changes color while recording, also when started with something else. Two cells wide, it also shows the time from the moment it listens
 - [ ] Quick settings tile over an app with a field: the shade closes, and the text goes in the field
 - [ ] Action button, held with and without a keyboard: the first word is there, and letting go finishes. A short press does nothing
 - [ ] Volume keys, and typing on a Bluetooth keyboard, are as quick as ever with a button chosen

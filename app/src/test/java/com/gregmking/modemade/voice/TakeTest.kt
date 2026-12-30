@@ -528,12 +528,32 @@ class TakeTest {
     }
 
     @Test fun `the widget says what a tap on it does`() {
-        fun shown() = DictateWidget.views(app).apply(app, android.widget.FrameLayout(app)).findViewById<android.view.View>(R.id.button).contentDescription
-        assertEquals(service.getString(R.string.dictate), shown())
-        listen()
-        assertEquals(service.getString(R.string.stop), shown())
+        fun view(layout: Int = R.layout.widget_wide) = DictateWidget.view(app, layout).apply(app, android.widget.FrameLayout(app))
+        fun shown(id: Int) = view().findViewById<android.view.View>(id).visibility == android.view.View.VISIBLE
+        fun said() = view(R.layout.widget).findViewById<android.view.View>(R.id.button).contentDescription
+        assertEquals(service.getString(R.string.dictate), said())
+        assertTrue(shown(R.id.ready) && !shown(R.id.busy))
+        val before = android.os.SystemClock.elapsedRealtime()
+        type()
+        press()
+        // The microphone isn't on yet: a tap already stops it, but there's no time to show.
+        assertEquals("Starting", state)
+        assertEquals(service.getString(R.string.stop), said())
+        assertTrue(shown(R.id.busy) && !shown(R.id.time))
+        microphone()
+        assertEquals(service.getString(R.string.stop), said())
+        assertTrue(!shown(R.id.ready) && shown(R.id.time))
+        assertTrue(view().findViewById<android.widget.Chronometer>(R.id.time).base >= before)
         dismiss()
-        assertEquals(service.getString(R.string.dictate), shown())
+        assertEquals(service.getString(R.string.dictate), said())
+        assertNull(DictationService.listeningSince.value)
+    }
+
+    @Test fun `the widget as it's sent to the home screen says the same`() {
+        fun said() = DictateWidget.views(app).apply(app, android.widget.FrameLayout(app)).findViewById<android.view.View>(R.id.button).contentDescription
+        assertEquals(service.getString(R.string.dictate), said())
+        listen()
+        assertEquals(service.getString(R.string.stop), said())
     }
 
     @Test fun `nothing is copied unannounced`() {

@@ -7,7 +7,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.util.SizeF
-import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 
@@ -32,13 +31,16 @@ class DictateWidget : AppWidgetProvider() {
             if (placed(context)) AppWidgetManager.getInstance(context).updateAppWidget(of(context), views(context))
         }
 
-        fun views(context: Context) = RemoteViews(mapOf(SizeF(40f, 40f) to view(context, 64f), SizeF(140f, 40f) to view(context, 136f)))
+        fun views(context: Context) = RemoteViews(mapOf(SizeF(40f, 40f) to view(context, R.layout.widget), SizeF(130f, 40f) to view(context, R.layout.widget_wide)))
 
-        internal fun view(context: Context, width: Float, busy: Boolean = DictationService.recording.value) = RemoteViews(context.packageName, R.layout.widget).apply {
-            setViewLayoutWidth(R.id.button, width, TypedValue.COMPLEX_UNIT_DIP)
-            setInt(R.id.button, "setBackgroundResource", if (busy) R.drawable.widget_busy else R.drawable.widget_ready)
-            setViewVisibility(R.id.open, if (busy) View.GONE else View.VISIBLE)
-            setViewVisibility(R.id.close, if (busy) View.VISIBLE else View.GONE)
+        /** The skin draws the button waiting and [busy]. The wide one has the time, once the microphone has been on [since]. */
+        internal fun view(
+            context: Context, layout: Int, busy: Boolean = DictationService.recording.value, since: Long? = DictationService.listeningSince.value,
+        ) = RemoteViews(context.packageName, layout).apply {
+            setViewVisibility(R.id.ready, if (busy) View.GONE else View.VISIBLE)
+            setViewVisibility(R.id.busy, if (busy) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.time, if (since == null) View.GONE else View.VISIBLE)
+            setChronometer(R.id.time, since ?: 0L, null, since != null)
             setContentDescription(R.id.button, context.getString(if (busy) R.string.stop else R.string.dictate))
             setOnClickPendingIntent(
                 R.id.button,
