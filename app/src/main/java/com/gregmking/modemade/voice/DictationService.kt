@@ -82,8 +82,8 @@ class DictationService : AccessibilityService() {
             field = value
             timing("state $value")
             if (::keyboard.isInitialized) showState()
-            sinceState.value = if (value == State.Listening) SystemClock.elapsedRealtime() else null
             recordingState.value = value == State.Starting || value == State.Listening
+            sinceState.value = if (value == State.Listening) SystemClock.elapsedRealtime() else null
         }
     /** The button that starts dictation, while it is down. */
     private var press: Press? = null

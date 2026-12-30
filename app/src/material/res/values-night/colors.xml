@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Used outside Compose: button, capsule, widget and icon. They follow the wallpaper. -->
+<!-- Used outside Compose: button, capsule and icon. They follow the wallpaper. -->
 <resources>
     <color name="key_ready">@android:color/system_primary_container_dark</color>
     <color name="on_key_ready">@android:color/system_on_primary_container_dark</color>

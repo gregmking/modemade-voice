@@ -534,13 +534,26 @@ class TakeTest {
         assertEquals(service.getString(R.string.dictate), said())
         assertTrue(shown(R.id.ready) && !shown(R.id.busy))
         val before = android.os.SystemClock.elapsedRealtime()
-        listen()
+        type()
+        press()
+        // The microphone isn't on yet: a tap already stops it, but there's no time to show.
+        assertEquals("Starting", state)
+        assertEquals(service.getString(R.string.stop), said())
+        assertTrue(shown(R.id.busy) && !shown(R.id.time))
+        microphone()
         assertEquals(service.getString(R.string.stop), said())
         assertTrue(!shown(R.id.ready) && shown(R.id.time))
         assertTrue(view().findViewById<android.widget.Chronometer>(R.id.time).base >= before)
         dismiss()
         assertEquals(service.getString(R.string.dictate), said())
         assertNull(DictationService.listeningSince.value)
+    }
+
+    @Test fun `the widget as it's sent to the home screen says the same`() {
+        fun said() = DictateWidget.views(app).apply(app, android.widget.FrameLayout(app)).findViewById<android.view.View>(R.id.button).contentDescription
+        assertEquals(service.getString(R.string.dictate), said())
+        listen()
+        assertEquals(service.getString(R.string.stop), said())
     }
 
     @Test fun `nothing is copied unannounced`() {
