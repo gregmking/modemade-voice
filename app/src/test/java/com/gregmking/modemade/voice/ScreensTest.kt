@@ -289,6 +289,14 @@ class ScreensTest {
         save(name, sheet)
     }
 
+    @Test @Config(fontScale = 2f) fun `the widget's word stays whole two cells wide, in the largest text`() {
+        val density = app.resources.displayMetrics.density
+        val view = DictateWidget.view(app, R.layout.widget_wide, busy = false, since = null).apply(app, FrameLayout(app))
+        view.measure(exactly(138 * density), exactly(61 * density))
+        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+        view.findViewById<android.widget.TextView>(R.id.word)?.let { assertEquals(0, it.layout.getEllipsisCount(0)) }
+    }
+
     private fun exactly(size: Float) = View.MeasureSpec.makeMeasureSpec(size.toInt(), View.MeasureSpec.EXACTLY)
 
     @Test fun `knows where phones list the service`() {
