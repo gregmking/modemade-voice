@@ -2,6 +2,7 @@ package com.gregmking.modemade.voice
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.ContextParams
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -43,6 +44,8 @@ open class SearchRecognizer : RecognitionService() {
             sound?.close()
             return listener.tell { error(refusal ?: SpeechRecognizer.ERROR_CLIENT) }
         }
+        // Search has the microphone, and answers for it. Without this, Android would want Voice to be allowed to use it right now too, which it is only while its button is on.
+        createContext(ContextParams.Builder().setNextAttributionSource(listener.callingAttributionSource).build())
         take = Take(jobs, settings, sound, listener)
     }
 

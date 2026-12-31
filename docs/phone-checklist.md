@@ -86,6 +86,7 @@ On each: the button is across from the arrow that hides the keyboard, covers no 
 
 - [ ] With a key saved, Search offers Use Modemade Voice. Without one it doesn't
 - [ ] Talk to Search with it on, with long pauses: words appear, and the final text is as clean as a dictation
+- [ ] The same with Voice's button off, and with its microphone permission taken away
 - [ ] Speech in other apps still uses the same recognizer as before, not Voice
 - [ ] Nothing of it is in Recent dictations
 - [ ] Dictating with Voice itself works as before afterwards
