@@ -29,3 +29,4 @@ jobs:
           application-id: com.gregmking.modemade.voice
           options: >-
             --min-sdk 37
+            --notice app/src/main/res/raw/license_silero_mit.txt
