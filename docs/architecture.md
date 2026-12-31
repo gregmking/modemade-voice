@@ -77,7 +77,7 @@ In both skins the capsule is at the left, 40% down the screen, whether a keyboar
 
 `SearchRecognizer` is an Android `RecognitionService` that takes sound from Modemade Search and returns text, through the same `LiveConnection` as a dictation. The `Recording` is only in memory, and nothing reaches the outbox, history or checkpoints. It reports a connection that is lost for good at once, so that Search can go on without it.
 
-It is off until a Gemini key is saved, which is also how Search sees whether Voice is ready. It has no intent filter, so Android doesn't offer it to other apps. The two apps have different signing keys and can't share a permission, so it checks the caller's certificate instead. Debug builds made on one computer have the same certificate, which counts too.
+It is off until a Gemini key is saved, which is also how Search sees whether Voice is ready. Android refuses to connect anyone to a recognizer without the `android.speech.RecognitionService` intent filter, even by name, so it has one. Other apps can therefore see it, but it turns them away, and `selectableAsDefault` keeps it from becoming the phone's own recognizer. It names Search as the one that uses the microphone (`setNextAttributionSource`), so it also works while Voice's button is off or its own microphone permission is missing. The two apps have different signing keys and can't share a permission, so it checks the caller's certificate instead. Debug builds made on one computer have the same certificate, which counts too.
 
 ## Constraints
 

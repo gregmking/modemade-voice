@@ -5,6 +5,7 @@ import android.content.AttributionSource
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Binder
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.Process
@@ -32,6 +33,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.xmlpull.v1.XmlPullParser
 
 internal class OpenRecognizer : SearchRecognizer() {
     override val endpoint get() = address
@@ -66,10 +68,12 @@ class SearchRecognizerTest {
         server.close()
     }
 
+    private val remote = Class.forName("android.speech.IRecognitionListener")
+    private val proxy = Proxy.newProxyInstance(remote.classLoader, arrayOf(remote)) { _, method, with -> if (method.name.startsWith("on")) told.add(method.name to with?.firstOrNull()); if (method.name == "asBinder") binder else null }
+    private val binder = Binder()
+
     /** Android makes it out of sight. */
     private val listener: RecognitionService.Callback by lazy {
-        val remote = Class.forName("android.speech.IRecognitionListener")
-        val proxy = Proxy.newProxyInstance(remote.classLoader, arrayOf(remote)) { _, method, with -> if (method.name.startsWith("on")) told.add(method.name to with?.firstOrNull()); null }
         val made = RecognitionService.Callback::class.java.declaredConstructors.first { it.parameterTypes.any(remote::isAssignableFrom) }.apply { isAccessible = true }
         made.newInstance(*made.parameterTypes.map { type ->
             when {
@@ -90,9 +94,10 @@ class SearchRecognizerTest {
         override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { webSocket.close(1000, null) }
     }).build())
 
-    private fun start(sound: ByteArray? = ByteArray(16000) { 1 }) = service.get().start(Intent().apply {
+    private fun request(sound: ByteArray? = ByteArray(16000) { 1 }) = Intent().apply {
         if (sound != null) putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, ParcelFileDescriptor.open(File(app.cacheDir, "sound").apply { writeBytes(sound) }, ParcelFileDescriptor.MODE_READ_ONLY))
-    }, listener)
+    }
+    private fun start(sound: ByteArray? = ByteArray(16000) { 1 }) = service.get().start(request(sound), listener)
 
     private fun <T> LinkedBlockingQueue<T>.next(): T {
         repeat(400) {
@@ -145,5 +150,33 @@ class SearchRecognizerTest {
         assertEquals(PackageManager.COMPONENT_ENABLED_STATE_ENABLED, state())
         Settings(app).geminiKey = ""
         assertNotEquals(PackageManager.COMPONENT_ENABLED_STATE_ENABLED, state())
+    }
+
+    /** As Android looks for it before it lets Search connect. */
+    @Test fun androidKnowsItAsARecognizerButNotAsTheDefault() {
+        fun found() = app.packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), PackageManager.GET_META_DATA).map { it.serviceInfo }.filter { it.name == SearchRecognizer::class.java.name }
+        assertEquals(0, found().size)
+        Settings(app).geminiKey = "sample"
+        found().single().loadXmlMetaData(app.packageManager, RecognitionService.SERVICE_META_DATA).use { xml ->
+            while (xml.next() != XmlPullParser.START_TAG) Unit
+            assertEquals("recognition-service", xml.name)
+            assertFalse(xml.getAttributeBooleanValue("http://schemas.android.com/apk/res/android", "selectableAsDefault", true))
+        }
+    }
+
+    /** Through Android's part of it, which asks about the microphone unless Voice says whose it is. */
+    @Test fun itWorksWhileVoiceItselfMayNotUseTheMicrophone() {
+        assertEquals(PackageManager.PERMISSION_DENIED, app.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO))
+        Settings(app).geminiKey = "sample"
+        accept()
+        val bound = service.get().onBind(Intent(RecognitionService.SERVICE_INTERFACE))!!
+        val caller = AttributionSource.Builder(Process.myUid()).setPackageName(app.packageName).build()
+        bound.javaClass.methods.first { it.name == "startListening" }.apply { isAccessible = true }.invoke(bound, request(), proxy, caller)
+        shadowOf(app.mainLooper).idle()
+        until("activityEnd")
+        peer.send("""{"serverContent":{"inputTranscription":{"text":"Which night?"},"turnComplete":true}}""")
+        var last = told.next()
+        while (last.first == "onPartialResults") last = told.next()
+        assertEquals("onResults", last.first)
     }
 }
