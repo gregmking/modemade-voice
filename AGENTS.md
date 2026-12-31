@@ -11,7 +11,7 @@ Android dictation app for the Modemade family. It adds a button to the keyboard 
 
 ## The engine comes from Sooner Said
 
-Recording, the Gemini connection, delivery, encryption, recovery and keyboard placement came from Sooner Said 2.1.1 (`01c83f6`), a separate app that is still maintained. Files keep their names so a fix in one can be copied to the other. Avoid renaming or restructuring them without a reason. The changes made here are listed in [NOTICE.md](NOTICE.md).
+Recording, the Gemini connection, delivery, encryption, recovery and keyboard placement came from Sooner Said 2.1.1 (`01c83f6`), a separate app whose repository has since been deleted. The files keep their original names, and the changes made here are listed under those names in [NOTICE.md](NOTICE.md). Avoid renaming or restructuring them without a reason.
 
 Read [docs/architecture.md](docs/architecture.md) before changing dictation, [PRIVACY.md](PRIVACY.md) before changing data handling, and [docs/phone-checklist.md](docs/phone-checklist.md) for checks on a phone.
 
