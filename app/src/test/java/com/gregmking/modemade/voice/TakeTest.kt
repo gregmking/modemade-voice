@@ -50,12 +50,14 @@ class TakeTest {
         // Shared by all tests in this process.
         History.of(service).run { clear(); unsent.value.forEach(::drop) }
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
+        val voice = sample("voice.pcm")
         ShadowAudioRecord.setSourceProvider {
             object : ShadowAudioRecord.AudioRecordSource {
+                private var at = 0
                 override fun readInByteArray(audio: ByteArray, offset: Int, size: Int, blocking: Boolean): Int {
                     Thread.sleep(20) // The real one takes its time too.
                     if (broken) return android.media.AudioRecord.ERROR_DEAD_OBJECT
-                    for (i in 0 until size) audio[offset + i] = if (i / 40 % 2 == 0) 40 else -40
+                    for (i in 0 until size) audio[offset + i] = voice[at++ % voice.size]
                     return size
                 }
             }
@@ -133,8 +135,8 @@ class TakeTest {
         // In real time: the microphone really starts on another thread, and has four seconds before the app gives up.
         until(step = 5) { state != "Starting" }
         assertEquals("Listening", state)
-        // A take that is finished before there is any sound ends as silence.
-        until(step = 5) { take!!.loudest > 0 }
+        // A take that is finished before there is any sound ends as silence, and one with only the start buzz as nothing said.
+        until(step = 5) { take!!.loudest > 0 && take!!.recording.millis >= 600 }
     }
 
     private fun await(expected: String) {
@@ -309,7 +311,7 @@ class TakeTest {
         val live = take!!.live
         until { ReflectionHelpers.getField<GeminiTranscriber?>(live, "stream") != null }
         val stream = ReflectionHelpers.getField<GeminiTranscriber>(live, "stream")
-        ReflectionHelpers.getField<MutableSet<String>>(stream, "guesses") += "hello"
+        ReflectionHelpers.setField(stream, "recognized", true)
     }
 
     @Test fun `what Gemini recognized is never too soft`() {

@@ -325,6 +325,7 @@ class DictationService : AccessibilityService() {
     /** From the pill, or from the keyboard's button while there is no pill. */
     private fun buzz(kind: Int = HapticFeedbackConstants.CONFIRM) {
         pill.unsettle()
+        take?.recording?.shake()
         if (!pill.haptic(kind)) keyboard.haptic(kind)
     }
 

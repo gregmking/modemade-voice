@@ -2,6 +2,7 @@ package com.gregmking.modemade.voice
 
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.decisions
+import android.content.Context
 import android.content.pm.PackageManager
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -146,9 +147,14 @@ internal fun GeminiPage(settings: Settings, back: () -> Unit) = Page(stringResou
     GeminiKey(settings)
 }
 
+/** Of what is in the app from others: the skin's fonts and icons, and what tells speech from noise. */
+internal val licenses: List<Pair<String, (Context) -> String>> = skinLicenses + ("Silero VAD" to { context: Context ->
+    context.resources.openRawResource(R.raw.license_silero_mit).bufferedReader().use { it.readText() }
+})
+
 @Composable
 internal fun LicensesPage(open: (Int) -> Unit, back: () -> Unit) = Page(stringResource(R.string.licenses), back) {
-    AppRowGroup(*skinLicenses.mapIndexed<Pair<String, *>, GroupRow> { index, (name, _) ->
+    AppRowGroup(*licenses.mapIndexed<Pair<String, *>, GroupRow> { index, (name, _) ->
         { position -> AppListRow(name, onClick = { open(index) }, groupPosition = position) }
     }.toTypedArray())
 }
@@ -156,6 +162,6 @@ internal fun LicensesPage(open: (Int) -> Unit, back: () -> Unit) = Page(stringRe
 @Composable
 internal fun LicensePage(index: Int, back: () -> Unit) {
     val context = LocalContext.current
-    val (name, read) = skinLicenses[index]
+    val (name, read) = licenses[index]
     Page(name, back) { Words(remember(index) { read(context) }, role = TextRole.Supporting) }
 }

@@ -51,9 +51,9 @@ internal class GeminiTranscriber(
 
     /** Completes once this connection is of no more use. */
     val failed = CompletableDeferred<Unit>()
-    /** What the guesses so far had in them, as [SpeechCheck.trace] gives it. They follow the sound, so they tell what was said. */
-    val guessed: Set<String> get() = guesses
-    private val guesses: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    /** Whether there were words in the guesses so far. They follow the sound, so someone said something. */
+    @Volatile var recognized = false
+        private set
     val connected get() = ready.isCompleted && failure == null
     @Volatile var failure: IOException? = null
         private set
@@ -111,14 +111,14 @@ internal class GeminiTranscriber(
                 content.optJSONObject("interimInputTranscription")?.let {
                     if (it.isNull("text")) return@let
                     val guess = it.optString("text")
-                    guesses += SpeechCheck.trace(guess)
+                    if (guess.any(Char::isLetterOrDigit)) recognized = true
                     preview(guess)
                 }
                 if (!ending) return
                 if (content.optBoolean("generationComplete")) generated = true
                 // The text may still follow the end of generation, but not the end of the turn.
                 if (content.optBoolean("turnComplete") || generated && finalText != null) {
-                    val final = finalText ?: return fail(if (guessed.isEmpty()) NothingHeard() else GeminiError(502))
+                    val final = finalText ?: return fail(if (!recognized) NothingHeard() else GeminiError(502))
                     result.complete(final.trim())
                 }
             } catch (_: JSONException) {
