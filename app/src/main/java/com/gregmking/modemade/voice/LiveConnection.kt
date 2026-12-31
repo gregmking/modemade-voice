@@ -70,6 +70,12 @@ internal class LiveConnection(
 
     fun added() { stream?.added() }
 
+    /** Waits until it is over. Gives the reason if it was lost for good, or null if it was finished or closed. */
+    suspend fun lost(): IOException? {
+        connection.join()
+        return if (stopping.isCompleted) null else stream?.failure ?: IOException()
+    }
+
     suspend fun finish(): String {
         stopping.complete(Unit)
         val last = connection.await()

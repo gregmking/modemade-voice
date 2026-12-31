@@ -73,6 +73,12 @@ In both skins the capsule is at the left, 40% down the screen, whether a keyboar
 8. A disconnecting service saves the whole eligible recording before it retires the checkpoint. The Outbox sends it when the service is back. After a crash only complete checkpoint intervals remain, and those need a tap.
 9. Eligible failures are encrypted in History. Outbox retries pending recordings serially, with bounded delays on network and transient service failures. None starts during a take, but one that is under way goes on. A new key starts them again. Replay sends PCM at recording speed into a new independent session, with the mode and vocabulary set at that time. A background result goes to history and may be offered for copying. It never types into a newly focused field.
 
+## Writing for Modemade Search
+
+`SearchRecognizer` is an Android `RecognitionService` that takes sound from Modemade Search and returns text, through the same `LiveConnection` as a dictation. The `Recording` is only in memory, and nothing reaches the outbox, history or checkpoints. It reports a connection that is lost for good at once, so that Search can go on without it.
+
+It is off until a Gemini key is saved, which is also how Search sees whether Voice is ready. It has no intent filter, so Android doesn't offer it to other apps. The two apps have different signing keys and can't share a permission, so it checks the caller's certificate instead. Debug builds made on one computer have the same certificate, which counts too.
+
 ## Constraints
 
 The app limits recordings to 570 seconds to allow time within the ten-minute connection limit. SMART has an 8,192-token output limit. Long results can be truncated, and recognition and formatting are fallible. SMART keeps no word-for-word record beside its result. VERBATIM is the choice for that. Review long or sensitive results.

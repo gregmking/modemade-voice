@@ -42,6 +42,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         DictateActivity.offerShortcut(this)
+        // The key may be from before an update.
+        SearchRecognizer.offer(this, Settings(this).hasKey)
         window.isNavigationBarContrastEnforced = false
         handOverLaunch(SelectedSkin)
         setContent { ModemadeTheme(SelectedSkin) { App() } }
