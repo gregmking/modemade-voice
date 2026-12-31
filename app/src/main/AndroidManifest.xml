@@ -85,12 +85,19 @@
         </service>
 
         <!-- Only for Modemade Search, which it checks itself: apps with different keys can't share a permission. Off until there is a Gemini key.
-             Without an intent filter Android doesn't offer it to other apps. -->
+             Android only connects anyone to a recognizer that has this intent filter. The meta-data keeps it from becoming the phone's own. -->
         <service
             android:name=".SearchRecognizer"
             android:enabled="false"
             android:exported="true"
-            tools:ignore="ExportedService" />
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.speech"
+                android:resource="@xml/search_recognizer" />
+        </service>
 
         <service
             android:name=".DictationService"

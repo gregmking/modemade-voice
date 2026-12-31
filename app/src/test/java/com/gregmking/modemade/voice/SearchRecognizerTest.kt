@@ -32,6 +32,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.xmlpull.v1.XmlPullParser
 
 internal class OpenRecognizer : SearchRecognizer() {
     override val endpoint get() = address
@@ -145,5 +146,17 @@ class SearchRecognizerTest {
         assertEquals(PackageManager.COMPONENT_ENABLED_STATE_ENABLED, state())
         Settings(app).geminiKey = ""
         assertNotEquals(PackageManager.COMPONENT_ENABLED_STATE_ENABLED, state())
+    }
+
+    /** As Android looks for it before it lets Search connect. */
+    @Test fun androidKnowsItAsARecognizerButNotAsTheDefault() {
+        fun found() = app.packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), PackageManager.GET_META_DATA).map { it.serviceInfo }.filter { it.name == SearchRecognizer::class.java.name }
+        assertEquals(0, found().size)
+        Settings(app).geminiKey = "sample"
+        found().single().loadXmlMetaData(app.packageManager, RecognitionService.SERVICE_META_DATA).use { xml ->
+            while (xml.next() != XmlPullParser.START_TAG) Unit
+            assertEquals("recognition-service", xml.name)
+            assertFalse(xml.getAttributeBooleanValue("http://schemas.android.com/apk/res/android", "selectableAsDefault", true))
+        }
     }
 }
