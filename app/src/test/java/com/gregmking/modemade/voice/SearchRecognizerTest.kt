@@ -90,7 +90,7 @@ class SearchRecognizerTest {
         override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { webSocket.close(1000, null) }
     }).build())
 
-    private fun start(sound: ByteArray? = ByteArray(6400) { 1 }) = service.get().start(Intent().apply {
+    private fun start(sound: ByteArray? = ByteArray(16000) { 1 }) = service.get().start(Intent().apply {
         if (sound != null) putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, ParcelFileDescriptor.open(File(app.cacheDir, "sound").apply { writeBytes(sound) }, ParcelFileDescriptor.MODE_READ_ONLY))
     }, listener)
 
