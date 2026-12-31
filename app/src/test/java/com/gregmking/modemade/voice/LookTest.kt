@@ -49,8 +49,8 @@ class LookTest {
     }
 
     @Test fun `every license can be read`() {
-        assertEquals(3, skinLicenses.size)
-        for ((name, read) in skinLicenses) assertTrue(name, read(context).length > 500)
+        assertEquals(4, licenses.size)
+        for ((name, read) in licenses) assertTrue(name, read(context).length > 500)
     }
 }
 
