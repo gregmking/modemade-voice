@@ -16,6 +16,15 @@ class Recording(initial: ByteArray = byteArrayOf(), length: Int = initial.size) 
     val seconds get() = size / BYTES_PER_SECOND
     val millis get() = size / (BYTES_PER_SECOND / 1000)
 
+    /** Where the phone vibrated, which the microphone hears. */
+    private val shakes = ArrayList<Int>()
+
+    /** It vibrates from now on. */
+    @Synchronized fun shake() { shakes += size }
+
+    /** Whether some of that is in between these two. */
+    @Synchronized fun shaking(from: Int, to: Int) = shakes.any { from < it + SHAKE && to > it }
+
     init { if (length > 0) add(initial.copyOfRange(0, length)) }
 
     @Synchronized fun freeze() { frozen = true }
@@ -69,6 +78,8 @@ class Recording(initial: ByteArray = byteArrayOf(), length: Int = initial.size) 
 
     companion object {
         private const val BLOCK = 64 * 1024
+        /** A vibration is short, but what is recorded meanwhile comes up to a tenth of a second later. */
+        private const val SHAKE = BYTES_PER_SECOND * 3 / 10
         internal fun read(file: File, vault: Vault): Recording? {
             if (file.length() !in 1..(MAX_AUDIO + 16_384).toLong()) return null
             val recording = Recording()

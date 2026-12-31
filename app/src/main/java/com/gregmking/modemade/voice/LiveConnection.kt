@@ -34,7 +34,7 @@ internal class LiveConnection(
     val offline get() = dropped && stream?.connected != true
 
     /** Whether Gemini has reported any words, also over a connection that was replaced since. */
-    val recognized get() = recognizedBefore || stream?.guessed?.isNotEmpty() == true
+    val recognized get() = recognizedBefore || stream?.recognized == true
 
     private val connection = scope.async(Dispatchers.IO) {
         val key = settings.geminiKey
@@ -55,7 +55,7 @@ internal class LiveConnection(
             }
             if (stopping.isCompleted) return@async next
             dropped = true
-            if (next.guessed.isNotEmpty()) recognizedBefore = true
+            if (next.recognized) recognizedBefore = true
             next.close()
             if (!passing(next.failure) || next.sentAudio && ++resent > MOST_RESENT) return@async next
             timing("reconnect")

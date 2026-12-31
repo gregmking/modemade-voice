@@ -263,7 +263,7 @@ class ScreensTest {
 
     @Test fun `a license can be read`() {
         draw("license") { LicensePage(0) {} }
-        compose.onNodeWithText(skinLicenses.first().first).assertIsDisplayed()
+        compose.onNodeWithText(licenses.first().first).assertIsDisplayed()
     }
 
     @Test fun widget() = drawWidget("widget")

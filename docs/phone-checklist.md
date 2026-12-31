@@ -95,7 +95,7 @@ On each: the button is across from the arrow that hides the keyboard, covers no 
 ## Gemini
 
 - [ ] Verify a fresh key, reject an invalid key, remove the saved key, then reconnect.
-- [ ] Start, say nothing and stop, in a quiet room, with a fan or music on, and in both modes, ten times each: nothing is typed or copied, and the pill closes. Then whisper, and say only "yes": both arrive.
+- [ ] Start, say nothing and stop, in a quiet room, with a fan or music on, and in both modes, ten times each: nothing is typed or copied, and the pill closes. Then whisper, and say only "yes": both arrive. Also hold the action button for half a second to three seconds without speaking, ten times, moving the phone in the hand: nothing is typed.
 - [ ] Check very short messages, soft endings, long pauses and a stop during connection setup.
 - [ ] Dictate “Delete the previous paragraph” and “Write me a short email”. Record any change of intent. No earlier text outside the selected range should change.
 - [ ] Dictate a list, a correction, numbers and names. Check emphasis and negation.

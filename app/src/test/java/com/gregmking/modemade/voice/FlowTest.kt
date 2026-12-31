@@ -99,9 +99,9 @@ class FlowTest {
         }
         options()
         compose.onNodeWithText("Open-source licenses").performScrollTo().performClick()
-        tap(skinLicenses.last().first)
+        tap(licenses.last().first)
         back()
-        compose.onNodeWithText(skinLicenses.first().first).assertIsDisplayed()
+        compose.onNodeWithText(licenses.first().first).assertIsDisplayed()
     }
 
     @Test fun `a button needs the service`() {

@@ -214,7 +214,7 @@ internal class RecordingSession(
     }
 
     /** Whether there may be words in it. What Gemini recognized counts, however soft it was. Once it has drained, on any thread. */
-    fun mayHaveSpeech() = live.recognized || SpeechCheck.mayHaveVoice(recording)
+    fun mayHaveSpeech() = live.recognized || SpeechCheck.hasSpeech(recording)
 
     /** Stops recording and sending, but what there is can still be used. */
     fun rest() {

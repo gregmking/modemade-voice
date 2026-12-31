@@ -147,7 +147,7 @@ class GeminiTranscriberTest {
         accept()
         val settings = Settings(org.robolectric.RuntimeEnvironment.getApplication())
         settings.geminiKey = "sample"
-        val recording = Recording(ByteArray(80))
+        val recording = Recording(ByteArray(3200))
         val session = LiveConnection(this, settings, server.url("/").toString(), recording, firstPause = 10) {}
         try {
             acknowledge()
@@ -184,8 +184,8 @@ class GeminiTranscriberTest {
             val result = async(kotlinx.coroutines.Dispatchers.IO) { session.finish() }
             assertEquals("AQI=", input().getJSONObject("audio").getString("data"))
             assertTrue(input().has("activityEnd"))
-            peer.send("""{"serverContent":{"interimInputTranscription":{"text":"all of it"},"inputTranscription":{"text":"All of it."},"turnComplete":true}}""")
-            assertEquals("All of it.", result.await())
+            peer.send("""{"serverContent":{"interimInputTranscription":{"text":"all"},"inputTranscription":{"text":"All."},"turnComplete":true}}""")
+            assertEquals("All.", result.await())
         } finally {
             session.close()
         }
@@ -292,26 +292,32 @@ class GeminiTranscriberTest {
         result.await()
     }
 
-    private val loud = ByteArray(BYTES_PER_SECOND) { if (it / 40 % 2 == 0) 20 else -20 }
-    private val reply = """"inputTranscription":{"text":"I'm ready to assist. What can I help you with?"}"""
+    private val voice = sample("voice.pcm")
+    /** As loud, but nobody speaks. */
+    private val noise = ByteArray(BYTES_PER_SECOND * 3).also { java.util.Random(7).nextBytes(it); for (i in it.indices) if (i % 2 == 1) it[i] = (it[i] / 40).toByte() }
+    private fun heard(text: String) = """"interimInputTranscription":{"text":"$text"}"""
+    private fun final(text: String) = """"inputTranscription":{"text":"$text"}"""
+    private val reply = "I'm sorry, but I don't have any previous text to work with. Please provide the text you would like me to edit or continue."
 
-    @Test fun anAnswerToNoiseIsNoText() = assertEquals("", checked(Recording(loud), reply).getOrThrow())
+    @Test fun anAnswerToNoiseIsNoText() = assertEquals("", checked(Recording(noise), final(reply)).getOrThrow())
 
-    @Test fun moreThanFitsInAShortLoudRecordingIsNoText() = assertEquals("", checked(Recording(loud),
-        """"inputTranscription":{"text":"Certainly, tell me which paragraph needs another look and it will be rewritten."}""").getOrThrow())
+    @Test fun textThatWasSaidIsKeptWhateverItSays() = assertEquals("How can I help you?", checked(Recording(voice), final("How can I help you?")).getOrThrow())
 
-    @Test fun anAnswerInsteadOfWhatWasSaidIsAFailure() {
-        val error = checked(Recording(loud), """"interimInputTranscription":{"text":"buy milk and eggs"}""", reply).exceptionOrNull()
-        assertEquals(Trouble.Service, Trouble.of(error as IOException))
-    }
+    @Test fun moreThanAnyoneCouldSayIsNoText() = assertEquals("", checked(Recording(voice.copyOf(BYTES_PER_SECOND)), final(reply)).getOrThrow())
 
-    @Test fun aTurnWithoutAnyTextIsNothingWhenThereWasHardlyAnySound() = assertEquals("", checked(Recording(ByteArray(6400))).getOrThrow())
+    @Test fun smartModeMayWriteMoreThanWasSaid() =
+        assertEquals(reply, checked(Recording(voice.copyOf(BYTES_PER_SECOND)), heard("write an apology"), final(reply)).getOrThrow())
 
-    @Test fun aTurnWithoutAnyTextIsAFailureWhenThereWasALotOfSound() =
-        assertTrue(checked(Recording(loud)).exceptionOrNull() is GeminiError)
+    @Test fun aWhisperCountsWhenGeminiHeardWords() = assertEquals("Meet me at six.", checked(Recording(noise), heard("meet me"), final("Meet me at six.")).getOrThrow())
 
-    @Test fun textMayFollowTheEndOfGeneration() = assertEquals("Yes.", checked(Recording(loud.copyOf(6400)),
-        """"generationComplete":true""", """"inputTranscription":{"text":"Yes."}""").getOrThrow())
+    @Test fun aGuessWithoutWordsIsNoProof() = assertEquals("", checked(Recording(noise), heard("..."), final("Hello.")).getOrThrow())
+
+    @Test fun aTurnWithoutAnyTextIsNothingWhenNobodySpoke() = assertEquals("", checked(Recording(noise)).getOrThrow())
+
+    @Test fun aTurnWithoutAnyTextIsAFailureWhenSomeoneSpoke() = assertTrue(checked(Recording(voice)).exceptionOrNull() is GeminiError)
+
+    @Test fun textMayFollowTheEndOfGeneration() = assertEquals("Yes.", checked(Recording(voice.copyOf(BYTES_PER_SECOND / 2)),
+        """"generationComplete":true""", final("Yes.")).getOrThrow())
 
     @Test fun rejectedHandshakeReportsAccessFailure() {
         server.enqueue(MockResponse.Builder().code(403).build())
