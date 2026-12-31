@@ -1,6 +1,6 @@
 # Source and notices
 
-The dictation engine and its tests come from Greg King's MIT-licensed [Sooner Said 2.1.1](https://github.com/gregmking/SoonerSaid) (commit `01c83f6`). Copyright (c) 2026 Greg King. Its repository and app are unchanged. Not carried over: its name, quote marks, colors, handwriting, screens and the Schibsted Grotesk typeface.
+The dictation engine and its tests come from Greg King's MIT-licensed Sooner Said 2.1.1 (commit `01c83f6`). Copyright (c) 2026 Greg King. Its repository and app are unchanged. Not carried over: its name, quote marks, colors, handwriting, screens and the Schibsted Grotesk typeface.
 
 Changed in the copied files, apart from the package, log tags, window titles and storage key name:
 
