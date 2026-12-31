@@ -297,6 +297,9 @@ class GeminiTranscriberTest {
 
     @Test fun anAnswerToNoiseIsNoText() = assertEquals("", checked(Recording(loud), reply).getOrThrow())
 
+    @Test fun moreThanFitsInAShortLoudRecordingIsNoText() = assertEquals("", checked(Recording(loud),
+        """"inputTranscription":{"text":"Certainly, tell me which paragraph needs another look and it will be rewritten."}""").getOrThrow())
+
     @Test fun anAnswerInsteadOfWhatWasSaidIsAFailure() {
         val error = checked(Recording(loud), """"interimInputTranscription":{"text":"buy milk and eggs"}""", reply).exceptionOrNull()
         assertEquals(Trouble.Service, Trouble.of(error as IOException))

@@ -32,17 +32,19 @@ internal object SpeechCheck {
     fun mayHaveVoice(recording: Recording) = voice(recording) >= LEAST_VOICE
 
     /**
-     * The [text] when it can have been said in [voice] milliseconds, or nothing. [heard] is the [trace] of what Gemini reported
-     * meanwhile. Throws when something else was said: the words are still in the recording.
+     * The [text] when it can have been said in [voice] milliseconds of a recording of [length], or nothing. [heard] is the [trace]
+     * of what Gemini reported meanwhile. Throws when something else was said: the words are still in the recording.
      */
-    fun spoken(text: String, heard: Set<String>, voice: Int): String {
+    fun spoken(text: String, heard: Set<String>, voice: Int, length: Int): String {
         if (text.isBlank()) return ""
         val note = NOTE.matches(text.trim())
         // With little sound, nobody talks this fast. With more of it, a soft voice in a loud room isn't counted in full.
         val letters = text.count(Char::isLetterOrDigit)
         val tooFast = voice < HARDLY_ANY && letters * 1000L > voice.toLong() * MOST_LETTERS
+        // Nor does it fit in the recording, however loud that is. A button, the buzz and a hand on the phone can sound like a voice.
+        val tooLong = letters * 1000L > length.toLong() * MOST_LETTERS
         // Punctuation alone isn't speech either, unless it was said as a word.
-        if (heard.isEmpty()) return if (note || letters == 0 || tooFast || isReply(text)) "" else text
+        if (heard.isEmpty()) return if (note || letters == 0 || tooFast || tooLong || isReply(text)) "" else text
         if (note) {
             val inside = words(text)
             // "Open bracket, music" is dictated. The note by itself isn't.
@@ -51,7 +53,7 @@ internal object SpeechCheck {
         } else {
             if (!isReply(text)) return text
             if (tooFast) return ""
-            if (confirmed(text, heard)) return text
+            if (!tooLong && confirmed(text, heard)) return text
         }
         // About this recording only: the others that wait are fine.
         throw GeminiError(422)
@@ -114,6 +116,8 @@ internal object SpeechCheck {
         "(?:there (?:is|was|'s) |there's |i (?:hear|heard|detect|detected) )?no (?:\\w+ )?(?:speech|audio|sound|spoken words|words)(?: (?:was |is |were )?(?:detected|provided|found|present|heard|in the|to transcribe)\\b.*)?",
         "the (?:audio|recording)(?: \\w+)? (?:is|was|appears|seems|contains|contained|does not|doesn't|did not|didn't)\\b.*\\b(?:silent|silence|empty|blank|speech|words)\\b.*",
         "(?:as an ai|i'm an ai|i am an ai|as a (?:large )?language model|i'm a (?:large )?language model|i am a (?:large )?language model)\\b.*",
+        // As if it were asked to edit something, which is what Smart mode can do.
+        "(?:(?:i|we) (?:don't|do not) (?:have|see) (?:any|a|the)|(?:there is|there's|i have|i see) no) (?:\\w+ )?(?:text|transcript|content|context)(?: here)? (?:to|for me to) (?:work with|edit|continue|format|rewrite|correct|transcribe)\\b.*",
         "ready (?:to (?:assist|help|transcribe|listen)|when you are)\\b.*",
         "(?:feel free to|you can) (?:start speaking|begin speaking|ask)\\b.*",
         "is there (?:something|anything)(?: else)? i can (?:help|assist|do)\\b.*",
@@ -129,6 +133,7 @@ internal object SpeechCheck {
         "please (?:send|share)\\b.*",
         "(?:i|we) (?:can't|cannot|can not|couldn't|could not|didn't|did not|don't|do not) (?:hear|catch|process|understand)\\b(?! any| (?:the |your )?(?:audio|speech|recording)).*",
         "(?:there (?:is|was) |there's )?no (?:audio|sound|words)",
+        "(?:i|we) (?:don't|do not) (?:have|see) (?:any|a|the) (?:\\w+ )?(?:text|audio|recording|transcript|content|context)",
         "you can ask\\b.*",
         "(?:just )?let me know\\b.*",
     ).map(::Regex)
@@ -144,5 +149,5 @@ internal suspend fun GeminiTranscriber.checked(recording: Recording, transcribe:
         if (voice() < SpeechCheck.HARDLY_ANY) return ""
         throw e
     }
-    return if (text.isEmpty()) "" else SpeechCheck.spoken(text, guessed, voice())
+    return if (text.isEmpty()) "" else SpeechCheck.spoken(text, guessed, voice(), recording.millis)
 }

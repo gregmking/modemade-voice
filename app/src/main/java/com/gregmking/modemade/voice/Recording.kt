@@ -14,6 +14,7 @@ class Recording(initial: ByteArray = byteArrayOf(), length: Int = initial.size) 
     @Volatile var size = 0
         private set
     val seconds get() = size / BYTES_PER_SECOND
+    val millis get() = size / (BYTES_PER_SECOND / 1000)
 
     init { if (length > 0) add(initial.copyOfRange(0, length)) }
 
