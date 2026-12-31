@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -7,6 +8,11 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+
+    <!-- To check who asks for it. -->
+    <queries>
+        <package android:name="com.gregmking.modemade.search" />
+    </queries>
 
     <application
         android:allowBackup="false"
@@ -77,6 +83,14 @@
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
         </service>
+
+        <!-- Only for Modemade Search, which it checks itself: apps with different keys can't share a permission. Off until there is a Gemini key.
+             Without an intent filter Android doesn't offer it to other apps. -->
+        <service
+            android:name=".SearchRecognizer"
+            android:enabled="false"
+            android:exported="true"
+            tools:ignore="ExportedService" />
 
         <service
             android:name=".DictationService"

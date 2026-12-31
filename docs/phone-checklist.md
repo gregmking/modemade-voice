@@ -82,6 +82,14 @@ On each: the button is across from the arrow that hides the keyboard, covers no 
 - [ ] Volume keys, and typing on a Bluetooth keyboard, are as quick as ever with a button chosen
 - [ ] "Dictate" as an app, from the phone's own button setting
 
+## Modemade Search
+
+- [ ] With a key saved, Search offers Use Modemade Voice. Without one it doesn't
+- [ ] Talk to Search with it on, with long pauses: words appear, and the final text is as clean as a dictation
+- [ ] Nothing of it is in Recent dictations
+- [ ] Dictating with Voice itself works as before afterwards
+- [ ] It isn't among the phone's voice input choices
+
 ## Without a connection
 
 - [ ] Airplane mode: the pill says "Not sent" and offers to try again, the main screen says why, and the button works again after a few seconds

@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <package android:name="com.gregmking.modemade.search.material.debug" />
+        <package android:name="com.gregmking.modemade.search.nothing.debug" />
+    </queries>
     <application>
         <activity android:name=".EditorActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
     </application>

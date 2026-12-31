@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.conflate
 
 /** Kept in the app's private storage and left out of backups (allowBackup is off), since it holds the API key. */
 class Settings(context: Context) {
+    private val app = context.applicationContext
     private val prefs = context.applicationContext.getSharedPreferences("dictation", Context.MODE_PRIVATE)
 
     private val vault = Vault.of(context)
@@ -40,6 +41,7 @@ class Settings(context: Context) {
                 return
             }
             prefs.edit { putString(KEY, encoded); remove("trouble") }
+            SearchRecognizer.offer(app, hasKey)
         }
 
     private companion object {

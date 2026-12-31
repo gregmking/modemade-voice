@@ -12,6 +12,10 @@ Cancel stops the stream. It cannot withdraw data already transmitted. If the con
 
 Check the [Gemini API terms](https://ai.google.dev/gemini-api/terms) for data use, retention and regional exceptions. Google may use unpaid API submissions to improve its products and human reviewers may see them. Avoid sensitive dictation. Google describes separate data protections and limited logging for paid services.
 
+## Modemade Search
+
+If you turn on **Use Modemade Voice** in Modemade Search, Search sends what its microphone hears to this app while you talk to it. Voice passes the sound on to Google in the same way as a dictation, with your key, your vocabulary and the mode you chose. It keeps none of it: no history, no checkpoint and no recording to try again. Only Modemade Search can do this. Voice checks its certificate, and doesn't turn on the microphone itself.
+
 ## What stays on your phone
 
 - The API key, ten most recent completed dictations and saved recordings use Android Keystore-backed encryption. The running app can access your key. Settings and the last error category are in private app storage. Android backup is disabled.

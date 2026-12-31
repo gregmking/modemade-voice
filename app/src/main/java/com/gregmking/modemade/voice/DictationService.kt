@@ -111,6 +111,8 @@ class DictationService : AccessibilityService() {
 
     override fun onServiceConnected() {
         assemble()
+        // After an update nobody may open the app for a long time.
+        SearchRecognizer.offer(this, settings.hasKey)
         registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), RECEIVER_NOT_EXPORTED)
         scope.launch {
             var known = settings.sealedKey to settings.saveHistory
