@@ -28,6 +28,7 @@ Every release comes in two versions with the same features. One follows Google's
 - See the words as you speak, if you turn it on
 - Copy recent dictations again
 - Add names and terms to your vocabulary
+- Write down what you ask [Modemade Search](https://github.com/gregmking/modemade-search), if you turn it on there
 
 ## Get the app
 
