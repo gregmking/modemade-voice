@@ -73,7 +73,7 @@ internal class LiveConnection(
     suspend fun finish(): String {
         stopping.complete(Unit)
         val last = connection.await()
-        return last.checked(recording) { finish() }
+        return last.checked(recording, recognizedBefore) { finish() }
     }
 
     @Synchronized

@@ -213,8 +213,11 @@ internal class RecordingSession(
         recording.freeze()
     }
 
-    /** Whether there may be words in it. What Gemini recognized counts, however soft it was. Once it has drained, on any thread. */
-    fun mayHaveSpeech() = live.recognized || SpeechCheck.hasSpeech(recording)
+    /**
+     * Whether there may be words in it. What Gemini recognized counts, however soft it was. So does a sound during the buzz, as a
+     * short word can be said right then: [checked] sorts that out. Once it has drained, on any thread.
+     */
+    fun mayHaveSpeech() = live.recognized || SpeechCheck.hasSpeech(recording, buzz = true)
 
     /** Stops recording and sending, but what there is can still be used. */
     fun rest() {

@@ -303,7 +303,34 @@ class GeminiTranscriberTest {
 
     @Test fun textThatWasSaidIsKeptWhateverItSays() = assertEquals("How can I help you?", checked(Recording(voice), final("How can I help you?")).getOrThrow())
 
-    @Test fun moreThanAnyoneCouldSayIsNoText() = assertEquals("", checked(Recording(voice.copyOf(BYTES_PER_SECOND)), final(reply)).getOrThrow())
+    @Test fun moreThanAnyoneCouldSayIsNoText() = assertEquals("", checked(Recording(noise.copyOf(BYTES_PER_SECOND)), final(reply)).getOrThrow())
+
+    @Test fun moreThanWasSaidCanBeTriedAgain() {
+        val error = checked(Recording(voice.copyOf(BYTES_PER_SECOND)), final(reply)).exceptionOrNull()
+        assertEquals("about this recording only", 422, (error as GeminiError).code)
+    }
+
+    @Test fun punctuationIsOnlyTextWhenItWasSaid() = assertEquals("", checked(Recording(voice), final("...")).getOrThrow())
+
+    @Test fun aSpokenQuestionMarkIsText() = assertEquals("?", checked(Recording(voice), heard("question mark"), final("?")).getOrThrow())
+
+    /** The phone vibrates all the while. */
+    private fun shaking() = Recording().apply { shake(); add(voice.copyOf(BYTES_PER_SECOND / 4)) }
+
+    @Test fun aHumDuringTheBuzzIsNoText() = assertEquals("", checked(shaking(), final("Hello.")).getOrThrow())
+
+    @Test fun aWordDuringTheBuzzIsTextWhenGeminiHeardIt() = assertEquals("No.", checked(shaking(), heard("no"), final("No.")).getOrThrow())
+
+    @Test fun anUmWithoutTextIsNothing() = assertEquals("", checked(Recording(voice.copyOf(BYTES_PER_SECOND / 4))).getOrThrow())
+
+    @Test fun wordsFromAConnectionThatDroppedStillCount() = runBlocking {
+        accept()
+        val result = async(kotlinx.coroutines.Dispatchers.IO) { live.checked(Recording(noise), heardBefore = true) { replay(Recording(ByteArray(3200))) } }
+        acknowledge()
+        do { val sent = input() } while (!sent.has("activityEnd"))
+        peer.send("""{"serverContent":{${final("Meet me at six.")},"turnComplete":true}}""")
+        assertEquals("Meet me at six.", result.await())
+    }
 
     @Test fun smartModeMayWriteMoreThanWasSaid() =
         assertEquals(reply, checked(Recording(voice.copyOf(BYTES_PER_SECOND)), heard("write an apology"), final(reply)).getOrThrow())

@@ -46,6 +46,31 @@ class SpeechCheckTest {
         assertFalse("handling", SpeechCheck.hasSpeech(recording(handling(3_000))))
     }
 
+    @Test fun `short sounds far apart don't add up`() {
+        val hum = voice(100)
+        val parts = List(6) { listOf(hum, noise(0.0005, 1_500)) }.flatten().toTypedArray()
+        assertTrue("each can be found", SpeechCheck.hasSpeech(recording(hum, noise(0.0005, 300)), least = 32))
+        assertFalse(SpeechCheck.hasSpeech(recording(*parts), least = 300))
+    }
+
+    @Test fun `a word during the buzz is worth asking Gemini about`() {
+        val recording = Recording().apply { shake(); add(voice(250)) }
+        assertFalse(SpeechCheck.hasSpeech(recording))
+        assertTrue(SpeechCheck.hasSpeech(recording, buzz = true))
+    }
+
+    @Test fun `the start buzz of a saved recording doesn't count either`() {
+        val folder = java.nio.file.Files.createTempDirectory("take").toFile()
+        val saved = java.io.File(folder, "1.take")
+        val vault = Vault { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }
+        try {
+            recording(voice(500), noise(0.0005, 1_000)).save(saved, vault)
+            assertFalse(SpeechCheck.hasSpeech(checkNotNull(Recording.read(saved, vault))))
+            recording(voice(2_000)).save(saved, vault)
+            assertTrue(SpeechCheck.hasSpeech(checkNotNull(Recording.read(saved, vault))))
+        } finally { folder.deleteRecursively() }
+    }
+
     @Test fun `a press with nothing said is no speech`() {
         for (rest in listOf(50, 400, 2_000)) {
             val recording = recording(noise(0.002, 100), click(), noise(0.002, 200))

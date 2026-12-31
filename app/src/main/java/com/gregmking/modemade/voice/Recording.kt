@@ -79,10 +79,12 @@ class Recording(initial: ByteArray = byteArrayOf(), length: Int = initial.size) 
     companion object {
         private const val BLOCK = 64 * 1024
         /** A vibration is short, but what is recorded meanwhile comes up to a tenth of a second later. */
-        private const val SHAKE = BYTES_PER_SECOND * 3 / 10
+        private const val SHAKE = BYTES_PER_SECOND * 4 / 10
         internal fun read(file: File, vault: Vault): Recording? {
             if (file.length() !in 1..(MAX_AUDIO + 16_384).toLong()) return null
             val recording = Recording()
+            // When it vibrated isn't saved, but each take starts with that: at once, or with a held button a little later.
+            recording.shakes += listOf(0, SHAKE)
             java.io.DataInputStream(file.inputStream()).use { input ->
                 val bytes = input.readInt()
                 if (bytes !in 1..MAX_AUDIO) return null
