@@ -37,7 +37,7 @@ import kotlinx.coroutines.withContext
 /** Setup check. It makes no request of its own. */
 @Composable
 internal fun Diagnostics(
-    settings: Settings, enabled: Boolean, connected: Boolean, microphone: Boolean, go: (Screen) -> Unit, back: () -> Unit,
+    settings: Settings, enabled: Boolean, connected: Boolean, microphone: Boolean, go: (Screen) -> Unit, back: (() -> Unit)?,
 ) = Page(stringResource(R.string.diagnostics), back) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

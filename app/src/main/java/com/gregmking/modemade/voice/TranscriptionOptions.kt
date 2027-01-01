@@ -46,7 +46,7 @@ import kotlinx.coroutines.withContext
 
 /** Dictation and privacy. */
 @Composable
-internal fun OptionsPage(settings: Settings, unreadable: Boolean, go: (Screen) -> Unit, back: () -> Unit) = Page(stringResource(R.string.options), back) {
+internal fun OptionsPage(settings: Settings, unreadable: Boolean, go: (Screen) -> Unit, back: (() -> Unit)?) = Page(stringResource(R.string.options), back) {
     val context = LocalContext.current
     val version = remember(context) {
         runCatching { context.packageManager.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0)).versionName.orEmpty() }.getOrDefault("")

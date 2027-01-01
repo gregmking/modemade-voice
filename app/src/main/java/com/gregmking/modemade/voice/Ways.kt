@@ -46,7 +46,7 @@ private fun Way(position: GroupPosition, name: Int, about: String, act: Int?, on
 }
 
 @Composable
-internal fun WaysPage(settings: Settings, go: (Screen) -> Unit, back: () -> Unit) = Page(stringResource(R.string.ways_title), back) {
+internal fun WaysPage(settings: Settings, go: (Screen) -> Unit, back: (() -> Unit)?) = Page(stringResource(R.string.ways_title), back) {
     val context = LocalContext.current
     var widget by remember { mutableStateOf(DictateWidget.placed(context)) }
     var tile by remember { mutableStateOf(false) }

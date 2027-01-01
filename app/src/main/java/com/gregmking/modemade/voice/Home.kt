@@ -15,6 +15,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.gregmking.modemade.design.api.AppIconButton
@@ -33,16 +34,17 @@ internal enum class Hitch(val title: Int, val about: Int, val fix: Int, val goTo
     Key(R.string.no_key, R.string.no_key_info, R.string.add_key, Screen.Gemini),
 }
 
+/** Beside [SidePages], which lead to the other pages, this one is only about dictating. */
 @Composable
-internal fun Home(settings: Settings, hitch: Hitch?, history: History?, go: (Screen) -> Unit) = Page(stringResource(R.string.short_name), aside = if (Modemade.decisions.titleInBar) ({ OptionsButton { go(Screen.Options) } }) else null) {
+internal fun Home(settings: Settings, hitch: Hitch?, history: History?, beside: Boolean = false, go: (Screen) -> Unit) = Page(
+    stringResource(if (beside) R.string.dictate else R.string.short_name),
+    aside = if (Modemade.decisions.titleInBar && !beside) ({ OptionsButton { go(Screen.Options) } }) else null,
+) {
     val context = LocalContext.current
     val said = history?.said?.collectAsState()?.value.orEmpty()
-    val unsent = history?.unsent?.collectAsState()?.value.orEmpty()
-    // Once nothing waits to be sent, there is nothing more to say about it.
-    val trouble = settings.watch { trouble }.takeUnless { it == Trouble.Offline && unsent.isEmpty() }
+    val trouble = troubleNow(settings, history)
     val exact = settings.watch { verbatim }
     val latest = said.firstOrNull()?.takeIf { settings.watch { showPreview && saveHistory } }
-    val key = settings.watch { actionKey }
 
     Hero(
         stringResource(hitch?.title ?: if (trouble == null) R.string.ready else R.string.attention),
@@ -56,14 +58,39 @@ internal fun Home(settings: Settings, hitch: Hitch?, history: History?, go: (Scr
         },
     )
     ModePick(listOf(stringResource(R.string.style_smart), stringResource(R.string.style_exact)), if (exact) 1 else 0) { settings.verbatim = it == 1 }
-    val ways = listOfNotNull(stringResource(R.string.button_title), key?.name(context)).joinToString()
-    val works = hitch == null && trouble == null
-    HomeList(latest, listOf(
-        Entry(UiSymbol.History, stringResource(R.string.recent_title), stringResource(R.string.recent_summary, History.MOST), unsentLine(unsent), "${said.size}".takeIf { said.isNotEmpty() }) { go(Screen.Recent) },
-        Entry(UiSymbol.Keyboard, stringResource(R.string.ways_title), ways) { go(Screen.Ways) },
-        Entry(UiSymbol.Key, stringResource(R.string.options), stringResource(R.string.options_about)) { go(Screen.Options) },
-        Entry(UiSymbol.Shield, stringResource(R.string.diagnostics), stringResource(if (works) R.string.diagnostics_fine else R.string.diagnostics_help), works = works) { go(Screen.Diagnostics) },
-    ))
+    val entries = if (beside) emptyList() else homeEntries(settings, hitch, history, go)
+    if (latest != null || entries.isNotEmpty()) HomeList(latest, entries)
+}
+
+/** Once nothing waits to be sent, there is nothing more to say about being offline. */
+@Composable
+private fun troubleNow(settings: Settings, history: History?): Trouble? {
+    val unsent = history?.unsent?.collectAsState()?.value.orEmpty()
+    return settings.watch { trouble }.takeUnless { it == Trouble.Offline && unsent.isEmpty() }
+}
+
+/** The pages that Home leads to, from a list on it or [SidePages]. */
+@Composable
+internal fun homeEntries(settings: Settings, hitch: Hitch?, history: History?, go: (Screen) -> Unit): List<Entry> {
+    val said = history?.said?.collectAsState()?.value.orEmpty()
+    val unsent = history?.unsent?.collectAsState()?.value.orEmpty()
+    val key = settings.watch { actionKey }
+    val ways = listOfNotNull(stringResource(R.string.button_title), key?.name(LocalContext.current)).joinToString()
+    val works = hitch == null && troubleNow(settings, history) == null
+    return listOf(
+        Entry(Screen.Recent, UiSymbol.History, stringResource(R.string.recent_title), stringResource(R.string.recent_summary, History.MOST), unsentLine(unsent), "${said.size}".takeIf { said.isNotEmpty() }) { go(Screen.Recent) },
+        Entry(Screen.Ways, UiSymbol.Keyboard, stringResource(R.string.ways_title), ways) { go(Screen.Ways) },
+        Entry(Screen.Options, UiSymbol.Key, stringResource(R.string.options), stringResource(R.string.options_about)) { go(Screen.Options) },
+        Entry(Screen.Diagnostics, UiSymbol.Shield, stringResource(R.string.diagnostics), stringResource(if (works) R.string.diagnostics_fine else R.string.diagnostics_help), works = works) { go(Screen.Diagnostics) },
+    )
+}
+
+/** For a skin that keeps the app's pages in a list at the side of a large screen, beside the page that is open. Otherwise Home leads to them. */
+internal interface SidePages {
+    val width: Dp
+
+    /** [open] is Home or one of the [entries]. */
+    @Composable fun Menu(entries: List<Entry>, open: Screen, home: () -> Unit)
 }
 
 /** Where a skin has its settings beside the page's name, not in the list. */
@@ -72,7 +99,7 @@ private fun OptionsButton(open: () -> Unit) = AppIconButton(UiSymbol.Settings, s
 
 /** A page that Home leads to. A skin shows as much [about] it as it likes, but always a [note]: something waits there. */
 internal class Entry(
-    val icon: UiSymbol, val name: String, val about: String, val note: String? = null,
+    val screen: Screen, val icon: UiSymbol, val name: String, val about: String, val note: String? = null,
     /** How many there are. */
     val count: String? = null,
     val works: Boolean = false, val open: () -> Unit,

@@ -87,6 +87,8 @@ internal fun ListeningPage(page: @Composable () -> Unit) = page()
 
 internal val SkinRecentMenus: RecentMenus? = null
 
+internal val SkinSidePages: SidePages? = null
+
 /** As much of the screen as there is to spare. */
 private val panelHeight: Dp @Composable get() = (LocalConfiguration.current.screenHeightDp * 0.3f).coerceIn(120f, 260f).dp
 
@@ -142,7 +144,7 @@ internal fun ModePick(modes: List<String>, chosen: Int, choose: (Int) -> Unit) =
 @Composable
 internal fun HomeList(latest: Said?, entries: List<Entry>) {
     // The key leads to the settings, which open from the top of the page here.
-    val rows = entries.filter { it.icon != UiSymbol.Key }.map<Entry, GroupRow> { one -> { Link(it, one.icon, one.name, one.note ?: one.about, onClick = one.open) } }
+    val rows = entries.filter { it.screen != Screen.Options }.map<Entry, GroupRow> { one -> { Link(it, one.icon, one.name, one.note ?: one.about, onClick = one.open) } }
     Section(R.string.home_dictation)
     AppRowGroup(
         latest?.let { one ->

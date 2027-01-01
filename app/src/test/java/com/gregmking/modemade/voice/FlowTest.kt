@@ -104,6 +104,13 @@ class FlowTest {
         compose.onNodeWithText(licenses.first().first).assertIsDisplayed()
     }
 
+    @Test @Config(qualifiers = "w900dp-h960dp-420dpi") fun `a large screen has one page at a time, unless the skin has a list beside it`() {
+        open()
+        compose.onNodeWithText("Ways to start").performScrollTo().performClick()
+        if (SkinSidePages == null) compose.onNodeWithContentDescription("Back").assertIsDisplayed() else compose.onNodeWithContentDescription("Back").assertDoesNotExist()
+        compose.onNodeWithText("Quick Settings tile").assertExists()
+    }
+
     @Test fun `a button needs the service`() {
         open()
         compose.onNodeWithText("Ways to start").performScrollTo().performClick()
