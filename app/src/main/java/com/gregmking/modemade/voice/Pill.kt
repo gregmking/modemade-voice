@@ -322,7 +322,7 @@ class Pill(
     private fun most(): Int {
         if (!roomy) return 0
         val screen = if (drawnOnly > 0) context.resources.displayMetrics.heightPixels else window.height()
-        val above = screen * style.down - (style.talkHeight / 2 + LIVE_PAD + SHADOW + TOP).dp()
+        val above = screen * style.down - (style.talkHeight / 2 + LIVE_PAD + around + TOP).dp()
         return (above / live.line).toInt().coerceIn(0, LINES)
     }
 
@@ -435,9 +435,9 @@ class Pill(
         return if (exact) maxOf(wide, exactWidth()) else wide
     }
 
-    /** What the cross, the meter, "Word for word" and the check need. Known before the words are there, so that it needn't grow for them. */
-    private fun exactWidth() = 2 * CROSS_INSET.dp() + CROSS.dp() + style.shortMeterWidth.dp() + exactly.measured() +
-        style.finishWidth.dp() + 3 * style.gap.dp() + (style.talkHeight - style.finishHeight).dp() / 2
+    /** What the cross, the meter, "Word for word", the clock if it is there, and the check need. Known before the words are there, so that it needn't grow for them. */
+    private fun exactWidth() = 2 * CROSS_INSET.dp() + CROSS.dp() + (if (style.inWords) style.meterWidth else style.shortMeterWidth).dp() + exactly.measured() +
+        (if (style.inWords) style.gap.dp() + clock.paint.measureText(context.getString(R.string.clock, 0, 0)).toInt() + 1 else 0) + style.finishWidth.dp() + 3 * style.gap.dp() + (style.talkHeight - style.finishHeight).dp() / 2
 
     private fun TextView.measured() = apply { measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED) }.measuredWidth
 
@@ -498,7 +498,7 @@ class Pill(
         if (face.meter && meter.layoutParams.width != measure) meter.layoutParams = meter.layoutParams.apply { this.width = measure }
         swell.target = if (face.recording) (style.talkHeight - HEIGHT).dp() / 2f else 0f
         ahead.target = forward()
-        shine.target = if (face.recording && style.glow.isNotEmpty()) 1f else 0f
+        shine.target = if (face.recording && face.description != R.string.starting && style.glow.isNotEmpty()) 1f else 0f
         hearing.shown = talking
         val start = if (style.centered) (span() - width) / 2 else style.edge.dp()
         if (talking) {

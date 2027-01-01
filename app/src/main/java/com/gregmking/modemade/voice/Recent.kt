@@ -130,7 +130,8 @@ private fun RecentList(history: History, settings: Settings, sendNow: (File) -> 
     if (said.isNotEmpty()) {
         fun remove(one: Said) { scope.launch(Dispatchers.IO) { history.remove(one.at) } }
         val menus = SkinRecentMenus
-        if (menus != null) for ((day, those) in said.groupBy { it.at.day }) {
+        // By when it was said: one that waited to be sent comes in later than what followed it.
+        if (menus != null) for ((day, those) in said.sortedByDescending { it.at }.groupBy { it.at.day }) {
             AppSection(dayName(day))
             AppRowGroup(*those.map<Said, GroupRow> { one -> { SaidRow(it, one, menus) { remove(one) } } }.toTypedArray())
         } else {
@@ -155,7 +156,8 @@ private fun RecentList(history: History, settings: Settings, sendNow: (File) -> 
 /** Its day is above it, so it only says the time. */
 @Composable
 private fun SaidRow(position: GroupPosition, one: Said, menus: RecentMenus, remove: () -> Unit) {
-    var open by remember { mutableStateOf(false) }
+    // A new dictation can take this place while the menu is open. Then the menu closes, as it was for the other one.
+    var open by remember(one.at) { mutableStateOf(false) }
     AppContentRow(position, onClick = { open = true }) {
         Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
             AppText(DateUtils.formatDateTime(LocalContext.current, one.at, DateUtils.FORMAT_SHOW_TIME), role = TextRole.Supporting, tone = TextTone.Secondary)

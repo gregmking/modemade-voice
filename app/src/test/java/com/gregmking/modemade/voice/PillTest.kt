@@ -296,8 +296,18 @@ class PillTest {
         for ((name, state) in states) {
             pill.state()
             move(1000)
-            assertEquals(name, if (oneUi && name in listOf("starting", "listening", "exact", "held", "minute")) 1f else 0f, lit())
+            assertEquals(name, if (oneUi && name in listOf("listening", "exact", "held", "minute")) 1f else 0f, lit())
         }
+    }
+
+    @Test @Config(fontScale = 1.15f) fun `in larger text, word for word is as wide before it listens as after`() {
+        pill.drawnOnly = 411.px()
+        pill.starting(exact = true)
+        move(1000)
+        val before = pill.whole.width()
+        pill.listening(exact = true)
+        move(1000)
+        assertEquals(before.toFloat(), pill.whole.width().toFloat(), 2f)
     }
 
     @Test fun `words that are heard take the place of the one for listening`() {

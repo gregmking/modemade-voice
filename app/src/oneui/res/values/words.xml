@@ -17,6 +17,7 @@
     <string name="sharing_title">What’s sent to Google</string>
     <string name="audio_blocked">Voice needs access to the microphone</string>
     <string name="ways_help">Any of these can start or finish dictation</string>
+    <string name="try_position">The button is below the keys, across from the arrow that hides the keyboard. If you don’t see it, there’s no safe place for it on your keyboard or with 3-button navigation. Use the tile, the widget or the side button instead.</string>
     <string name="key_title">Side button</string>
     <string name="button_about">Touch and hold to switch between Smart and Word for word. It isn’t shown with 3-button navigation or on some floating keyboards.</string>
     <string name="save_help">Keep your last 10 transcripts and recover interrupted recordings. When off, nothing new is saved or retried automatically. Saved items stay until you delete them or they expire.</string>

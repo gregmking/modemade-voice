@@ -132,6 +132,22 @@ class ScreensTest {
         waitFor("No dictations yet")
         save("recent-empty", compose.onRoot().captureToImage().asAndroidBitmap())
     }
+    @Test fun `a menu closes when another dictation takes the place of its own`() {
+        if (SkinRecentMenus == null) return
+        val history = history()
+        val now = System.currentTimeMillis()
+        compose.setContent { ModemadeTheme(SelectedSkin) { RecentPage(history, settings, { true }) {} } }
+        compose.onNodeWithText("I’m running ten minutes late. Can you order for me?").performClick()
+        compose.onNodeWithText("Remove").assertExists()
+        history.add(Said(now + 1_000, "The newest."))
+        waitFor("The newest.")
+        compose.onNodeWithText("Remove").assertDoesNotExist()
+        // One that waited to be sent comes in last, and is still under its day.
+        history.add(Said(now - 2 * 86_400_000L, "The oldest."))
+        waitFor("The oldest.")
+        fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
+        assertTrue(top("The newest.") < top("Buy milk on the way home.") && top("Buy milk on the way home.") < top("The oldest."))
+    }
     @Test fun `a recording being sent says so`() {
         val history = history(filled = false)
         history.save(Recording(ByteArray(80 * BYTES_PER_SECOND), 80 * BYTES_PER_SECOND), System.currentTimeMillis())

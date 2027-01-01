@@ -20,7 +20,7 @@ internal val SelectedCapsule = CapsuleStyle(
 
 /** A few bars, as tall as it is loud. While working, a swell goes through them. */
 internal class VoiceBars(context: Context) : Meter(context) {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.voice) }
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     /** How tall they are drawn. It follows the voice more smoothly than ten steps a second. */
     private var tall = 0f
     private var drawnAt = 0L
@@ -31,6 +31,7 @@ internal class VoiceBars(context: Context) : Meter(context) {
     }
 
     override fun onDraw(canvas: Canvas) {
+        paint.color = context.getColor(R.color.voice) // The phone can turn dark in between.
         val now = SystemClock.uptimeMillis()
         val passed = (now - drawnAt).coerceIn(0, 50) / 1000f
         drawnAt = now
