@@ -27,13 +27,17 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Lint
-        run: ./gradlew :app:lintMaterialDebug :app:lintNothingDebug --console=plain
+        run: |
+          tasks=$(modemade-ui/scripts/skin-tasks.sh :app:lint%Debug)
+          ./gradlew $tasks --console=plain
       - name: Test
-        run: ./gradlew :app:testMaterialDebugUnitTest :app:testNothingDebugUnitTest --console=plain
+        run: |
+          tasks=$(modemade-ui/scripts/skin-tasks.sh :app:test%DebugUnitTest)
+          ./gradlew $tasks --console=plain
       - name: Build
-        run: >-
-          ./gradlew :app:assembleMaterialDebug :app:assembleNothingDebug
-          :app:assembleMaterialDebugAndroidTest :app:assembleNothingDebugAndroidTest --console=plain
+        run: |
+          tasks=$(modemade-ui/scripts/skin-tasks.sh :app:assemble%Debug :app:assemble%DebugAndroidTest)
+          ./gradlew $tasks --console=plain
       - name: Check that each build has only its own skin
         run: ./gradlew :app:checkSkinIsolation --no-configuration-cache --console=plain
       - name: Keep the drawn screens and test reports
