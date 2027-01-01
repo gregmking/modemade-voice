@@ -11,8 +11,8 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
 
-/** A window of its own at the left of the screen, over every app and any keyboard. It never takes the cursor. */
-internal class PillWindow(private val context: Context, private val view: View) {
+/** A window of its own where the skin has the pill, over every app and any keyboard. It never takes the cursor. */
+internal class PillWindow(private val context: Context, private val view: View, private val style: CapsuleStyle) {
     private val manager = context.getSystemService(WindowManager::class.java)
     private var hit: Rect? = null
     var open = false
@@ -31,16 +31,18 @@ internal class PillWindow(private val context: Context, private val view: View) 
     private fun place(width: Int, height: Int): WindowManager.LayoutParams {
         val screen = manager.maximumWindowMetrics
         val edge = screen.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout() or WindowInsets.Type.navigationBars()).left
+        val free = screen.bounds.width() - edge
+        val wide = minOf(width, free)
         return WindowManager.LayoutParams(
-            minOf(width, screen.bounds.width() - edge), height, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            wide, height, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
             PixelFormat.TRANSLUCENT,
         ).apply {
             title = "Modemade Voice"
             gravity = Gravity.LEFT or Gravity.TOP // Also where people read from right to left: it isn't part of their page.
-            x = edge
-            y = (screen.bounds.height() * DOWN).toInt() - height / 2
+            x = edge + if (style.centered) (free - wide) / 2 else 0
+            y = (screen.bounds.height() * style.down).toInt() - height / 2
             fitInsetsTypes = 0
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             windowAnimations = 0
@@ -80,9 +82,4 @@ internal class PillWindow(private val context: Context, private val view: View) 
 
     /** Of the screen, in pixels. */
     fun height() = manager.maximumWindowMetrics.bounds.height()
-
-    companion object {
-        /** The middle of the pill, as a part of the height of the screen. */
-        const val DOWN = 0.4f
-    }
 }

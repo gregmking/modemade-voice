@@ -5,13 +5,15 @@ Clone with `--recurse-submodules`, or run `git submodule update --init`. You nee
 ```sh
 ./gradlew :app:installMaterialDebug
 ./gradlew :app:installNothingDebug
+./gradlew :app:installOneuiDebug
 ```
 
 | Variant | Application ID | Signing |
 | --- | --- | --- |
 | materialDebug | com.gregmking.modemade.voice.material.debug | Android debug key |
 | nothingDebug | com.gregmking.modemade.voice.nothing.debug | Android debug key |
-| materialRelease, nothingRelease | com.gregmking.modemade.voice | signed for each release |
+| oneuiDebug | com.gregmking.modemade.voice.oneui.debug | Android debug key |
+| materialRelease, nothingRelease, oneuiRelease | com.gregmking.modemade.voice | signed for each release |
 
 ## Trying it on a phone over Wi-Fi
 

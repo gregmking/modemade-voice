@@ -39,27 +39,28 @@ Turning the phone keeps the overlay and only moves it. A change of density, font
 
 ## Skins
 
-The installed build decides the skin. `app/src/material` (Pixel) and `app/src/nothing` each supply `SelectedSkin`, `SelectedCapsule`, the license list, `SkinScreens.kt`, the mark and icons, and the colors used outside Compose. Compose screens use modemade-ui components only.
+The installed build decides the skin. `app/src/material` (Pixel), `app/src/nothing` and `app/src/oneui` (Samsung) each supply `SelectedSkin`, `SelectedCapsule`, the license list, `SkinScreens.kt`, the mark and icons, and the colors used outside Compose. Compose screens use modemade-ui components only.
 
-modemade-ui can't draw over other apps, so the button, capsule, widget and tile are Android views in this app. The button and capsule take every color by name from the skin's `colors.xml`, with a dark set in `values-night`: Pixel's follow the wallpaper, and Nothing's refer to the `modemade_` colors in modemade-ui. Each skin lays out the widget from modemade-ui's widget shapes and `modemade_widget_` colors. `LookTest` checks the contrast of both.
+modemade-ui can't draw over other apps, so the button, capsule, widget and tile are Android views in this app. The button and capsule take every color by name from the skin's `colors.xml`, with a dark set in `values-night`: Pixel's follow the wallpaper, and Nothing's and One UI's refer to the `modemade_` colors in modemade-ui where those fit. Each skin lays out the widget from modemade-ui's widget shapes and `modemade_widget_` colors. `LookTest` checks the contrast of both.
 
 The button has its own filled background, since Android gives no reliable keyboard color to match: on Android 17 with Gboard on the Nothing A069P, three opens of a blank editor returned only transparent or missing [background colors](https://developer.android.com/reference/android/view/accessibility/AccessibilityNodeInfo.ExtraRenderingInfo#getBackgroundColor()). In light mode a keyboard with a dark theme of its own can therefore sit close to Nothing's black button, so that and the capsule have a thin gray outline (`overlay_edge`).
 
 `Pill` is the capsule: every state, what each tap does, and how things move. It has no skin of its own. `CapsuleStyle` holds what a skin decides, and `Meter` is what follows the voice:
 
-| | Pixel | Nothing |
-|---|---|---|
-| Listening | `WaveLine` | `DotGrid`, whose red column says that the microphone is on, and the time |
-| Cancel | On the capsule, at its start | A button beside it |
-| Keyboard button while recording | Less round | Same shape, red |
+| | Pixel | Nothing | One UI |
+|---|---|---|---|
+| Listening | `WaveLine` | `DotGrid`, whose red column says that the microphone is on, and the time | The word, `VoiceBars` and the time, with a light around the capsule (`CapsuleGlow`) |
+| Cancel | On the capsule, at its start | A button beside it | On the capsule, at its start |
+| Keyboard button while recording | Less round | Same shape, red | Same shape, blue |
+| A message | Its button on a plate | The same, and a cross beside the capsule | Its button as plain words, then the cross |
 
 While it listens, the capsule is as wide as it will get (on Pixel 70% of the screen, up to 320 dp, unless its words need more), so nothing moves when the check or the first words come. The row is higher than a message by the same amount at both ends, so its middle stays put. The microphone hears the phone vibrate, as it does when recording starts, so the meter leaves out what was recorded in the 0.4 seconds after that, and the first tenth of a second. It goes by the time of recording, as the levels can arrive late while the app is busy. With the action button held, the buzz waits until a voice could be seen. The recording itself is whole. In a pause the dots lie flat and the wave ripples on, as the microphone is still on. After 5 seconds without a voice, on Pixel, `FinishButton` grows from its end over the free part of the meter until it says Done. Where the meter can't spare the room for the whole word, as with Word for word or on a very narrow screen, the check stays as it is.
 
-In both skins the capsule is at the left, 40% down the screen, whether a keyboard is open or not. Just above the message box was tried on Pixel and dropped.
+On Pixel and Nothing the capsule is at the left, 40% down the screen, and on One UI in the middle, 52% down, where it is clear of most keyboards and the message above them. It stays there whether a keyboard is open or not. Just above the message box was tried on Pixel and dropped.
 
 `ModeMenu` is a window of its own above the keyboard's button, opened by holding it, and `KeyboardController` closes it when the button moves, goes or starts recording. Live words are Gemini's interim text: `GeminiTranscriber` hands it on only when asked, `RecordingSession` holds it back in private fields, and `LiveText` draws it. It never becomes the result.
 
-`App` in `MainActivity.kt` holds the screens and the way back. During setup it skips what is already there. `Look.kt` has short names for the modemade-ui pieces the screens use most. Each skin's `SkinScreens.kt` draws the meter panel of setup, the head of the main page, the choice of mode and the list under it, from the same data. Its `words.xml` has the few texts a skin says in its own way. `Ear` listens for the setup page that shows the microphone works: it measures loudness only, while that page is on the screen, and leaves the microphone to a dictation that is going on. What is typed in a field (key, vocabulary, the try-out) is kept out of the activity's saved state.
+`App` in `MainActivity.kt` holds the screens and the way back. During setup it skips what is already there. `Look.kt` has short names for the modemade-ui pieces the screens use most. Each skin's `SkinScreens.kt` draws the meter panel of setup, the head of the main page, the choice of mode and the list under it, from the same data. A skin can light the pages that listen (`ListeningPage`), and list recent dictations by day with menus instead of buttons (`SkinRecentMenus`). Its `words.xml` has the few texts a skin says in its own way. `Ear` listens for the setup page that shows the microphone works: it measures loudness only, while that page is on the screen, and leaves the microphone to a dictation that is going on. What is typed in a field (key, vocabulary, the try-out) is kept out of the activity's saved state.
 
 ## Recording and delivery
 

@@ -1,5 +1,5 @@
 // Records the app's baseline and startup profiles, one pair per skin, on an emulator Gradle manages:
-//   ./gradlew :app:generateMaterialReleaseBaselineProfile :app:generateNothingReleaseBaselineProfile
+//   ./gradlew :app:generateMaterialReleaseBaselineProfile :app:generateNothingReleaseBaselineProfile :app:generateOneuiReleaseBaselineProfile
 // The Baseline profile workflow runs it on GitHub Actions, which can run an emulator.
 plugins {
     alias(libs.plugins.android.test)

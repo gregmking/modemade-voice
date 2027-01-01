@@ -119,7 +119,14 @@ class ScreensTest {
         compose.onNodeWithText("1:20 recording, waiting to be sent").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Delete").performScrollTo().performClick()
         compose.waitUntil(5_000) { history.unsent.value.isEmpty() }
-        compose.onNodeWithText("Clear all").performScrollTo().performClick()
+        if (SkinRecentMenus != null) {
+            compose.onNodeWithText("Yesterday").assertExists()
+            compose.onNodeWithText("Buy milk on the way home.").performScrollTo().performClick()
+            compose.onNodeWithText("Remove").performClick()
+            compose.waitUntil(5_000) { history.said.value.size == 1 }
+            compose.onNodeWithContentDescription("More options").performClick()
+            compose.onNodeWithText("Clear all").performClick()
+        } else compose.onNodeWithText("Clear all").performScrollTo().performClick()
         compose.onNode(hasText("Clear all") and hasAnyAncestor(isDialog())).performClick()
         compose.waitUntil(5_000) { history.said.value.isEmpty() }
         waitFor("No dictations yet")
@@ -238,9 +245,12 @@ class ScreensTest {
             ear.hear(0.02f + 0.05f * kotlin.math.abs(kotlin.math.sin(it * 0.7f)))
             compose.mainClock.advanceTimeBy(110)
         }
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(110)
         save("setup1-hear", compose.onRoot().captureToImage().asAndroidBitmap())
         compose.onNodeWithContentDescription(app.getString(R.string.hear_voice)).assertExists()
         ear.lose(true)
+        compose.waitForIdle()
         compose.mainClock.advanceTimeBy(500)
         compose.onNodeWithText("There’s no sound from the microphone.", substring = true).assertExists()
     }

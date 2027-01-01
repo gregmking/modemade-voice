@@ -59,6 +59,12 @@ class PillTest {
     )
     private val moments = listOf<Pill.() -> Unit>({ idle() }, { listening() }, { working() }) + (states - listOf("listening", "exact", "held", "minute", "working")).values
     private val pixel = skinName == "material"
+    /** It says what it does in words, and is in the middle. */
+    private val oneUi = skinName == "oneui"
+    private val inside = SelectedCapsule.cancelInside
+    /** Free above and below it in its window. */
+    private val around = if (SelectedCapsule.glow.isEmpty()) Pill.SHADOW else Pill.GLOW
+    private val left get() = if (SelectedCapsule.centered) (pill.drawnOnly - pill.whole.width()) / 2 / density else SelectedCapsule.edge.toFloat()
     /** How high it is while it listens. */
     private val talking = SelectedCapsule.talkHeight.toFloat()
 
@@ -66,7 +72,7 @@ class PillTest {
 
     private fun layOut() {
         fun exactly(dp: Int) = View.MeasureSpec.makeMeasureSpec(dp.px(), View.MeasureSpec.EXACTLY)
-        pill.view.measure(exactly(400), View.MeasureSpec.makeMeasureSpec(ReflectionHelpers.getField<Int>(pill, "room") * 2 + 108.px(), View.MeasureSpec.EXACTLY))
+        pill.view.measure(exactly(400), View.MeasureSpec.makeMeasureSpec(ReflectionHelpers.getField<Int>(pill, "room") * 2 + (56 + 2 * around).px(), View.MeasureSpec.EXACTLY))
         pill.view.layout(0, 0, pill.view.measuredWidth, pill.view.measuredHeight)
     }
 
@@ -129,10 +135,10 @@ class PillTest {
             move(1000)
             val area = pill.whole
             assertEquals(name, if (name in listOf("starting", "listening", "exact", "held", "minute")) talking else 56f, area.height() / density, 0.8f)
-            assertEquals("$name is at the left", 10f, area.left / density, 0.5f)
+            assertEquals("$name is in its place", left, area.left / density, 1f)
             val wide = when (name) {
-                "starting", "listening" -> if (pixel) 0.7f * 390 else 284f
-                "working" -> if (pixel) 176f else 151f
+                "starting", "listening" -> if (pixel) 0.7f * 390 else if (oneUi) 0.93f * 390 else 284f
+                "working" -> if (oneUi) continue else if (pixel) 176f else 151f
                 else -> continue
             }
             assertEquals(name, wide, area.width() / density, 3f)
@@ -202,8 +208,9 @@ class PillTest {
             pill.state()
             move(1000)
             assertEquals(name, when (name) {
-                "listening" -> if (pixel) emptyList() else listOf("0:04")
-                "exact" -> listOf("Word for word")
+                "listening" -> if (pixel) emptyList() else if (oneUi) listOf("Listening", "0:04") else listOf("0:04")
+                "exact" -> if (oneUi) listOf("Word for word", "0:04") else listOf("Word for word")
+                "working" -> if (oneUi) listOf("Finishing") else emptyList()
                 "held" -> listOf("Let go to finish")
                 "minute" -> listOf("1 minute left")
                 "copy" -> if (pixel) emptyList() else listOf("Text is ready")
@@ -228,7 +235,7 @@ class PillTest {
     }
 
     private fun layOutTall() {
-        val high = ReflectionHelpers.getField<Int>(pill, "room") * 2 + 108.px()
+        val high = ReflectionHelpers.getField<Int>(pill, "room") * 2 + (56 + 2 * around).px()
         pill.view.measure(View.MeasureSpec.makeMeasureSpec(400.px(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(high, View.MeasureSpec.EXACTLY))
         pill.view.layout(0, 0, pill.view.measuredWidth, pill.view.measuredHeight)
     }
@@ -284,6 +291,26 @@ class PillTest {
         assertEquals("nothing is left of it", "", ReflectionHelpers.getField<LiveText>(pill, "live").text)
     }
 
+    @Test fun `it only glows while the microphone is on`() {
+        fun lit() = ReflectionHelpers.getField<Spring>(pill, "shine").value
+        for ((name, state) in states) {
+            pill.state()
+            move(1000)
+            assertEquals(name, if (oneUi && name in listOf("starting", "listening", "exact", "held", "minute")) 1f else 0f, lit())
+        }
+    }
+
+    @Test fun `words that are heard take the place of the one for listening`() {
+        pill.roomy = true
+        pill.listening()
+        pill.words(saying)
+        move(1000)
+        assertFalse("Listening" in words)
+        pill.working()
+        move(1000)
+        assertEquals(if (oneUi) listOf("Finishing") else emptyList(), words)
+    }
+
     @Test fun `without room for words, there are none`() {
         pill.listening()
         pill.words(saying)
@@ -293,7 +320,7 @@ class PillTest {
 
     @Test @Config(qualifiers = "w844dp-h390dp-420dpi", fontScale = 2f) fun `on its side with large text it stays on the screen`() {
         pill.say(26)
-        assertTrue(pill.whole.height() / density < 390 * 0.4f + talking / 2)
+        assertTrue(pill.whole.height() / density < 390 * SelectedCapsule.down + talking / 2)
     }
 
     @Test fun `once the voice is gone for a while, the check steps forward, and back when it goes on`() {
@@ -309,7 +336,7 @@ class PillTest {
         val scene = Bitmap.createBitmap(400.px(), pill.view.height, Bitmap.Config.ARGB_8888)
         pill.view.draw(Canvas(scene).apply { drawColor(-1) })
         File("build/screens").apply { mkdirs() }.resolve("$skinName-pill-quiet.png").outputStream().use { scene.compress(Bitmap.CompressFormat.PNG, 90, it) }
-        assertEquals(if (pixel) listOf("cancel", "finish") else listOf("finish", "cancel"), tapAll())
+        assertEquals(if (inside) listOf("cancel", "finish") else listOf("finish", "cancel"), tapAll())
         repeat(3) { pill.level(0.08f); pass(200) }
         assertEquals(0f, finish().grown)
         assertEquals("the capsule stays", wide, pill.whole.width(), 0f)
@@ -382,7 +409,7 @@ class PillTest {
         if (pixel) return
         pill.talk()
         repeat(570) { pill.level(0.05f) }
-        assertEquals(listOf("1:01"), words)
+        assertEquals("1:01", words.last())
         pill.starting()
         pill.listening()
         assertEquals("0:00", words.last())
@@ -404,7 +431,7 @@ class PillTest {
             layOut()
             val more = (pill.whole.height() / 2).toInt() - 28.px()
             val seen = Rect(pill.whole.left.toInt(), plate.top - more, pill.whole.right.toInt(), plate.bottom + more)
-            if (!pixel && "Cancel" in pill.buttons) seen.right += 66.px()
+            if (!inside && "Cancel" in pill.buttons) seen.right += 66.px()
             assertEquals(name, seen.left, hit.left)
             assertEquals(name, seen.right.toFloat(), hit.right.toFloat(), 2f)
             assertEquals(name, seen.top.toFloat(), hit.top.toFloat(), 2f)
@@ -421,7 +448,7 @@ class PillTest {
         val row = visible.filter { it !== plate }.sortedBy(::start)
         for ((one, next) in row.zipWithNext()) assertTrue("$name: $one is on $next", one.translationX + one.width <= start(next) + 1)
         for (view in row) {
-            val beside = !pixel && view === children.last()
+            val beside = !inside && view === children.last()
             assertTrue("$name: cut off", beside || view.translationX >= pill.whole.left - 1 && view.translationX + view.width <= pill.whole.right + 1)
         }
     }
@@ -446,9 +473,9 @@ class PillTest {
         }
     }
 
-    @Test @Config(qualifiers = "ar-ldrtl-w390dp-h844dp-420dpi") fun `is at the left everywhere`() {
+    @Test @Config(qualifiers = "ar-ldrtl-w390dp-h844dp-420dpi") fun `is in the same place where people read from the right`() {
         pill.starting()
-        assertEquals(10f, pill.whole.left / density, 0.5f)
+        assertEquals(left, pill.whole.left / density, 1f)
     }
 
     /** Everything that can be seen: what it is, where, and how clearly. */
@@ -518,7 +545,7 @@ class PillTest {
             move(1000)
             val expected = when (name) {
                 "starting", "working" -> listOf("cancel")
-                "listening", "exact", "minute" -> if (pixel) listOf("cancel", "finish") else listOf("finish", "cancel")
+                "listening", "exact", "minute" -> if (inside) listOf("cancel", "finish") else listOf("finish", "cancel")
                 "held" -> listOf("finish")
                 "copy" -> if (pixel) listOf("dismiss", "copy") else listOf("copy", "dismiss")
                 "canceled" -> listOf("dismiss", "undo")

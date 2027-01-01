@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Used outside Compose: button, capsule, widget and icon. What this app adds to modemade-ui's colors. -->
+<resources>
+    <color name="voice">#2F5BEA</color>
+    <color name="light">#AFC6FF</color>
+    <color name="works">#0C7A40</color>
+    <color name="keyboard">#DCDDE3</color>
+    <color name="key_ready">#FDFDFF</color>
+    <color name="on_key_recording">#FFFFFF</color>
+    <color name="capsule">#FDFDFF</color>
+    <color name="menu">#FDFDFF</color>
+    <!-- Keeps the button and capsule apart from a keyboard or app in their own color. -->
+    <color name="overlay_edge">#14000000</color>
+    <color name="on_key_ready">@color/modemade_on_surface</color>
+    <color name="key_recording">@color/voice</color>
+    <color name="on_capsule">@color/modemade_on_surface</color>
+    <color name="capsule_action">@color/modemade_accent</color>
+    <color name="on_capsule_action">@color/modemade_on_accent</color>
+    <color name="problem">@color/capsule</color>
+    <color name="on_problem">@color/modemade_on_surface</color>
+    <color name="problem_action">@color/modemade_accent</color>
+    <color name="on_problem_action">@color/modemade_on_accent</color>
+    <color name="on_menu">@color/modemade_on_surface</color>
+    <color name="on_menu_dim">@color/modemade_secondary_text</color>
+    <color name="menu_check">@color/modemade_accent</color>
+    <color name="capsule_shadow">#FF000000</color>
+    <color name="glow_start">#3F7BFF</color>
+    <color name="glow_middle">#8C6BFF</color>
+    <color name="glow_end">#58C8FF</color>
+    <color name="widget_busy">#2F5BEA</color>
+    <color name="on_widget_busy">#FFFFFF</color>
+</resources>

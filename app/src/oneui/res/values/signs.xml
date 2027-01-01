@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- On the capsule and the keyboard's button, which are drawn outside Compose. -->
+<resources>
+    <drawable name="ic_check">@drawable/modemade_s_check</drawable>
+    <drawable name="ic_close">@drawable/modemade_s_close</drawable>
+    <drawable name="ic_copy">@drawable/modemade_s_copy</drawable>
+    <drawable name="ic_retry">@drawable/modemade_s_refresh</drawable>
+    <drawable name="ic_undo">@drawable/modemade_s_undo</drawable>
+</resources>

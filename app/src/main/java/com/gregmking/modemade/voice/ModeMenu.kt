@@ -110,16 +110,20 @@ internal class ModeMenu(private val context: Context, private val choose: (exact
             setColor(Color.WHITE)
         })
         setOnClickListener { onPick() }
-        addView(ImageView(context).apply {
+        val mark = ImageView(context).apply {
             setImageDrawable(context.getDrawable(R.drawable.ic_check))
             imageTintList = ColorStateList.valueOf(context.getColor(R.color.menu_check))
             visibility = if (chosen) View.VISIBLE else View.INVISIBLE
-        }, LinearLayout.LayoutParams(24.dp(), 24.dp()))
-        addView(LinearLayout(context).apply {
+        }
+        val names = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(text(name, 16f, style.weight, R.color.on_menu))
+            addView(text(name, 16f, style.weight, if (chosen && !style.checkFirst) R.color.menu_check else R.color.on_menu))
             addView(text(about, 14f, 400, R.color.on_menu_dim))
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = 10.dp() })
+        }
+        val (first, second) = if (style.checkFirst) 10 to 0 else SIDE to 10
+        if (style.checkFirst) addView(mark, LinearLayout.LayoutParams(24.dp(), 24.dp()))
+        addView(names, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = first.dp(); marginEnd = second.dp() })
+        if (!style.checkFirst) addView(mark, LinearLayout.LayoutParams(22.dp(), 22.dp()).apply { marginEnd = SIDE.dp() })
     }
 
     private fun text(words: Int, size: Float, weight: Int, color: Int) = TextView(context).apply {
@@ -137,5 +141,6 @@ internal class ModeMenu(private val context: Context, private val choose: (exact
         const val EDGE = 12 // free beside it
         const val GAP = 8 // above the button
         const val TOP = 32
+        const val SIDE = 4 // more beside the words, where the check is after them
     }
 }

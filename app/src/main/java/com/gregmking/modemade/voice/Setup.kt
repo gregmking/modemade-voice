@@ -58,8 +58,11 @@ private fun Main(label: Int, onClick: () -> Unit) = AppActionPair(LabeledAction(
 private fun Quiet(label: Int, onClick: () -> Unit) = AppButton(stringResource(label), onClick, kind = ButtonKind.Text)
 
 @Composable
-internal fun Welcome(next: () -> Unit) = Page(stringResource(R.string.product_name), foot = { Main(R.string.setup_start, next) }, above = { SignalPicture() }, titleStyle = largeTitle) {
-    Words(stringResource(R.string.welcome_text))
+internal fun Welcome(next: () -> Unit) = ListeningPage {
+    Page(stringResource(R.string.product_name), foot = { Main(R.string.setup_start, next) }, above = PictureAbove, titleStyle = largeTitle) {
+        Intro(R.string.welcome_text)
+        PictureBelow?.invoke()
+    }
 }
 
 @Composable
@@ -73,24 +76,28 @@ internal fun AllowMicrophone(settingUp: Boolean, back: () -> Unit, next: () -> U
     }
     // A skin whose pages open with a picture shows it here too.
     val pictured = settingUp && Modemade.decisions.titleInBar
-    Page(stringResource(R.string.audio_title), back, if (settingUp) 1 else 0, above = if (pictured) ({ SignalPicture() }) else null, foot = {
-        if (refused) Main(R.string.open_settings, context::openAppInfo)
-        else Main(R.string.grant_audio) { ask.launch(Manifest.permission.RECORD_AUDIO) }
-    }) {
-        Words(stringResource(R.string.audio_detail))
-        // Still, as nothing can be heard yet.
-        if (!pictured) SignalPanel({ 0f }, listening = false)
+    val page = @Composable {
+        Page(stringResource(R.string.audio_title), back, if (settingUp) 1 else 0, above = PictureAbove.takeIf { pictured }, foot = {
+            if (refused) Main(R.string.open_settings, context::openAppInfo)
+            else Main(R.string.grant_audio) { ask.launch(Manifest.permission.RECORD_AUDIO) }
+        }) {
+            Intro(R.string.audio_detail)
+            // Still, as nothing can be heard yet.
+            if (pictured) PictureBelow?.invoke() else SignalPanel({ 0f }, listening = false)
+        }
     }
+    if (pictured) ListeningPage(page) else page()
 }
 
 /** The first thing it does is show that it hears you. What it hears is only measured here, and gone at once. */
 @Composable
-internal fun HearYou(back: () -> Unit, next: () -> Unit, ear: Ear = rememberEar()) =
+internal fun HearYou(back: () -> Unit, next: () -> Unit, ear: Ear = rememberEar()) = ListeningPage {
     Page(stringResource(R.string.hear_title), back, 1, foot = { Main(R.string.hear_done, next) }, titleStyle = largeTitle) {
-        if (ear.lost) Words(stringResource(R.string.hear_lost), TextTone.Error) else Words(stringResource(R.string.hear_about))
+        if (ear.lost) Words(stringResource(R.string.hear_lost), TextTone.Error) else Intro(R.string.hear_about)
         val heard = stringResource(if (ear.heard) R.string.hear_voice else R.string.hear_quiet)
-        SignalPanel({ ear.level }, listening = !ear.lost, Modifier.padding(top = 24.dp).semantics { contentDescription = heard })
+        SignalPanel({ ear.level }, listening = !ear.lost, Modifier.padding(top = 24.dp).semantics { contentDescription = heard }, heard)
     }
+}
 
 /** What the service can do is said before it is switched on. */
 @Composable
@@ -116,7 +123,7 @@ internal fun AddButton(settingUp: Boolean, back: () -> Unit, blocked: () -> Unit
 internal fun Blocked(settingUp: Boolean, back: () -> Unit) {
     val context = LocalContext.current
     Page(stringResource(R.string.blocked_title), back, if (settingUp) 2 else 0, foot = { Main(R.string.app_info, context::openAppInfo) }) {
-        Words(stringResource(R.string.blocked_body))
+        Intro(R.string.blocked_body)
         AppRowGroup(*listOf(R.string.blocked_info, R.string.blocked_menu, R.string.blocked_allow, R.string.blocked_return).mapIndexed<Int, GroupRow> { index, step ->
             { position ->
                 AppContentRow(position) {
@@ -133,7 +140,7 @@ internal fun Blocked(settingUp: Boolean, back: () -> Unit) {
 internal fun ConnectGemini(settings: Settings, back: () -> Unit, next: () -> Unit) {
     var ready by remember { mutableStateOf(false) }
     Page(stringResource(R.string.gemini_setup_title), back, 3, foot = { if (ready) Main(R.string.next_step, next) else Quiet(R.string.later, next) }) {
-        Words(stringResource(R.string.gemini_setup_detail))
+        Intro(R.string.gemini_setup_detail)
         GeminiKey(settings) { ready = it }
     }
 }

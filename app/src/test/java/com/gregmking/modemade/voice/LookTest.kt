@@ -42,14 +42,14 @@ class LookTest {
     }
 
     @Test fun `each skin has its own capsule`() = SelectedCapsule.run {
-        val pixel = skinName == "material"
-        assertEquals(pixel, cancelInside)
-        assertEquals(pixel, clockFont == null)
-        assertEquals(if (pixel) "WaveLine" else "DotGrid", meter(context).javaClass.simpleName)
+        assertEquals(skinName != "nothing", cancelInside)
+        assertEquals(skinName == "material", clockFont == null)
+        assertEquals(skinName == "oneui", inWords)
+        assertEquals(mapOf("material" to "WaveLine", "nothing" to "DotGrid", "oneui" to "VoiceBars")[skinName], meter(context).javaClass.simpleName)
     }
 
     @Test fun `every license can be read`() {
-        assertEquals(4, licenses.size)
+        assertEquals(if (skinName == "oneui") 2 else 4, licenses.size)
         for ((name, read) in licenses) assertTrue(name, read(context).length > 500)
     }
 }

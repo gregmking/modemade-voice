@@ -4,7 +4,7 @@ Modemade Voice started from Sooner Said 2.1.1 (`01c83f6`). Everything in that ve
 
 | Added | Where |
 | --- | --- |
-| Pixel and Nothing designs | Every screen, the button, the capsule, the widget, the icon and the launch screen |
+| Pixel, Nothing and One UI designs | Every screen, the button, the capsule, the widget, the icon and the launch screen |
 | Mode menu | Hold the keyboard button |
 | Live words, off by default | Dictation and privacy |
 | Writing down what Modemade Search hears | Settings in Modemade Search |

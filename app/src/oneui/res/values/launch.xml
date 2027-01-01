@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's own icon, which doesn't move. -->
+    <drawable name="launch_mark">@mipmap/ic_launcher</drawable>
+    <integer name="launch_mark_millis">0</integer>
+</resources>

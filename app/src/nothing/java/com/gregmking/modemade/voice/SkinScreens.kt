@@ -1,13 +1,5 @@
 package com.gregmking.modemade.voice
 
-import androidx.compose.ui.draw.clip
-import com.gregmking.modemade.design.nothing.NothingSection
-import com.gregmking.modemade.design.api.GroupRow
-import com.gregmking.modemade.design.api.AppSegmented
-import com.gregmking.modemade.design.api.AppListRow
-import com.gregmking.modemade.design.api.AppContentRow
-import com.gregmking.modemade.design.api.AppRowGroup
-import com.gregmking.modemade.design.api.AppSurface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +19,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -44,15 +37,23 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.AppButton
+import com.gregmking.modemade.design.api.AppContentRow
 import com.gregmking.modemade.design.api.AppLevelMeter
+import com.gregmking.modemade.design.api.AppListRow
+import com.gregmking.modemade.design.api.AppRowGroup
+import com.gregmking.modemade.design.api.AppSegmented
 import com.gregmking.modemade.design.api.AppStyledText
+import com.gregmking.modemade.design.api.AppSurface
 import com.gregmking.modemade.design.api.AppSymbol
 import com.gregmking.modemade.design.api.AppText
+import com.gregmking.modemade.design.api.GroupRow
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.TextTone
+import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.UiSymbol
+import com.gregmking.modemade.design.nothing.NothingSection
 import com.gregmking.modemade.design.nothing.off
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -61,12 +62,22 @@ import kotlin.math.sin
 /** Of the pages that say one thing. */
 internal val largeTitle: TextStyle @Composable @ReadOnlyComposable get() = Modemade.tokens.typography.hero
 
+/** What the first pages of setup show: before their name, or under their words. */
+internal val PictureAbove: UiSlot? = { SignalPicture() }
+internal val PictureBelow: UiSlot? = null
+
+/** A page that listens, or is about to. */
+@Composable
+internal fun ListeningPage(page: @Composable () -> Unit) = page()
+
+internal val SkinRecentMenus: RecentMenus? = null
+
 /** As much of the screen as there is to spare, in whole rows of dots. */
 private val gridHeight: Dp @Composable get() = ((LocalConfiguration.current.screenHeightDp * 0.32f / 12.6f).toInt().coerceIn(9, 21) * 12.6f).dp
 
 /** The grid with something said on it, held still. */
 @Composable
-internal fun SignalPicture() {
+private fun SignalPicture() {
     val colors = Modemade.tokens.colors
     Canvas(Modifier.fillMaxWidth().height(gridHeight)) {
         val pitch = 12.6.dp.toPx()
@@ -84,7 +95,7 @@ internal fun SignalPicture() {
 
 /** Moves with the voice while [listening]. */
 @Composable
-internal fun SignalPanel(level: () -> Float, listening: Boolean, modifier: Modifier = Modifier) =
+internal fun SignalPanel(level: () -> Float, listening: Boolean, modifier: Modifier = Modifier, said: String? = null) =
     AppLevelMeter(level, listening, modifier.padding(top = 24.dp), gridHeight)
 
 /** What the app is up to, at the top of the main page: a card with a line of dots that lies flat until someone talks. */

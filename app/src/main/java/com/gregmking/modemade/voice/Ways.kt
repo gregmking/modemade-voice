@@ -57,7 +57,7 @@ internal fun WaysPage(settings: Settings, go: (Screen) -> Unit, back: () -> Unit
     val key = settings.watch { actionKey }
     val hold = settings.watch { actionHold }
     val dictate = stringResource(R.string.dictate)
-    Words(stringResource(R.string.ways_help))
+    Intro(R.string.ways_help)
     AppRowGroup(
         { Way(it, R.string.button_title, stringResource(R.string.button_about), null) },
         {

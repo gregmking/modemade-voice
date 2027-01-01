@@ -87,7 +87,7 @@ class FlowTest {
 
     @Test fun `every page leads back to where it was opened`() {
         open()
-        for ((page, inside) in listOf("Recent dictations" to null, "Ways to start" to "Action button", "Dictation and privacy" to "API key", "Setup check" to "API key")) {
+        for ((page, inside) in listOf("Recent dictations" to null, "Ways to start" to app.getString(R.string.key_title), "Dictation and privacy" to "API key", "Setup check" to "API key")) {
             if (page == "Dictation and privacy") options() else compose.onNodeWithText(page).performScrollTo().performClick()
             if (inside != null) {
                 compose.onNodeWithText(inside).performScrollTo().performClick()
@@ -107,7 +107,7 @@ class FlowTest {
     @Test fun `a button needs the service`() {
         open()
         compose.onNodeWithText("Ways to start").performScrollTo().performClick()
-        tap("Action button")
+        tap(app.getString(R.string.key_title))
         compose.onNodeWithText("Turn on Modemade Voice to use a button").assertIsDisplayed()
     }
 

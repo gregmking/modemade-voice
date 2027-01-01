@@ -49,7 +49,7 @@ There are no accounts, ads or analytics. Your audio goes from your phone to Goog
 ```sh
 git clone --recurse-submodules https://github.com/gregmking/modemade-voice.git
 cd modemade-voice
-./gradlew :app:installMaterialDebug :app:installNothingDebug
+./gradlew :app:installMaterialDebug :app:installNothingDebug :app:installOneuiDebug
 ```
 
 This needs JDK 21 and Android SDK 37.2. `material` is the Pixel look. The [contributing guide](CONTRIBUTING.md) covers setup, tests and pull requests.
