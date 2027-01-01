@@ -50,7 +50,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun RecentPage(history: History, settings: Settings, sendNow: (File) -> Boolean, sendingNow: StateFlow<File?> = DictationService.sending,
-    back: () -> Unit) {
+    back: (() -> Unit)?) {
     val said by history.said.collectAsState()
     var confirm by remember { mutableStateOf(false) }
     val menus = SkinRecentMenus

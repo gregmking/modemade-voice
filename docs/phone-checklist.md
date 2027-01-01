@@ -36,6 +36,7 @@ version and keyboard next to anything that is off.
       gestures and touches neither. With one keyboard it is across from the arrow
 - [ ] Turn the phone back and forth ten times with the keyboard open: the button stays in its row and takes taps
 - [ ] Landscape, a floating or one-handed keyboard, and a tablet or foldable if there is one
+- [ ] One UI on a foldable or tablet: the list beside the pages, folding on a page further in, typing beside the list, and TalkBack reading the list before the page
 - [ ] Android 17 or later: the button slides in and out as one with the keyboard, also when reopened at once, after turning
       the phone, after a dictation, after a password field, and when an app opens with the keyboard after another app was
       swiped away with it. It keeps its place in the keyboard while the app is swiped up, held, and in recent apps.

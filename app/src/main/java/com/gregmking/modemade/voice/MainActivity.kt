@@ -1,5 +1,16 @@
 package com.gregmking.modemade.voice
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.Dp
+import com.gregmking.modemade.design.api.LocalPageBeside
 import com.gregmking.modemade.design.api.handOverLaunch
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -111,13 +122,31 @@ internal fun App() {
     }
     BackHandler(path.size > 1) { back() }
 
+    val hitch = when {
+        !buttonOn -> Hitch.Button
+        !connected -> Hitch.Disconnected
+        !micAllowed -> Hitch.Microphone
+        !hasKey || unreadable -> Hitch.Key
+        else -> null
+    }
+    val side = SkinSidePages
+
     val messages = remember { UiMessages() }
     UiMessageTimeout(messages)
     // Each screen keeps its place while another one is open on top of it.
     val places = rememberSaveableStateHolder()
-    CompositionLocalProvider(LocalUiMessages provides messages) { Box {
+    CompositionLocalProvider(LocalUiMessages provides messages) { BoxWithConstraints {
+    // A phone turned on its side is wide enough, but too low.
+    val roomy = side != null && maxWidth >= side.width + NARROWEST_PAGE && maxHeight >= 480.dp
+    // Setup, and trying it out, take the whole screen.
+    if (side != null) AnimatedVisibility(roomy && path.last() >= Screen.Home, Modifier.width(side.width).fillMaxHeight(), fadeIn(Modemade.tokens.motion.fadeSpec), fadeOut(Modemade.tokens.motion.fadeSpec)) {
+        side.Menu(homeEntries(settings, hitch, history) { path = arrayListOf(Screen.Home, it) }, path.last { it == Screen.Home || it in sidePages }) { path = arrayListOf(Screen.Home) }
+    }
     Crossfade(path.last(), animationSpec = Modemade.tokens.motion.fadeSpec, label = "screen") { screen ->
-        places.SaveableStateProvider(screen) {
+        val beside = side != null && roomy && screen >= Screen.Home
+        // The list beside such a page leads away from it. A page that is open on the way out is no longer on the path.
+        val leave = if (beside && screen in sidePages && path.indexOf(screen) <= 1) null else ::back
+        places.SaveableStateProvider(screen) { Beside(side?.width.takeIf { beside }) {
             when (screen) {
                 Screen.Welcome -> Welcome(::next)
                 Screen.Microphone -> AllowMicrophone(settingUp, ::back, ::next)
@@ -128,27 +157,34 @@ internal fun App() {
                 Screen.Try -> TryIt(settingUp, connected, ::back, ::next)
                 Screen.Home -> Home(
                     settings,
-                    when {
-                        !buttonOn -> Hitch.Button
-                        !connected -> Hitch.Disconnected
-                        !micAllowed -> Hitch.Microphone
-                        !hasKey || unreadable -> Hitch.Key
-                        else -> null
-                    },
-                    history, ::go,
+                    hitch,
+                    history, beside, ::go,
                 )
-                Screen.Recent -> history?.let { RecentPage(it, settings, DictationService::sendNow, back = ::back) }
-                Screen.Options -> OptionsPage(settings, unreadable, ::go, ::back)
+                Screen.Recent -> history?.let { RecentPage(it, settings, DictationService::sendNow, back = leave) }
+                Screen.Options -> OptionsPage(settings, unreadable, ::go, leave)
                 Screen.Gemini -> GeminiPage(settings, ::back)
-                Screen.Ways -> WaysPage(settings, ::go, ::back)
+                Screen.Ways -> WaysPage(settings, ::go, leave)
                 Screen.Key -> KeyPage(settings, connected, ::go, ::back)
                 Screen.KeyHelp -> KeyHelpPage(::back)
-                Screen.Diagnostics -> Diagnostics(settings, buttonOn, connected, micAllowed, ::go, ::back)
+                Screen.Diagnostics -> Diagnostics(settings, buttonOn, connected, micAllowed, ::go, leave)
                 Screen.Licenses -> LicensesPage({ license = it; go(Screen.License) }, ::back)
                 Screen.License -> LicensePage(license, ::back)
             }
-        }
+        } }
     }
     AppMessageBar(stringResource(R.string.close), Modifier.align(Alignment.BottomCenter).safeDrawingPadding().widthIn(max = 560.dp))
     } }
+}
+
+/** As wide as a page on a small phone. An unfolded phone held upright has room for it and the list. */
+private val NARROWEST_PAGE = 340.dp
+
+/** What [SidePages] lead to, apart from Home. */
+private val sidePages = setOf(Screen.Recent, Screen.Ways, Screen.Options, Screen.Diagnostics)
+
+/** A page [start] away from the side of the screen, if something stands there. */
+@Composable
+private fun Beside(start: Dp?, page: @Composable () -> Unit) {
+    val room = PaddingValues(start = start ?: 0.dp)
+    CompositionLocalProvider(LocalPageBeside provides (start != null)) { Box(Modifier.padding(room).consumeWindowInsets(room)) { page() } }
 }

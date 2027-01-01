@@ -59,6 +59,8 @@ import com.gregmking.modemade.design.api.UiSymbol
 import com.gregmking.modemade.design.oneui.OneUiLitPage
 import com.gregmking.modemade.design.oneui.OneUiMenu
 import com.gregmking.modemade.design.oneui.OneUiMenuItem
+import com.gregmking.modemade.design.oneui.OneUiSideMenu
+import com.gregmking.modemade.design.oneui.OneUiSideMenuItem
 
 /** Of the pages that say one thing. */
 internal val largeTitle: TextStyle @Composable @ReadOnlyComposable get() = Modemade.tokens.typography.hero
@@ -137,13 +139,25 @@ internal fun HomeList(latest: Said?, entries: List<Entry>) = AppRowGroup(
             }
         }
     },
-    *entries.filter { it.icon != UiSymbol.Key }.map<Entry, GroupRow> { one ->
+    *entries.filter { it.screen != Screen.Options }.map<Entry, GroupRow> { one ->
         { position ->
             AppListRow(one.name, subtitle = one.note ?: one.about, leading = { AppSymbol(one.icon) }, trailingText = one.count,
                 trailing = if (one.works) ({ Glyph(R.drawable.ic_check, Modifier.size(21.dp), colorResource(R.color.works)) }) else null, groupPosition = position, onClick = one.open)
         }
     }.toTypedArray(),
 )
+
+internal val SkinSidePages: SidePages? = object : SidePages {
+    override val width = 340.dp
+
+    @Composable override fun Menu(entries: List<Entry>, open: Screen, home: () -> Unit) = OneUiSideMenu(
+        stringResource(R.string.short_name),
+        listOf(OneUiSideMenuItem(stringResource(R.string.dictate), { Glyph(R.drawable.ic_mark) }, open == Screen.Home, onClick = home)) + entries.map {
+            val icon = if (it.screen == Screen.Options) UiSymbol.Settings else it.icon
+            OneUiSideMenuItem(it.name, { AppSymbol(icon) }, open == it.screen, it.note, it.open)
+        },
+    )
+}
 
 internal val SkinRecentMenus: RecentMenus? = object : RecentMenus {
     @Composable override fun Page(clear: () -> Unit) = Box {

@@ -72,6 +72,8 @@ internal fun ListeningPage(page: @Composable () -> Unit) = page()
 
 internal val SkinRecentMenus: RecentMenus? = null
 
+internal val SkinSidePages: SidePages? = null
+
 /** As much of the screen as there is to spare, in whole rows of dots. */
 private val gridHeight: Dp @Composable get() = ((LocalConfiguration.current.screenHeightDp * 0.32f / 12.6f).toInt().coerceIn(9, 21) * 12.6f).dp
 
