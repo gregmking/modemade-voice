@@ -1,20 +1,7 @@
 package com.gregmking.modemade.voice
 
-import com.gregmking.modemade.design.api.Modemade
-import com.gregmking.modemade.design.api.decisions
 import android.content.Context
 import android.content.pm.PackageManager
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
-import com.gregmking.modemade.design.api.AppAboutCard
-import com.gregmking.modemade.design.api.AppIconMark
-import com.gregmking.modemade.design.api.AppSettingIcon
-import com.gregmking.modemade.design.api.AppTextField
-import com.gregmking.modemade.design.api.SettingTone
-import com.gregmking.modemade.design.api.UiSymbol
-import com.gregmking.modemade.design.api.GroupRow
-import com.gregmking.modemade.design.api.AppContentRow
-import com.gregmking.modemade.design.api.AppRowGroup
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,17 +16,29 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStoreOwner
+import com.gregmking.modemade.design.api.AppAboutCard
 import com.gregmking.modemade.design.api.AppButton
+import com.gregmking.modemade.design.api.AppContentRow
+import com.gregmking.modemade.design.api.AppIconMark
 import com.gregmking.modemade.design.api.AppListRow
+import com.gregmking.modemade.design.api.AppRowGroup
+import com.gregmking.modemade.design.api.AppSettingIcon
 import com.gregmking.modemade.design.api.AppText
+import com.gregmking.modemade.design.api.AppTextField
 import com.gregmking.modemade.design.api.ButtonKind
+import com.gregmking.modemade.design.api.GroupRow
+import com.gregmking.modemade.design.api.Modemade
+import com.gregmking.modemade.design.api.SettingTone
 import com.gregmking.modemade.design.api.TextRole
 import com.gregmking.modemade.design.api.TextTone
+import com.gregmking.modemade.design.api.UiSymbol
+import com.gregmking.modemade.design.api.decisions
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -61,7 +60,7 @@ internal fun OptionsPage(settings: Settings, unreadable: Boolean, go: (Screen) -
     if (aboutCard) AppAboutCard(
         name = stringResource(R.string.product_name),
         version = version,
-        mark = { AppIconMark(painterResource(R.drawable.ic_launcher_foreground), colorResource(R.color.icon_background)) },
+        mark = { AppIconMark(painterResource(R.drawable.ic_launcher_foreground), painterResource(R.drawable.ic_launcher_background)) },
         summary = stringResource(R.string.options_about),
     )
     Section(R.string.style_title)
@@ -143,7 +142,7 @@ private fun Vocabulary(settings: Settings, modifier: Modifier) = Column(modifier
 
 @Composable
 internal fun GeminiPage(settings: Settings, back: () -> Unit) = Page(stringResource(R.string.api_key), back) {
-    Words(stringResource(R.string.gemini_setup_detail))
+    Intro(R.string.gemini_setup_detail)
     GeminiKey(settings)
 }
 

@@ -1,6 +1,5 @@
 package com.gregmking.modemade.voice
 
-import androidx.compose.ui.text.TextStyle
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,11 +15,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.gregmking.modemade.design.api.AppButton
 import com.gregmking.modemade.design.api.AppListRow
 import com.gregmking.modemade.design.api.AppOptionRow
 import com.gregmking.modemade.design.api.AppPage
+import com.gregmking.modemade.design.api.AppPageIntro
 import com.gregmking.modemade.design.api.AppSection
 import com.gregmking.modemade.design.api.AppSettingIcon
 import com.gregmking.modemade.design.api.AppSteps
@@ -61,6 +62,10 @@ private const val STEPS = 4
 @Composable
 internal fun Words(text: String, tone: TextTone = TextTone.Secondary, role: TextRole = TextRole.Body) =
     AppText(text, Modifier.padding(horizontal = Modemade.tokens.spacing.textInset), role, tone)
+
+/** What a page says right under its name. */
+@Composable
+internal fun Intro(text: Int) = AppPageIntro(stringResource(text))
 
 @Composable
 internal fun Section(name: Int) = AppSection(stringResource(name))

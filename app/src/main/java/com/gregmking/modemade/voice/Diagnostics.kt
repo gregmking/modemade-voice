@@ -105,7 +105,7 @@ private fun check(name: Int, ready: Boolean?, details: @Composable () -> Unit = 
                 )
             }
             details()
-            if (actions != null) Buttons(actions)
+            if (actions != null) Buttons(content = actions)
         }
     }
 }

@@ -4,9 +4,9 @@ Android dictation app for the Modemade family. It adds a button to the keyboard 
 
 ## Ownership
 
-- `app/src/main`: all behavior, shared by both skins. `app/src/material` and `app/src/nothing`: only what a skin supplies. Never fork behavior per skin.
+- `app/src/main`: all behavior, shared by every skin. `app/src/material`, `app/src/nothing` and `app/src/oneui`: only what a skin supplies. Never fork behavior per skin.
 - `modemade-ui/` is a submodule pinned to a reviewed commit. Don't edit it here or follow a branch. Shared components are changed in their own repository.
-- The Nothing build stays free of Material 3 (`checkSkinIsolation` checks it).
+- The Nothing and One UI builds stay free of Material 3 (`checkSkinIsolation` checks it).
 - Never copy OEM assets, fonts or artwork.
 
 ## The engine comes from Sooner Said
@@ -20,10 +20,10 @@ Read [docs/architecture.md](docs/architecture.md) before changing dictation, [PR
 JDK 21 and the Android SDK from `app/build.gradle.kts`; `gradlew.bat` on Windows. minSdk 37 is needed for the button's window: don't lower it.
 
 ```sh
-./gradlew :app:lintMaterialDebug :app:lintNothingDebug
-./gradlew :app:testMaterialDebugUnitTest :app:testNothingDebugUnitTest
-./gradlew :app:assembleMaterialDebug :app:assembleNothingDebug
-./gradlew :app:assembleMaterialDebugAndroidTest :app:assembleNothingDebugAndroidTest
+./gradlew :app:lintMaterialDebug :app:lintNothingDebug :app:lintOneuiDebug
+./gradlew :app:testMaterialDebugUnitTest :app:testNothingDebugUnitTest :app:testOneuiDebugUnitTest
+./gradlew :app:assembleMaterialDebug :app:assembleNothingDebug :app:assembleOneuiDebug
+./gradlew :app:assembleMaterialDebugAndroidTest :app:assembleNothingDebugAndroidTest :app:assembleOneuiDebugAndroidTest
 ./gradlew :app:checkSkinIsolation --no-configuration-cache
 ```
 

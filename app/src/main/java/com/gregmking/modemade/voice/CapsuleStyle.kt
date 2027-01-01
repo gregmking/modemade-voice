@@ -46,6 +46,25 @@ internal class CapsuleStyle(
     val lead: ((Context) -> View)?,
     /** How the three dots on the keyboard's button move while working, see [Dots]. */
     val dots: (Float, Int) -> Float,
+    /**
+     * It says in words that it listens or works, before the meter. A message always names itself: what can be done about it
+     * is a plain word, and the cross comes last.
+     */
+    val inWords: Boolean = false,
+    /** Around the check: it can be tapped there, but isn't drawn. */
+    val finishInset: Int = 0,
+    /** Of its sign. */
+    val finishSign: Int = 28,
+    /** Free beside it, up to the edge of the screen. */
+    val edge: Int = 10,
+    /** It is in the middle between the sides of the screen. Otherwise it is at the left. */
+    val centered: Boolean = false,
+    /** Where its middle is, as a part of the height of the screen. */
+    val down: Float = 0.4f,
+    /** The colors of the light around it while the microphone is on, from its start to its end. */
+    val glow: List<Int> = emptyList(),
+    /** In the menu, the check is before the name of what is chosen. Otherwise it is after it, and both have its color. */
+    val checkFirst: Boolean = true,
 )
 
 /** Follows the voice while listening, and shows that something is happening while working. */

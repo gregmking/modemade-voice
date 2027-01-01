@@ -47,9 +47,10 @@ import com.gregmking.modemade.design.api.AppSymbol
 import com.gregmking.modemade.design.api.GroupRow
 import com.gregmking.modemade.design.api.LabeledAction
 import com.gregmking.modemade.design.api.Modemade
+import com.gregmking.modemade.design.api.UiSlot
 import com.gregmking.modemade.design.api.UiSymbol
-import com.gregmking.modemade.design.material.MaterialWelcomeArt
 import com.gregmking.modemade.design.material.MaterialOnCard
+import com.gregmking.modemade.design.material.MaterialWelcomeArt
 import com.gregmking.modemade.design.material.lobed
 import kotlin.math.PI
 import kotlin.math.abs
@@ -76,11 +77,21 @@ private fun Wave(height: Dp, color: Color, length: Dp, stroke: Dp, reach: Dp, sp
     drawPath(path, color, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
+/** What the first pages of setup show: before their name, or under their words. */
+internal val PictureAbove: UiSlot? = { SignalPicture() }
+internal val PictureBelow: UiSlot? = null
+
+/** A page that listens, or is about to. */
+@Composable
+internal fun ListeningPage(page: @Composable () -> Unit) = page()
+
+internal val SkinRecentMenus: RecentMenus? = null
+
 /** As much of the screen as there is to spare. */
 private val panelHeight: Dp @Composable get() = (LocalConfiguration.current.screenHeightDp * 0.3f).coerceIn(120f, 260f).dp
 
 @Composable
-internal fun SignalPicture() = MaterialWelcomeArt { Bars(96.dp) }
+private fun SignalPicture() = MaterialWelcomeArt { Bars(96.dp) }
 
 /** The app's mark: bars of sound. */
 @Composable
@@ -100,7 +111,7 @@ private val BARS = listOf(0.3f, 0.62f, 1f, 0.7f, 0.4f)
 
 /** Moves with the voice while [listening]. Before that there is a picture instead. */
 @Composable
-internal fun SignalPanel(level: () -> Float, listening: Boolean, modifier: Modifier = Modifier) =
+internal fun SignalPanel(level: () -> Float, listening: Boolean, modifier: Modifier = Modifier, said: String? = null) =
     Box(modifier.fillMaxWidth().height(panelHeight).background(colorResource(R.color.capsule), RoundedCornerShape(28.dp)).padding(horizontal = 16.dp), Alignment.Center) {
         AppLevelMeter(level, listening, height = panelHeight * 0.72f, color = colorResource(R.color.capsule_action))
     }

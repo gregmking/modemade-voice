@@ -119,11 +119,34 @@ class ScreensTest {
         compose.onNodeWithText("1:20 recording, waiting to be sent").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Delete").performScrollTo().performClick()
         compose.waitUntil(5_000) { history.unsent.value.isEmpty() }
-        compose.onNodeWithText("Clear all").performScrollTo().performClick()
+        if (SkinRecentMenus != null) {
+            compose.onNodeWithText("Yesterday").assertExists()
+            compose.onNodeWithText("Buy milk on the way home.").performScrollTo().performClick()
+            compose.onNodeWithText("Remove").performClick()
+            compose.waitUntil(5_000) { history.said.value.size == 1 }
+            compose.onNodeWithContentDescription("More options").performClick()
+            compose.onNodeWithText("Clear all").performClick()
+        } else compose.onNodeWithText("Clear all").performScrollTo().performClick()
         compose.onNode(hasText("Clear all") and hasAnyAncestor(isDialog())).performClick()
         compose.waitUntil(5_000) { history.said.value.isEmpty() }
         waitFor("No dictations yet")
         save("recent-empty", compose.onRoot().captureToImage().asAndroidBitmap())
+    }
+    @Test fun `a menu closes when another dictation takes the place of its own`() {
+        if (SkinRecentMenus == null) return
+        val history = history()
+        val now = System.currentTimeMillis()
+        compose.setContent { ModemadeTheme(SelectedSkin) { RecentPage(history, settings, { true }) {} } }
+        compose.onNodeWithText("I’m running ten minutes late. Can you order for me?").performClick()
+        compose.onNodeWithText("Remove").assertExists()
+        history.add(Said(now + 1_000, "The newest."))
+        waitFor("The newest.")
+        compose.onNodeWithText("Remove").assertDoesNotExist()
+        // One that waited to be sent comes in last, and is still under its day.
+        history.add(Said(now - 2 * 86_400_000L, "The oldest."))
+        waitFor("The oldest.")
+        fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
+        assertTrue(top("The newest.") < top("Buy milk on the way home.") && top("Buy milk on the way home.") < top("The oldest."))
     }
     @Test fun `a recording being sent says so`() {
         val history = history(filled = false)
@@ -238,9 +261,12 @@ class ScreensTest {
             ear.hear(0.02f + 0.05f * kotlin.math.abs(kotlin.math.sin(it * 0.7f)))
             compose.mainClock.advanceTimeBy(110)
         }
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(110)
         save("setup1-hear", compose.onRoot().captureToImage().asAndroidBitmap())
         compose.onNodeWithContentDescription(app.getString(R.string.hear_voice)).assertExists()
         ear.lose(true)
+        compose.waitForIdle()
         compose.mainClock.advanceTimeBy(500)
         compose.onNodeWithText("There’s no sound from the microphone.", substring = true).assertExists()
     }

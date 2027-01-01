@@ -1,10 +1,5 @@
 package com.gregmking.modemade.voice
 
-import com.gregmking.modemade.design.api.LocalUiMessages
-import com.gregmking.modemade.design.api.AppIconButton
-import com.gregmking.modemade.design.api.Modemade
-import com.gregmking.modemade.design.api.UiSymbol
-import com.gregmking.modemade.design.api.decisions
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.InlineTextContent
@@ -20,8 +15,14 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import com.gregmking.modemade.design.api.AppIconButton
 import com.gregmking.modemade.design.api.LabeledAction
+import com.gregmking.modemade.design.api.LocalUiMessages
+import com.gregmking.modemade.design.api.Modemade
+import com.gregmking.modemade.design.api.UiSymbol
+import com.gregmking.modemade.design.api.decisions
 import java.io.File
 
 /** What stands between the user and dictating, if anything. */
@@ -91,8 +92,11 @@ private fun howTo(): AnnotatedString {
 
 private const val MARK = "\u2060mark\u2060"
 
-internal fun markInText(color: Color) =
-    mapOf(MARK to InlineTextContent(Placeholder(19.sp, 19.sp, PlaceholderVerticalAlign.TextCenter)) { Glyph(R.drawable.ic_mark, Modifier.fillMaxWidth(), color) })
+/** [size] is how much room the [mark] takes. */
+internal fun markInText(size: Pair<TextUnit, TextUnit> = 19.sp to 19.sp, mark: @Composable () -> Unit) =
+    mapOf(MARK to InlineTextContent(Placeholder(size.first, size.second, PlaceholderVerticalAlign.TextCenter)) { mark() })
+
+internal fun markInText(color: Color) = markInText { Glyph(R.drawable.ic_mark, Modifier.fillMaxWidth(), color) }
 
 /** Those that were interrupted are only sent when asked for. */
 @Composable

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="voice">#8FB0FF</color>
+    <color name="light">#1D3A9A</color>
+    <color name="works">#6FD99B</color>
+    <color name="keyboard">#1C1C20</color>
+    <color name="key_ready">#3A3A40</color>
+    <color name="on_key_recording">#0A1A3C</color>
+    <color name="capsule">#3A3A44</color>
+    <color name="menu">#34343B</color>
+    <color name="overlay_edge">#1FFFFFFF</color>
+</resources>

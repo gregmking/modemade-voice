@@ -45,7 +45,9 @@ version and keyboard next to anything that is off.
 - [ ] The check finishes, the cross cancels, and neither is hit by accident while typing or scrolling
 - [ ] Start in a quiet room without a word, with the keyboard button and by holding the action button: the dots stay flat and the wave only ripples, also while the phone buzzes
 - [ ] The wave or dots follow a quiet and a loud voice, and stand still with animations off. In a pause the dots lie flat and the wave ripples on. On Pixel the check stays as it is through a short pause, and after 5 seconds without a voice it grows until it says Done (not in Word for word, where there is no room). A tap on either half of it finishes
-- [ ] After a dictation with the keyboard's button, its three dots move until the text is in (a soft wave on Pixel, one dot at a time on Nothing), and stand still with animations off. Checking a key and sending a saved recording show a small sign beside their words
+- [ ] After a dictation with the keyboard's button, its three dots move until the text is in (a soft wave on Pixel, one dot at a time on Nothing, a soft wave on One UI), and stand still with animations off. Checking a key and sending a saved recording show a small sign beside their words
+- [ ] On One UI the capsule is in the middle and glows while the microphone is on, and only then. It stands clear of the keyboard and of the message being written
+- [ ] On a Samsung phone with its own keyboard: whether the button shows, and where
 - [ ] The app beside, above and below the pill still takes taps, and the keyboard stays open
 - [ ] Nothing of the pill is on the lock screen, also when the phone is locked in the middle of a take
 - [ ] Close the keyboard mid-dictation. Capture goes on, and the text still goes in at the cursor. Switch apps instead, and the pill offers **Copy** and leaves the clipboard alone until then.

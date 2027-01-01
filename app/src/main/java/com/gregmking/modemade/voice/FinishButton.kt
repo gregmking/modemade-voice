@@ -67,12 +67,13 @@ internal class FinishButton(context: Context, private val capsule: CapsuleStyle)
         val part = (grown / most).coerceIn(0f, 1f)
         val end = width.toFloat()
         val high = height.toFloat()
-        val radius = minOf(high / 2, (capsule.finishRadius + (32 - capsule.finishRadius) * part) * density)
+        val inset = capsule.finishInset * density
+        val radius = minOf(high / 2 - inset, (capsule.finishRadius + (32 - capsule.finishRadius) * part) * density)
         paint.color = plate
-        canvas.drawRoundRect(start, 0f, end, high, radius, radius, paint)
+        canvas.drawRoundRect(start + inset, inset, end - inset, high - inset, radius, radius, paint)
         // The word comes last, and only where there is room for all of it.
         val seen = ((part - 0.6f) / 0.4f).coerceIn(0f, 1f)
-        val size = (28 + 4 * part) * density
+        val size = (capsule.finishSign + 4 * part) * density
         val left = (start + end - size - part * (6 * density + wide)) / 2
         icon.setBounds(left.toInt(), ((high - size) / 2).toInt(), (left + size).toInt(), ((high + size) / 2).toInt())
         icon.draw(canvas)
@@ -84,7 +85,7 @@ internal class FinishButton(context: Context, private val capsule: CapsuleStyle)
         if (isPressed) {
             paint.color = ink
             paint.alpha = 0x29
-            canvas.drawRoundRect(start, 0f, end, high, radius, radius, paint)
+            canvas.drawRoundRect(start + inset, inset, end - inset, high - inset, radius, radius, paint)
         }
     }
 }
