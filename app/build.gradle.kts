@@ -20,7 +20,7 @@ android {
     testOptions {
         unitTests.all {
             it.maxParallelForks = 2
-            it.systemProperty("skin", if ("Nothing" in it.name) "nothing" else "material")
+            it.systemProperty("skin", android.productFlavors.first { skin -> skin.name in it.name.lowercase() }.name)
         }
     }
 }
