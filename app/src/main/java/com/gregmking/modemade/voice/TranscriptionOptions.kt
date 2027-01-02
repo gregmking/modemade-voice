@@ -29,9 +29,11 @@ import com.gregmking.modemade.design.api.AppIconMark
 import com.gregmking.modemade.design.api.AppListRow
 import com.gregmking.modemade.design.api.AppRowGroup
 import com.gregmking.modemade.design.api.AppSettingIcon
+import com.gregmking.modemade.design.api.AppSymbol
 import com.gregmking.modemade.design.api.AppText
 import com.gregmking.modemade.design.api.AppTextField
 import com.gregmking.modemade.design.api.ButtonKind
+import com.gregmking.modemade.design.api.GroupPosition
 import com.gregmking.modemade.design.api.GroupRow
 import com.gregmking.modemade.design.api.Modemade
 import com.gregmking.modemade.design.api.SettingTone
@@ -82,14 +84,21 @@ internal fun OptionsPage(settings: Settings, unreadable: Boolean, go: (Screen) -
         { Switch(it, R.string.save_history, R.string.save_help, saving, leading = { AppSettingIcon(UiSymbol.History, SettingTone.Cool) }) { on -> settings.saveHistory = on } },
         if (saving) ({ Switch(it, R.string.show_preview, null, preview, leading = { AppSettingIcon(UiSymbol.List, SettingTone.Cool) }) { on -> settings.showPreview = on } }) else null,
     )
-    if (aboutCard) QuietButton(R.string.licenses) { go(Screen.Licenses) } else {
-        Section(R.string.about)
-        AppRowGroup(
-            { AppListRow(stringResource(R.string.product_name), trailingText = version, groupPosition = it) },
-            { AppListRow(stringResource(R.string.licenses), groupPosition = it, onClick = { go(Screen.Licenses) }) },
-        )
-    }
+    Section(R.string.about)
+    AppRowGroup(
+        if (aboutCard) null else { position -> AppListRow(stringResource(R.string.product_name), trailingText = version, groupPosition = position) },
+        { Link(it, UiSymbol.Info, stringResource(R.string.licenses), null, SettingTone.Neutral) { go(Screen.Licenses) } },
+        { Outside(it, UiSymbol.Edit, R.string.feedback) { context.openWeb("$HOME/issues") } },
+        { Outside(it, UiSymbol.Shield, R.string.privacy) { context.openWeb("$HOME/blob/main/PRIVACY.md") } },
+    )
 }
+
+private const val HOME = "https://github.com/gregmking/modemade-voice"
+
+/** Leads to a page on the web. */
+@Composable
+private fun Outside(position: GroupPosition, icon: UiSymbol, name: Int, onClick: () -> Unit) =
+    AppListRow(stringResource(name), leading = { AppSettingIcon(icon, SettingTone.Neutral) }, trailing = { AppSymbol(UiSymbol.OpenLink) }, onClick = onClick, groupPosition = position)
 
 /** What was typed and not saved yet. It outlives a turn of the phone without going into the activity's saved state, which isn't encrypted. */
 internal class VocabularyDraft : ViewModel() {

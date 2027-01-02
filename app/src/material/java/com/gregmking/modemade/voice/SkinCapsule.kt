@@ -3,11 +3,12 @@ package com.gregmking.modemade.voice
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Path
 import android.os.SystemClock
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asAndroidPath
+import com.gregmking.modemade.design.material.wave
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.sin
 
 internal val SelectedCapsule = CapsuleStyle(
     font = com.gregmking.modemade.design.material.R.font.google_sans_flex, weight = 600, textSize = 16f, clockFont = null,
@@ -32,8 +33,6 @@ internal class WaveLine(context: Context) : Meter(context) {
     private var drawnAt = 0L
     /** How many waves have gone by, without the whole ones. Counted a frame at a time: a Float can't hold the time since the phone was started finely enough. */
     private var phase = 0f
-    /** Where the swell along the line is, in half turns. */
-    private var swell = 0f
 
     override fun clear() {
         height = 0f
@@ -52,25 +51,9 @@ internal class WaveLine(context: Context) : Meter(context) {
         if (end <= start) return
         paint.color = color
         if (height > 0.02f) {
-            if (moves) {
-                phase = (phase + passed / PERIOD) % 1f
-                swell = (swell + passed / SWELL_PERIOD) % 1f
-            }
-            val turn = PI.toFloat()
-            path.rewind()
-            var x = start
-            while (true) {
-                val at = x / density
-                // It is never the same twice along its length, the way speech isn't, and calms down at both ends.
-                val bend = sin(at / 47 + swell * turn)
-                val shape = 0.45f + 0.55f * bend * bend
-                val edge = minOf(1f, (x - start) / (10 * density), (end - x) / (10 * density))
-                val y = middle + sin((at / LENGTH - phase) * 2 * turn) * HIGHEST * density * height * shape * edge
-                if (path.isEmpty) path.moveTo(x, y) else path.lineTo(x, y)
-                if (x >= end) break
-                x = minOf(x + STEP, end)
-            }
-            canvas.drawPath(path, paint)
+            if (moves) phase = (phase + passed / PERIOD) % 1f
+            path.wave(start, end, middle, LENGTH * density, phase, HIGHEST * density * height, settles = true)
+            canvas.drawPath(path.asAndroidPath(), paint)
         } else {
             paint.alpha = if (stage == Stage.Working) 0x47 else 0xFF
             canvas.drawLine(start, middle, end, middle, paint)
@@ -89,11 +72,9 @@ internal class WaveLine(context: Context) : Meter(context) {
 
     private companion object {
         const val LEAST = 0.2f
-        const val HIGHEST = 11f
+        const val HIGHEST = 9f // higher, and its crests would turn into points
         const val STROKE = 6f
-        const val LENGTH = 26f
-        const val STEP = 2f // pixels
+        const val LENGTH = 40f
         const val PERIOD = 1.2f // seconds a wave, as in the rest of the Pixel look
-        const val SWELL_PERIOD = 2.8f
     }
 }
