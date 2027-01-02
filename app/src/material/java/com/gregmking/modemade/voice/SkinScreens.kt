@@ -52,29 +52,18 @@ import com.gregmking.modemade.design.api.UiSymbol
 import com.gregmking.modemade.design.material.MaterialOnCard
 import com.gregmking.modemade.design.material.MaterialWelcomeArt
 import com.gregmking.modemade.design.material.lobed
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.sin
+import com.gregmking.modemade.design.material.wave
 
 /** Of the pages that say one thing. */
 internal val largeTitle: TextStyle @Composable @ReadOnlyComposable get() = Modemade.tokens.typography.hero
 
-/** The wave of the capsule, held still: as if someone were talking, or all of one height. */
+/** The wave of the capsule, held still. Without [live] it lies flat. */
 @Composable
-private fun Wave(height: Dp, color: Color, length: Dp, stroke: Dp, reach: Dp, spoken: Boolean) = Canvas(Modifier.fillMaxWidth().height(height)) {
-    val width = stroke.toPx()
-    val end = width / 2 + 1.dp.toPx()
-    val ease = 10.dp.toPx()
+private fun Wave(color: Color, live: Boolean) = Canvas(Modifier.fillMaxWidth().height(44.dp)) {
+    val stroke = 8.dp.toPx()
     val path = Path()
-    var x = end
-    while (x <= size.width - end) {
-        val edge = minOf(1f, (x - end) / ease, (size.width - end - x) / ease)
-        val size = if (spoken) .45f + .55f * abs(sin(x / 47.dp.toPx())) else 1f
-        val y = this.size.height / 2 + sin(2 * PI * x / length.toPx()).toFloat() * reach.toPx() * size * edge
-        if (path.isEmpty) path.moveTo(x, y) else path.lineTo(x, y)
-        x += 2
-    }
-    drawPath(path, color, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    path.wave(stroke / 2, size.width - stroke / 2, size.height / 2, 80.dp.toPx(), 0f, if (live) 12.dp.toPx() else 0f, settles = true)
+    drawPath(path, color, style = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
 /** What the first pages of setup show: before their name, or under their words. */
@@ -130,7 +119,7 @@ internal fun Hero(title: String, about: AnnotatedString, live: Boolean, action: 
             BasicText(about, Modifier.padding(top = 4.dp), type.body.copy(color = ink), inlineContent = markInText(ink))
         }
         Box(Modifier.padding(vertical = 16.dp, horizontal = 8.dp)) {
-            Wave(44.dp, if (live) colorResource(R.color.on_capsule) else ink, 44.dp, 9.dp, if (live) 12.dp else 0.dp, spoken = false)
+            Wave(ink, live)
         }
         // The button stands on the card, so it takes the capsule's colors for one.
         if (live) MaterialOnCard(colorResource(R.color.capsule_action), colorResource(R.color.on_capsule_action)) { AppActionPair(action) } else AppActionPair(action)

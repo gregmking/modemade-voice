@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="launch_dot_off">#D6D6D3</color>
-    <color name="launch_dot_on">#171717</color>
-    <color name="launch_dot_red">#E3262E</color>
-</resources>

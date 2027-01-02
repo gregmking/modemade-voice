@@ -42,6 +42,8 @@
     <string name="style_exact_info">Keeps your wording, without formatting</string>
     <string name="key_paste">Paste your key</string>
     <string name="licenses">Open-source licenses</string>
+    <string name="feedback">Send feedback</string>
+    <string name="privacy">Privacy policy</string>
     <string name="short_name">Voice</string>
     <string name="step">Step %1$d of %2$d</string>
     <string name="home_help_mark">the Voice button</string>

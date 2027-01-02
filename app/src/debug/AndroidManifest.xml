@@ -2,6 +2,7 @@
     <queries>
         <package android:name="com.gregmking.modemade.search.material.debug" />
         <package android:name="com.gregmking.modemade.search.nothing.debug" />
+        <package android:name="com.gregmking.modemade.search.oneui.debug" />
     </queries>
     <application>
         <activity android:name=".EditorActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
